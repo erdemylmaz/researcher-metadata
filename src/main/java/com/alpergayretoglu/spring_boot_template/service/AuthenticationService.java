@@ -3,25 +3,27 @@ package com.alpergayretoglu.spring_boot_template.service;
 
 import com.alpergayretoglu.spring_boot_template.entity.User;
 import com.alpergayretoglu.spring_boot_template.exception.BusinessExceptions;
+import com.alpergayretoglu.spring_boot_template.model.enums.UserRole;
 import com.alpergayretoglu.spring_boot_template.model.request.LoginRequest;
 import com.alpergayretoglu.spring_boot_template.model.request.RegisterRequest;
 import com.alpergayretoglu.spring_boot_template.model.response.LoginResponse;
 import com.alpergayretoglu.spring_boot_template.model.response.RegisterResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
-import com.alpergayretoglu.spring_boot_template.security.JwtService;
+import com.alpergayretoglu.spring_boot_template.service.helper.ResponseService;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import javax.annotation.PostConstruct;
 import java.util.Optional;
 
 @Service
 @AllArgsConstructor
 public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
     private final UserRepository userRepository;
+    private final ResponseService responseService;
 
     public RegisterResponse register(RegisterRequest registerRequest) {
         userRepository
@@ -32,15 +34,14 @@ public class AuthenticationService {
 
         User user = new User(
                 registerRequest.getEmail(),
-                passwordEncoder.encode(registerRequest.getPassword())
+                passwordEncoder.encode(registerRequest.getPassword()),
+                UserRole.JOB_APPLICANT
         );
 
         User userEntity = userRepository.save(user);
 
-        return new RegisterResponse(
-                userEntity.getId(),
-                jwtService.createToken(userEntity.getId())
-        );
+        return responseService
+                .createRegisterResponse(userEntity);
     }
 
     public LoginResponse login(LoginRequest loginRequest) {
@@ -54,10 +55,8 @@ public class AuthenticationService {
             throw BusinessExceptions.INVALID_CREDENTIALS;
         }
 
-        return new LoginResponse(
-                user.getId(),
-                jwtService.createToken(user.getId())
-        );
+        return responseService
+                .createLoginResponse(user);
     }
 
     public Optional<User> getAuthenticatedUser() {
