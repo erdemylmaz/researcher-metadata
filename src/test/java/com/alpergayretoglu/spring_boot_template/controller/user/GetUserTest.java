@@ -35,12 +35,15 @@ public class GetUserTest extends BaseIntegrationTest {
         String email = "hr001@researcher.com";
         String otherEmail = "editor001@researcher.com";
 
-        User user = userRepository.findByEmail(email).orElseThrow(
-                () -> new RuntimeException("Invalid Test Data Provided")
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                    () -> new RuntimeException("Invalid Test Data Provided")
         );
-
-        User otherUser = userRepository.findByEmail(otherEmail).orElseThrow(
-                () -> new RuntimeException("Invalid Test Data Provided")
+        User otherUser = userRepository
+                .findByEmail(otherEmail)
+                .orElseThrow(
+                    () -> new RuntimeException("Invalid Test Data Provided")
         );
 
         String userToken = tokenService.getTokenFor(user);
@@ -73,8 +76,10 @@ public class GetUserTest extends BaseIntegrationTest {
         // Given
         String email = "hr001@researcher.com";
 
-        User user = userRepository.findByEmail(email).orElseThrow(
-                () -> new RuntimeException("Invalid Test Data Provided")
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                    () -> new RuntimeException("Invalid Test Data Provided")
         );
 
         // When
