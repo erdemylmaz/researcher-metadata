@@ -1,6 +1,5 @@
 package com.alpergayretoglu.spring_boot_template;
 
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;

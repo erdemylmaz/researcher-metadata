@@ -64,7 +64,7 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_NoToken_when_GetCurrentUser_then_StatusCodeIs404() {
+    public void given_NoToken_when_GetCurrentUser_then_StatusCodeIs403() {
         // Given
 
         // When
@@ -77,6 +77,6 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
     }
 }
