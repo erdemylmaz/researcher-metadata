@@ -32,7 +32,7 @@ public class GetUserTest extends BaseIntegrationTest {
     @Test
     public void given_NoToken_when_GetUser_then_StatusCodeIs200() {
         // Given
-        String email = "user_tasks@test.com";
+        String email = "hr001@researcher.com";
 
         User user = userRepository.findByEmail(email).orElseThrow(
                 () -> new RuntimeException("Invalid Test Data Provided")
