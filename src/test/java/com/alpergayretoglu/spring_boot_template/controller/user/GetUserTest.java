@@ -30,7 +30,7 @@ public class GetUserTest extends BaseIntegrationTest {
     private ResponseService responseService;
 
     @Test
-    public void given_NoToken_when_GetUser_then_StatusCodeIs200() {
+    public void given_NoToken_when_GetUser_then_StatusCodeIs403() {
         // Given
         String email = "hr001@researcher.com";
 
@@ -48,14 +48,7 @@ public class GetUserTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        UserResponse userResponse = response.getBody();
-        UserResponse expectedResponse = responseService
-                .createUserResponse(user);
-
-        Assertions.assertNotNull(userResponse);
-        Assertions.assertEquals(expectedResponse, userResponse);
+        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
     }
 
     @Test
