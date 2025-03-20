@@ -59,7 +59,7 @@ public class GetUserTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_NoToken_when_GetNonExistentUser_then_StatusCodeIs404() {
+    public void given_NoToken_when_GetNonExistentUser_then_StatusCodeIs403() {
         // Given
         String userId = "invalid_id";
 
@@ -73,6 +73,6 @@ public class GetUserTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
     }
 }
