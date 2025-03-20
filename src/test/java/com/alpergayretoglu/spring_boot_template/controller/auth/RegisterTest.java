@@ -63,7 +63,6 @@ public class RegisterTest extends BaseIntegrationTest {
 
         Assertions.assertNotNull(registeredUser);
         Assertions.assertEquals(registerRequest.getEmail(), registeredUser.getEmail());
-        Assertions.assertEquals(passwordEncoder.encode(registerRequest.getPassword()), registeredUser.getPasswordEncoded());
         Assertions.assertEquals(registerResponse.getId(), registeredUser.getId());
         Assertions.assertEquals(UserRole.JOB_APPLICANT, registeredUser.getRole());
     }

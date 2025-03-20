@@ -5,16 +5,14 @@ import com.alpergayretoglu.spring_boot_template.entity.User;
 import com.alpergayretoglu.spring_boot_template.model.response.UserResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
 import com.alpergayretoglu.spring_boot_template.service.helper.ResponseService;
+import com.alpergayretoglu.spring_boot_template.service.helper.TokenService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
@@ -28,6 +26,47 @@ public class GetUserTest extends BaseIntegrationTest {
     private RestTemplate restTemplate;
     @Autowired
     private ResponseService responseService;
+    @Autowired
+    private TokenService tokenService;
+
+    @Test
+    public void given_UserToken_when_GetOtherUser_then_StatusCodeIs200() {
+        // Given
+        String email = "hr001@researcher.com";
+        String otherEmail = "editor001@researcher.com";
+
+        User user = userRepository.findByEmail(email).orElseThrow(
+                () -> new RuntimeException("Invalid Test Data Provided")
+        );
+
+        User otherUser = userRepository.findByEmail(otherEmail).orElseThrow(
+                () -> new RuntimeException("Invalid Test Data Provided")
+        );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+
+        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+                baseUrl + "/user/" + otherUser.getId(),
+                HttpMethod.GET,
+                request,
+                new ParameterizedTypeReference<UserResponse>() {}
+        );
+
+        // Then
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        UserResponse userResponse = response.getBody();
+        UserResponse expectedResponse = responseService
+                .createUserResponse(otherUser);
+
+        Assertions.assertNotNull(userResponse);
+        Assertions.assertEquals(expectedResponse, userResponse);
+    }
 
     @Test
     public void given_NoToken_when_GetUser_then_StatusCodeIs403() {

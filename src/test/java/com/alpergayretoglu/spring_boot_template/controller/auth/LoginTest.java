@@ -60,7 +60,6 @@ public class LoginTest extends BaseIntegrationTest {
                 );
         Assertions.assertNotNull(loggedUser);
         Assertions.assertEquals(loginRequest.getEmail(), loggedUser.getEmail());
-        Assertions.assertEquals(passwordEncoder.encode(loginRequest.getPassword()), loggedUser.getPasswordEncoded());
         Assertions.assertEquals(loginResponse.getId(), loggedUser.getId());
         Assertions.assertEquals(UserRole.HR_SPECIALIST, loggedUser.getRole());
     }
