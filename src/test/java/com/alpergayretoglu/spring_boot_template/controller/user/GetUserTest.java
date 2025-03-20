@@ -1,0 +1,78 @@
+package com.alpergayretoglu.spring_boot_template.controller.user;
+
+import com.alpergayretoglu.spring_boot_template.BaseIntegrationTest;
+import com.alpergayretoglu.spring_boot_template.entity.User;
+import com.alpergayretoglu.spring_boot_template.model.response.UserResponse;
+import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
+import com.alpergayretoglu.spring_boot_template.service.helper.ResponseService;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
+import org.springframework.web.client.RestTemplate;
+import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
+
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+@ExtendWith(SpringExtension.class)
+public class GetUserTest extends BaseIntegrationTest {
+    @Autowired
+    private UserRepository userRepository;
+    @Autowired
+    private RestTemplate restTemplate;
+    @Autowired
+    private ResponseService responseService;
+
+    @Test
+    public void given_NoToken_when_GetUser_then_StatusCodeIs200() {
+        // Given
+        String email = "user_tasks@test.com";
+
+        User user = userRepository.findByEmail(email).orElseThrow(
+                () -> new RuntimeException("Invalid Test Data Provided")
+        );
+
+        // When
+        final HttpEntity<JsonNode> request = new HttpEntity<>(null);
+        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+                baseUrl + "/user/" + user.getId(),
+                HttpMethod.GET,
+                request,
+                new ParameterizedTypeReference<UserResponse>() {}
+        );
+
+        // Then
+        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        UserResponse userResponse = response.getBody();
+        UserResponse expectedResponse = responseService
+                .createUserResponse(user);
+
+        Assertions.assertNotNull(userResponse);
+        Assertions.assertEquals(expectedResponse, userResponse);
+    }
+
+    @Test
+    public void given_NoToken_when_GetNonExistentUser_then_StatusCodeIs404() {
+        // Given
+        String userId = "invalid_id";
+
+        // When
+        final HttpEntity<JsonNode> request = new HttpEntity<>(null);
+        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+                baseUrl + "/user/" + userId,
+                HttpMethod.GET,
+                request,
+                new ParameterizedTypeReference<UserResponse>() {}
+        );
+
+        // Then
+        Assertions.assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+    }
+}
