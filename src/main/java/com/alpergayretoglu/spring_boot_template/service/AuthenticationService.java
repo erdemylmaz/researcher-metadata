@@ -9,7 +9,8 @@ import com.alpergayretoglu.spring_boot_template.model.request.RegisterRequest;
 import com.alpergayretoglu.spring_boot_template.model.response.LoginResponse;
 import com.alpergayretoglu.spring_boot_template.model.response.RegisterResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
-import com.alpergayretoglu.spring_boot_template.service.helper.AuthMapper;
+import com.alpergayretoglu.spring_boot_template.service.helper.LoginMapper;
+import com.alpergayretoglu.spring_boot_template.service.helper.RegisterMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,7 +23,8 @@ import java.util.Optional;
 public class AuthenticationService {
     private final PasswordEncoder passwordEncoder;
     private final UserRepository userRepository;
-    private final AuthMapper authMapper;
+    private final RegisterMapper registerMapper;
+    private final LoginMapper loginMapper;
 
     public RegisterResponse register(RegisterRequest registerRequest) {
         userRepository
@@ -39,8 +41,8 @@ public class AuthenticationService {
 
         User userEntity = userRepository.save(user);
 
-        return authMapper
-                .toRegisterResponse(userEntity);
+        return registerMapper
+                .toResponse(userEntity);
     }
 
     public LoginResponse login(LoginRequest loginRequest) {
@@ -54,8 +56,8 @@ public class AuthenticationService {
             throw BusinessExceptions.INVALID_CREDENTIALS;
         }
 
-        return authMapper
-                .toLoginResponse(user);
+        return loginMapper
+                .toResponse(user);
     }
 
     public Optional<User> getAuthenticatedUser() {
