@@ -6,7 +6,6 @@ import com.alpergayretoglu.spring_boot_template.model.response.UserResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
 import com.alpergayretoglu.spring_boot_template.service.helper.TokenService;
 import com.alpergayretoglu.spring_boot_template.service.helper.UserMapper;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,6 +15,9 @@ import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(SpringExtension.class)
@@ -61,14 +63,14 @@ public class GetUserTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
 
         UserResponse userResponse = response.getBody();
         UserResponse expectedResponse = userMapper
                 .toResponse(otherUser);
 
-        Assertions.assertNotNull(userResponse);
-        Assertions.assertEquals(expectedResponse, userResponse);
+        assertNotNull(userResponse);
+        assertEquals(expectedResponse, userResponse);
     }
 
     @Test
@@ -92,7 +94,7 @@ public class GetUserTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
     }
 
     @Test
@@ -110,6 +112,6 @@ public class GetUserTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
     }
 }

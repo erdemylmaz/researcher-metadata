@@ -6,12 +6,10 @@ import com.alpergayretoglu.spring_boot_template.model.enums.UserRole;
 import com.alpergayretoglu.spring_boot_template.model.request.RegisterRequest;
 import com.alpergayretoglu.spring_boot_template.model.response.RegisterResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -19,6 +17,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.web.client.RestTemplate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(SpringExtension.class)
@@ -46,10 +47,10 @@ public class RegisterTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
 
         RegisterResponse registerResponse = response.getBody();
-        Assertions.assertNotNull(registerResponse);
+        assertNotNull(registerResponse);
 
         User registeredUser = userRepository
                 .findById(registerResponse.getId())
@@ -57,10 +58,10 @@ public class RegisterTest extends BaseIntegrationTest {
                         () -> new RuntimeException("User with given id not found for new registered user.")
                 );
 
-        Assertions.assertNotNull(registeredUser);
-        Assertions.assertEquals(registerRequest.getEmail(), registeredUser.getEmail());
-        Assertions.assertEquals(registerResponse.getId(), registeredUser.getId());
-        Assertions.assertEquals(UserRole.JOB_APPLICANT, registeredUser.getRole());
+        assertNotNull(registeredUser);
+        assertEquals(registerRequest.getEmail(), registeredUser.getEmail());
+        assertEquals(registerResponse.getId(), registeredUser.getId());
+        assertEquals(UserRole.JOB_APPLICANT, registeredUser.getRole());
     }
 
     @Test
@@ -81,7 +82,7 @@ public class RegisterTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
     }
 
     @Test
@@ -102,6 +103,6 @@ public class RegisterTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
+        assertEquals(HttpStatus.BAD_REQUEST, response.getStatusCode());
     }
 }

@@ -6,7 +6,6 @@ import com.alpergayretoglu.spring_boot_template.model.enums.UserRole;
 import com.alpergayretoglu.spring_boot_template.model.request.LoginRequest;
 import com.alpergayretoglu.spring_boot_template.model.response.LoginResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -18,6 +17,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.web.client.RestTemplate;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(SpringExtension.class)
@@ -45,20 +47,20 @@ public class LoginTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
 
         LoginResponse loginResponse = response.getBody();
-        Assertions.assertNotNull(loginResponse);
+        assertNotNull(loginResponse);
 
         User loggedUser = userRepository
                 .findById(loginResponse.getId())
                 .orElseThrow(
                         () -> new RuntimeException("User with given id not found for logged in user.")
                 );
-        Assertions.assertNotNull(loggedUser);
-        Assertions.assertEquals(loginRequest.getEmail(), loggedUser.getEmail());
-        Assertions.assertEquals(loginResponse.getId(), loggedUser.getId());
-        Assertions.assertEquals(UserRole.HR_SPECIALIST, loggedUser.getRole());
+        assertNotNull(loggedUser);
+        assertEquals(loginRequest.getEmail(), loggedUser.getEmail());
+        assertEquals(loginResponse.getId(), loggedUser.getId());
+        assertEquals(UserRole.HR_SPECIALIST, loggedUser.getRole());
     }
 
     @Test
@@ -79,7 +81,7 @@ public class LoginTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
     }
 
     @Test
@@ -100,6 +102,6 @@ public class LoginTest extends BaseIntegrationTest {
         );
 
         // Then
-        Assertions.assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
     }
 }
