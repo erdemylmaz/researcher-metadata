@@ -6,6 +6,7 @@ import com.alpergayretoglu.spring_boot_template.model.enums.UserRole;
 import com.alpergayretoglu.spring_boot_template.model.request.LoginRequest;
 import com.alpergayretoglu.spring_boot_template.model.response.LoginResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
+import com.alpergayretoglu.spring_boot_template.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +29,8 @@ public class LoginTest extends BaseIntegrationTest {
     private RestTemplate restTemplate;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private JwtService jwtService;
 
     @Test
     public void given_NoToken_when_Login_then_StatusCodeIs200() {
@@ -51,15 +54,29 @@ public class LoginTest extends BaseIntegrationTest {
 
         LoginResponse loginResponse = response.getBody();
         assertNotNull(loginResponse);
+        assertNotNull(loginResponse.getId());
+        assertNotNull(loginResponse.getToken());
 
         User loggedUser = userRepository
                 .findById(loginResponse.getId())
                 .orElseThrow(
                         () -> new RuntimeException("User with given id not found for logged in user.")
                 );
+        User actualUser = userRepository
+                .findByEmail(loginRequest.getEmail())
+                .orElseThrow(
+                        () -> new RuntimeException("User with given id not found for logged in user.")
+                );
         assertNotNull(loggedUser);
-        assertEquals(loginRequest.getEmail(), loggedUser.getEmail());
-        assertEquals(loginResponse.getId(), loggedUser.getId());
+        assertNotNull(actualUser);
+
+        assertEquals(actualUser.getEmail(), loggedUser.getEmail());
+        assertEquals(actualUser.getId(), loggedUser.getId());
+        assertEquals(
+                jwtService
+                        .createToken(actualUser.getId()),
+                loginResponse.getToken()
+                );
         assertEquals(UserRole.HR_SPECIALIST, loggedUser.getRole());
     }
 
