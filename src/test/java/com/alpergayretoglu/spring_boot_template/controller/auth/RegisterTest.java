@@ -2,6 +2,8 @@ package com.alpergayretoglu.spring_boot_template.controller.auth;
 
 import com.alpergayretoglu.spring_boot_template.BaseIntegrationTest;
 import com.alpergayretoglu.spring_boot_template.entity.User;
+import com.alpergayretoglu.spring_boot_template.exception.BusinessExceptions;
+import com.alpergayretoglu.spring_boot_template.exception.ErrorDto;
 import com.alpergayretoglu.spring_boot_template.model.enums.UserRole;
 import com.alpergayretoglu.spring_boot_template.model.request.RegisterRequest;
 import com.alpergayretoglu.spring_boot_template.model.response.RegisterResponse;
@@ -74,15 +76,21 @@ public class RegisterTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<RegisterRequest> request = new HttpEntity<>(registerRequest);
-        final ResponseEntity<RegisterResponse> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDto> response = restTemplate.exchange(
                 baseUrl + "/auth/register",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<RegisterResponse>() {}
+                new ParameterizedTypeReference<ErrorDto>() {}
         );
 
         // Then
         assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
+
+        ErrorDto errorDto = response.getBody();
+        assertNotNull(errorDto);
+
+        assertEquals(BusinessExceptions.EMAIL_ALREADY_EXISTS.getStatusCode(), errorDto.getStatus());
+        assertEquals(BusinessExceptions.EMAIL_ALREADY_EXISTS.getMessage(), errorDto.getMessage());
     }
 
     @Test

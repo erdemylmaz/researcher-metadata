@@ -2,6 +2,7 @@ package com.alpergayretoglu.spring_boot_template.controller.user;
 
 import com.alpergayretoglu.spring_boot_template.BaseIntegrationTest;
 import com.alpergayretoglu.spring_boot_template.entity.User;
+import com.alpergayretoglu.spring_boot_template.exception.ErrorDto;
 import com.alpergayretoglu.spring_boot_template.model.response.UserResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
 import com.alpergayretoglu.spring_boot_template.service.helper.TokenService;
@@ -73,11 +74,11 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDto> response = restTemplate.exchange(
                 baseUrl + "/user/me",
                 HttpMethod.GET,
                 request,
-                new ParameterizedTypeReference<UserResponse>() {}
+                new ParameterizedTypeReference<ErrorDto>() {}
         );
 
         // Then
