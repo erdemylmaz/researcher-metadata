@@ -4,8 +4,8 @@ import com.alpergayretoglu.spring_boot_template.BaseIntegrationTest;
 import com.alpergayretoglu.spring_boot_template.entity.User;
 import com.alpergayretoglu.spring_boot_template.model.response.UserResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
-import com.alpergayretoglu.spring_boot_template.service.helper.ResponseService;
 import com.alpergayretoglu.spring_boot_template.service.helper.TokenService;
+import com.alpergayretoglu.spring_boot_template.service.helper.UserMapper;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -27,7 +27,7 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
     @Autowired
     private RestTemplate restTemplate;
     @Autowired
-    private ResponseService responseService;
+    private UserMapper userMapper;
 
     @Test
     public void given_UserToken_when_GetCurrentUser_then_StatusCodeIs200() {
@@ -58,8 +58,8 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
         Assertions.assertEquals(HttpStatus.OK, response.getStatusCode());
 
         UserResponse userResponse = response.getBody();
-        UserResponse expectedResponse = responseService
-                .createUserResponse(user);
+        UserResponse expectedResponse = userMapper
+                .toResponse(user);
 
         Assertions.assertNotNull(userResponse);
         Assertions.assertEquals(expectedResponse, userResponse);
