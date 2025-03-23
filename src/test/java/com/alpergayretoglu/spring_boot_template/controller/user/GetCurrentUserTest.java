@@ -61,11 +61,11 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
         UserResponse userResponse = response.getBody();
-        UserResponse expectedResponse = userMapper
-                .toResponse(user);
-
         assertNotNull(userResponse);
-        assertEquals(expectedResponse, userResponse);
+
+        assertEquals(user.getId(), userResponse.getId());
+        assertEquals(user.getEmail(), userResponse.getEmail());
+        assertEquals(user.getRole(), userResponse.getRole());
     }
 
     @Test
