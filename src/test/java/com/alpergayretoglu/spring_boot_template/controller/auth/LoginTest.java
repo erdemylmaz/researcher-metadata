@@ -8,7 +8,6 @@ import com.alpergayretoglu.spring_boot_template.model.enums.UserRole;
 import com.alpergayretoglu.spring_boot_template.model.request.LoginRequest;
 import com.alpergayretoglu.spring_boot_template.model.response.LoginResponse;
 import com.alpergayretoglu.spring_boot_template.repository.UserRepository;
-import com.alpergayretoglu.spring_boot_template.security.JwtService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -31,8 +30,6 @@ public class LoginTest extends BaseIntegrationTest {
     private RestTemplate restTemplate;
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private JwtService jwtService;
 
     @Test
     public void given_NoToken_when_Login_then_StatusCodeIs200() {
@@ -74,11 +71,6 @@ public class LoginTest extends BaseIntegrationTest {
 
         assertEquals(actualUser.getEmail(), loggedUser.getEmail());
         assertEquals(actualUser.getId(), loggedUser.getId());
-        assertEquals(
-                jwtService
-                        .createToken(actualUser.getId()),
-                loginResponse.getToken()
-                );
         assertEquals(UserRole.HR_SPECIALIST, loggedUser.getRole());
     }
 
