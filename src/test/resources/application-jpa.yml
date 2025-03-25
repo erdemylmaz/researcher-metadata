@@ -1,0 +1,9 @@
+spring:
+  datasource:
+    initialization-mode: always
+  sql:
+    init:
+      mode: always
+  jpa:
+    hibernate:
+      ddl-auto: create  # or 'create' for testing
