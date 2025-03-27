@@ -6,7 +6,6 @@ import com.researchecosystems.researchermetadata.exception.ErrorDto;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
-import com.researchecosystems.researchermetadata.service.helper.UserMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,8 +28,6 @@ public class GetUserTest extends BaseIntegrationTest {
     private RestTemplate restTemplate;
     @Autowired
     private TokenService tokenService;
-    @Autowired
-    private UserMapper userMapper;
 
     @Test
     public void given_UserToken_when_GetOtherUser_then_StatusCodeIs200() {
@@ -41,13 +38,13 @@ public class GetUserTest extends BaseIntegrationTest {
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(
-                    () -> new RuntimeException("Invalid Test Data Provided")
-        );
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
         User otherUser = userRepository
                 .findByEmail(otherEmail)
                 .orElseThrow(
-                    () -> new RuntimeException("Invalid Test Data Provided")
-        );
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
 
         String userToken = tokenService.getTokenFor(user);
 
@@ -60,7 +57,8 @@ public class GetUserTest extends BaseIntegrationTest {
                 baseUrl + "/user/" + otherUser.getId(),
                 HttpMethod.GET,
                 request,
-                new ParameterizedTypeReference<UserResponse>() {}
+                new ParameterizedTypeReference<UserResponse>() {
+                }
         );
 
         // Then
@@ -82,8 +80,8 @@ public class GetUserTest extends BaseIntegrationTest {
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(
-                    () -> new RuntimeException("Invalid Test Data Provided")
-        );
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
@@ -91,7 +89,8 @@ public class GetUserTest extends BaseIntegrationTest {
                 baseUrl + "/user/" + user.getId(),
                 HttpMethod.GET,
                 request,
-                new ParameterizedTypeReference<UserResponse>() {}
+                new ParameterizedTypeReference<UserResponse>() {
+                }
         );
 
         // Then
@@ -109,7 +108,8 @@ public class GetUserTest extends BaseIntegrationTest {
                 baseUrl + "/user/" + userId,
                 HttpMethod.GET,
                 request,
-                new ParameterizedTypeReference<ErrorDto>() {}
+                new ParameterizedTypeReference<ErrorDto>() {
+                }
         );
 
         // Then
