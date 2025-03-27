@@ -2,6 +2,7 @@ package com.researchecosystems.researchermetadata.service;
 
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.UserMapper;
@@ -16,14 +17,48 @@ public class UserService {
     private final UserMapper userMapper;
 
     public UserResponse getUser(String userId) {
+        User currentUser = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
         User user = userRepository
                 .findById(userId)
                 .orElseThrow(
                         () -> BusinessExceptions.USER_NOT_FOUND
                 );
 
-        return userMapper
-                .toResponse(user);
+        if (currentUser.getId().equals(user.getId())) {
+            return userMapper
+                    .toResponse(user);
+        }
+
+        switch (currentUser.getRole()) {
+            case ADMIN:
+                return userMapper
+                        .toResponse(user);
+            case EDITOR:
+                if (
+                        !user.getRole().equals(UserRole.RESEARCHER)
+                ) {
+                    throw BusinessExceptions.UNAUTHORIZED;
+                }
+
+                return userMapper
+                        .toResponse(user);
+            case HR_SPECIALIST:
+                if (
+                        !user.getRole().equals(UserRole.JOB_APPLICANT)
+                ) {
+                    throw BusinessExceptions.UNAUTHORIZED;
+                }
+
+                return userMapper
+                        .toResponse(user);
+            default:
+                throw BusinessExceptions.UNAUTHORIZED;
+        }
     }
 
     public UserResponse getCurrentUser() {
