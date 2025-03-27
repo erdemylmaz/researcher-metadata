@@ -271,7 +271,7 @@ public class GetUserTest extends BaseIntegrationTest {
     @Test
     public void given_HRToken_when_GetJobApplicantUser_then_StatusCodeIs200() {
         // Given
-        String email = "hr001@researcher.com";
+        String email = "hr_specialist001@researcher.com";
         String otherEmail = "job_applicant001@researcher.com";
 
         User user = userRepository
