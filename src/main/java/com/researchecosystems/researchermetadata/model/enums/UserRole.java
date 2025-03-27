@@ -4,5 +4,6 @@ public enum UserRole {
     JOB_APPLICANT,
     HR_SPECIALIST,
     RESEARCHER,
-    EDITOR
+    EDITOR,
+    ADMIN,
 }
