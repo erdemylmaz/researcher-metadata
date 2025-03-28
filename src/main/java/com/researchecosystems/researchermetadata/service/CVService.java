@@ -23,15 +23,10 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class CVService {
-    private final static Path root = Paths.get("cvs");
+    private final static Path root = Paths.get("uploads/cvs");
     private final AuthenticationService authenticationService;
     private final CVMapper cvMapper;
     private final CVFileRepository cvFileRepository;
-
-    /*
-        TODO: authorization control
-        PS: only HR can see CVs etc.
-     */
 
     public List<FileResponse> listAll() {
         User user = authenticationService
@@ -39,6 +34,16 @@ public class CVService {
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
+
+        switch (user.getRole()) {
+            case HR_SPECIALIST:
+            case ADMIN:
+                return cvFileRepository
+                        .findAll()
+                        .stream()
+                        .map(cvMapper::toResponse)
+                        .collect(Collectors.toList());
+        }
 
         return cvFileRepository
                 .findAllByOwnerId(user.getId())
@@ -58,6 +63,13 @@ public class CVService {
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
+
+        switch (user.getRole()) {
+            case HR_SPECIALIST:
+            case ADMIN:
+                return cvMapper
+                        .toResponse(file);
+        }
 
         if (!file.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
@@ -103,6 +115,12 @@ public class CVService {
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
+
+        switch (user.getRole()) {
+            case HR_SPECIALIST:
+            case ADMIN:
+                return getResource(file);
+        }
 
         if (!file.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
