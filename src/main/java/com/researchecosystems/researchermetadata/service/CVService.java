@@ -1,0 +1,130 @@
+package com.researchecosystems.researchermetadata.service;
+
+import com.researchecosystems.researchermetadata.entity.CVFile;
+import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.repository.CVFileRepository;
+import com.researchecosystems.researchermetadata.service.helper.CVMapper;
+import lombok.AllArgsConstructor;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.UrlResource;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@AllArgsConstructor
+public class CVService {
+    private final static Path root = Paths.get("cvs");
+    private final AuthenticationService authenticationService;
+    private final CVMapper cvMapper;
+    private final CVFileRepository cvFileRepository;
+
+    /*
+        TODO: authorization control
+        PS: only HR can see CVs etc.
+     */
+
+    public List<FileResponse> listAll() {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        return cvFileRepository
+                .findAllByOwnerId(user.getId())
+                .stream()
+                .map(cvMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    public FileResponse getFile(String fileId) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+        CVFile file = cvFileRepository
+                .findById(fileId)
+                .orElseThrow(
+                        () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
+                );
+
+        if (!file.getOwner().getId().equals(user.getId())) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        return cvMapper
+                .toResponse(file);
+    }
+
+    public FileResponse upload(MultipartFile file) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        CVFile cvFile = cvMapper
+                .toEntity(file, user);
+
+        try {
+            Files.copy(
+                    file.getInputStream(),
+                    root.resolve(cvFile.getName())
+            );
+        } catch (IOException e) {
+            throw BusinessExceptions.UPLOAD_ERROR;
+        }
+
+        cvFileRepository.save(cvFile);
+
+        return cvMapper
+                .toResponse(cvFile);
+    }
+
+    public Resource download(String fileId) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+        CVFile file = cvFileRepository
+                .findById(fileId)
+                .orElseThrow(
+                        () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
+                );
+
+        if (!file.getOwner().getId().equals(user.getId())) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        return getResource(file);
+    }
+
+    private Resource getResource(CVFile file) {
+        Path filePath = root.resolve(file.getName());
+        Resource resource;
+
+        try {
+            resource = new UrlResource(filePath.toUri());
+        } catch (MalformedURLException e) {
+            throw BusinessExceptions.DOWNLOAD_ERROR;
+        }
+
+        if (!resource.exists()
+                || !resource.isReadable()) {
+            throw BusinessExceptions.DOWNLOAD_ERROR;
+        }
+        return resource;
+    }
+}

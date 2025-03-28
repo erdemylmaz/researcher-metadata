@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UploadResponse {
-    private boolean status;
-    private String message;
+public class FileResponse {
+    private String id;
+    private String title;
 }
