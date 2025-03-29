@@ -40,8 +40,8 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(
-                    () -> new RuntimeException("Invalid Test Data Provided")
-        );
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
 
         String userToken = tokenService.getTokenFor(user);
 
@@ -54,7 +54,8 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
                 baseUrl + "/user/me",
                 HttpMethod.GET,
                 request,
-                new ParameterizedTypeReference<UserResponse>() {}
+                new ParameterizedTypeReference<UserResponse>() {
+                }
         );
 
         // Then
@@ -78,7 +79,8 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
                 baseUrl + "/user/me",
                 HttpMethod.GET,
                 request,
-                new ParameterizedTypeReference<ErrorDto>() {}
+                new ParameterizedTypeReference<ErrorDto>() {
+                }
         );
 
         // Then
