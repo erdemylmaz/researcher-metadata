@@ -7,4 +7,6 @@ public class BusinessExceptions {
 
     public static BusinessException INVALID_CREDENTIALS = new BusinessException(ErrorCode.validation, "Invalid credentials");
     public static BusinessException EMAIL_ALREADY_EXISTS = new BusinessException(ErrorCode.validation, "Email already exists");
+
+    public static BusinessException UNAUTHORIZED = new BusinessException(ErrorCode.unauthorized, "Unauthorized");
 }
