@@ -35,8 +35,8 @@ public class LoginTest extends BaseIntegrationTest {
     public void given_NoToken_when_Login_then_StatusCodeIs200() {
         // Given
         LoginRequest loginRequest = new LoginRequest(
-                "hr001@researcher.com",
-                "hr001_password"
+                "hr_specialist001@researcher.com",
+                "hr_specialist001_password"
         );
 
         // When
@@ -45,7 +45,8 @@ public class LoginTest extends BaseIntegrationTest {
                 baseUrl + "/auth/login",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<LoginResponse>() {}
+                new ParameterizedTypeReference<LoginResponse>() {
+                }
         );
 
         // Then
@@ -88,7 +89,8 @@ public class LoginTest extends BaseIntegrationTest {
                 baseUrl + "/auth/login",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<ErrorDto>() {}
+                new ParameterizedTypeReference<ErrorDto>() {
+                }
         );
 
         // Then
@@ -115,7 +117,8 @@ public class LoginTest extends BaseIntegrationTest {
                 baseUrl + "/auth/login",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<ErrorDto>() {}
+                new ParameterizedTypeReference<ErrorDto>() {
+                }
         );
 
         // Then

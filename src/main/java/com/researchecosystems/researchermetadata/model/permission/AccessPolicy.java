@@ -15,11 +15,11 @@ public class AccessPolicy {
             if (p.equals(permission)
                     ||
                     (
-                            (p.getAction().equals(permission.getAction())
-                                    || p.getAction().equals(PermissionAction.ALL)
-                            )
+                            (p.getAction().equals(permission.getAction()) || p.getAction().equals(PermissionAction.ALL))
                                     && p.getResource().equals(permission.getResource())
-                                    && p.getScope().equals(PermissionScope.ALL))) {
+                                    && (p.getScope().equals(permission.getScope()) || p.getScope().equals(PermissionScope.ALL))
+                    )
+            ) {
                 return true;
             }
         }
