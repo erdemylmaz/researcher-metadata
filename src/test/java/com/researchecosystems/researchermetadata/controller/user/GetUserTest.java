@@ -198,36 +198,47 @@ public class GetUserTest extends BaseIntegrationTest {
     public void given_EditorToken_when_GetNonResearcherUser_then_StatusCodeIs401() {
         // Given
         String email = "editor001@researcher.com";
-        String otherEmail = "admin001@researcher.com";
-
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
-        User otherUser = userRepository
-                .findByEmail(otherEmail)
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
 
-        String userToken = tokenService.getTokenFor(user);
+        for (UserRole role : UserRole.values()) {
+            if (role.equals(UserRole.RESEARCHER)
+                    || role.equals(UserRole.EDITOR)) {
+                continue;
+            }
 
-        // When
-        HttpHeaders requestHeaders = new HttpHeaders();
-        requestHeaders.add("Authorization", "Bearer " + userToken);
+            String otherEmail = String.format(
+                    "%s001@researcher.com",
+                    role.name().toLowerCase()
+            );
+            User otherUser = userRepository
+                    .findByEmail(otherEmail)
+                    .orElseThrow(
+                            () -> new RuntimeException("Invalid Test Data Provided")
+                    );
 
-        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
-                baseUrl + "/user/" + otherUser.getId(),
-                HttpMethod.GET,
-                request,
-                new ParameterizedTypeReference<UserResponse>() {
-                }
-        );
+            String userToken = tokenService.getTokenFor(user);
 
-        // Then
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+            // When
+            HttpHeaders requestHeaders = new HttpHeaders();
+            requestHeaders.add("Authorization", "Bearer " + userToken);
+
+            final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+            final ResponseEntity<UserResponse> response = restTemplate.exchange(
+                    baseUrl + "/user/" + otherUser.getId(),
+                    HttpMethod.GET,
+                    request,
+                    new ParameterizedTypeReference<UserResponse>() {
+                    }
+            );
+
+            // Then
+            assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+
+        }
     }
 
     @Test
@@ -316,36 +327,46 @@ public class GetUserTest extends BaseIntegrationTest {
     public void given_HRToken_when_GetNonJobApplicantUser_then_StatusCodeIs401() {
         // Given
         String email = "hr_specialist001@researcher.com";
-        String otherEmail = "editor001@researcher.com";
-
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
-        User otherUser = userRepository
-                .findByEmail(otherEmail)
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
+        for (UserRole role : UserRole.values()) {
+            if (role.equals(UserRole.JOB_APPLICANT)
+                    || role.equals(UserRole.HR_SPECIALIST)) {
+                continue;
+            }
 
-        String userToken = tokenService.getTokenFor(user);
+            String otherEmail = String.format(
+                    "%s001@researcher.com",
+                    role.name().toLowerCase()
+            );
+            User otherUser = userRepository
+                    .findByEmail(otherEmail)
+                    .orElseThrow(
+                            () -> new RuntimeException("Invalid Test Data Provided")
+                    );
 
-        // When
-        HttpHeaders requestHeaders = new HttpHeaders();
-        requestHeaders.add("Authorization", "Bearer " + userToken);
+            String userToken = tokenService.getTokenFor(user);
 
-        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
-                baseUrl + "/user/" + otherUser.getId(),
-                HttpMethod.GET,
-                request,
-                new ParameterizedTypeReference<UserResponse>() {
-                }
-        );
+            // When
+            HttpHeaders requestHeaders = new HttpHeaders();
+            requestHeaders.add("Authorization", "Bearer " + userToken);
 
-        // Then
-        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+            final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+            final ResponseEntity<UserResponse> response = restTemplate.exchange(
+                    baseUrl + "/user/" + otherUser.getId(),
+                    HttpMethod.GET,
+                    request,
+                    new ParameterizedTypeReference<UserResponse>() {
+                    }
+            );
+
+            // Then
+            assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+
+        }
     }
 
     @Test
