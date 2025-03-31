@@ -2,7 +2,10 @@ package com.researchecosystems.researchermetadata.service;
 
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
-import com.researchecosystems.researchermetadata.model.enums.UserRole;
+import com.researchecosystems.researchermetadata.model.permission.Permission;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.UserMapper;
@@ -30,35 +33,31 @@ public class UserService {
                 );
 
         if (currentUser.getId().equals(user.getId())) {
+            Permission permission = Permission.of(
+                    PermissionAction.READ,
+                    PermissionResource.USER,
+                    PermissionScope.INDIVIDUAL
+            );
+            if (!currentUser.getRole().hasPermission(permission)) {
+                throw BusinessExceptions.UNAUTHORIZED;
+            }
+
             return userMapper
                     .toResponse(user);
         }
 
-        switch (currentUser.getRole()) {
-            case ADMIN:
-                return userMapper
-                        .toResponse(user);
-            case EDITOR:
-                if (
-                        !user.getRole().equals(UserRole.RESEARCHER)
-                ) {
-                    throw BusinessExceptions.UNAUTHORIZED;
-                }
+        Permission permission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.USER,
+                user.getRole()
+        );
 
-                return userMapper
-                        .toResponse(user);
-            case HR_SPECIALIST:
-                if (
-                        !user.getRole().equals(UserRole.JOB_APPLICANT)
-                ) {
-                    throw BusinessExceptions.UNAUTHORIZED;
-                }
-
-                return userMapper
-                        .toResponse(user);
-            default:
-                throw BusinessExceptions.UNAUTHORIZED;
+        if (!currentUser.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
         }
+
+        return userMapper
+                .toResponse(user);
     }
 
     public UserResponse getCurrentUser() {
@@ -67,6 +66,16 @@ public class UserService {
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
+
+        Permission permission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.USER,
+                PermissionScope.INDIVIDUAL
+        );
+
+        if (!currentUser.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
 
         return userMapper
                 .toResponse(currentUser);

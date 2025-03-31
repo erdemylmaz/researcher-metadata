@@ -3,9 +3,11 @@ package com.researchecosystems.researchermetadata.service;
 import com.researchecosystems.researchermetadata.entity.CVFile;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.CVFileRepository;
 import com.researchecosystems.researchermetadata.service.helper.CVMapper;
+import com.researchecosystems.researchermetadata.service.helper.PermissionMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -27,6 +29,7 @@ public class CVService {
     private final AuthenticationService authenticationService;
     private final CVMapper cvMapper;
     private final CVFileRepository cvFileRepository;
+    private final PermissionMapper permissionMapper;
 
     public List<FileResponse> listAll() {
         User user = authenticationService
@@ -35,14 +38,22 @@ public class CVService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        switch (user.getRole()) {
-            case HR_SPECIALIST:
-            case ADMIN:
-                return cvFileRepository
-                        .findAll()
-                        .stream()
-                        .map(cvMapper::toResponse)
-                        .collect(Collectors.toList());
+        Permission allPermission = permissionMapper
+                .getPermission("read:cv:all");
+
+        if (user.getRole().hasPermission(allPermission)) {
+            return cvFileRepository
+                    .findAll()
+                    .stream()
+                    .map(cvMapper::toResponse)
+                    .collect(Collectors.toList());
+        }
+
+        Permission individualPermission = permissionMapper
+                .getPermission("read:cv:individual");
+
+        if (!user.getRole().hasPermission(individualPermission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
         }
 
         return cvFileRepository
@@ -64,14 +75,19 @@ public class CVService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
 
-        switch (user.getRole()) {
-            case HR_SPECIALIST:
-            case ADMIN:
-                return cvMapper
-                        .toResponse(file);
+        Permission allPermission = permissionMapper
+                .getPermission("read:cv:individual");
+
+        if (user.getRole().hasPermission(allPermission)) {
+            return cvMapper
+                    .toResponse(file);
         }
 
-        if (!file.getOwner().getId().equals(user.getId())) {
+        Permission individualPermission = permissionMapper
+                .getPermission("read:cv:individual");
+
+        if (!user.getRole().hasPermission(individualPermission)
+                || !file.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
@@ -85,9 +101,15 @@ public class CVService {
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
-
         CVFile cvFile = cvMapper
                 .toEntity(file, user);
+
+        Permission permission = permissionMapper
+                .getPermission("create:cv:individual");
+
+        if (!user.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
 
         try {
             Files.copy(
@@ -116,13 +138,18 @@ public class CVService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
 
-        switch (user.getRole()) {
-            case HR_SPECIALIST:
-            case ADMIN:
-                return getResource(file);
+        Permission allPermission = permissionMapper
+                .getPermission("read:cv:all");
+
+        if (user.getRole().hasPermission(allPermission)) {
+            return getResource(file);
         }
 
-        if (!file.getOwner().getId().equals(user.getId())) {
+        Permission individualPermission = permissionMapper
+                .getPermission("read:cv:individual");
+
+        if (!user.getRole().hasPermission(individualPermission)
+                || !file.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
