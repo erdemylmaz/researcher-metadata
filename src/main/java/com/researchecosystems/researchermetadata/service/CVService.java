@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class CVService {
-    private final static Path root = Paths.get("uploads/cvs");
     private final AuthenticationService authenticationService;
     private final CVMapper cvMapper;
     private final CVFileRepository cvFileRepository;
@@ -112,9 +111,12 @@ public class CVService {
         }
 
         try {
+            Path destination = Paths.get(cvFile.getPath());
+            Files.createDirectories(destination.getParent());
+
             Files.copy(
                     file.getInputStream(),
-                    root.resolve(cvFile.getName())
+                    destination
             );
         } catch (IOException e) {
             throw BusinessExceptions.UPLOAD_ERROR;
@@ -157,7 +159,7 @@ public class CVService {
     }
 
     private Resource getResource(CVFile file) {
-        Path filePath = root.resolve(file.getName());
+        Path filePath = Paths.get(file.getPath());
         Resource resource;
 
         try {
