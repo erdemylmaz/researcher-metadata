@@ -82,7 +82,7 @@ public enum UserRole {
                     Permission.of(
                             PermissionAction.READ,
                             PermissionResource.CV,
-                            PermissionScope.ADMIN
+                            PermissionScope.ALL
                     )
             ))
     );
