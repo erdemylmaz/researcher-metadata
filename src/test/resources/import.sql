@@ -1,20 +1,50 @@
 -- INSERT JOB_APPLICANT
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('bb5edefb-44db-4e92-a691-b4366fc0c362', now(), now(), 'job_applicant001@researcher.com', '$2a$10$t9FBOLin2lwHB77bnJLzhObhtXyT7cpu0hwJmd9u9VUvE074iYv8i', 'JOB_APPLICANT');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('8bdcc457-19dd-481e-b423-b35430aef9b9', now(), now(), 'job_applicant002@researcher.com', '$2a$10$UwZYbS2hp9kK8CyLjwc.qOJUMaZIS9uFk0urnLCovxexeM6RX1H6i', 'JOB_APPLICANT');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('228cb027-9906-4529-863d-cafbc0e9e3f7', now(), now(), 'job_applicant003@researcher.com', '$2a$10$wMvySIMao5KtEPZMeIwoLuaVtkPmgYDIN7OJ87sbhCsGCXGxBh/0m', 'JOB_APPLICANT');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('5eda4acb-6637-45c9-884e-789dbd6c7ee7', now(), now(), 'job_applicant001@researcher.com',
+        '$2a$10$pLF2wMjF0WBPULy0NoRZ6ee0WT9zpDeX42cymLowzPAUwbkpBEpjm', 'JOB_APPLICANT');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('57ec4df2-2ca3-45cc-9c2e-9e6507855530', now(), now(), 'job_applicant002@researcher.com',
+        '$2a$10$OVtgq9EDiuBRwewma3Pya.2KW9I02N2XpR4mCRVPfx56fYstogPJ6', 'JOB_APPLICANT');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('71c30044-023c-4496-9c05-b3af953dd340', now(), now(), 'job_applicant003@researcher.com',
+        '$2a$10$WO6bCVwwW2v/rOa8OZoROObYAXkcphADtGl3ATXrRA6d60g0O29U2', 'JOB_APPLICANT');
 -- INSERT HR_SPECIALIST
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('667c63be-2244-4e0e-893f-24d9b0ed1a06', now(), now(), 'hr_specialist001@researcher.com', '$2a$10$US/PEu/7Gv.KXhT4Tak6L.utVX/62dXlydMt3fbuc877Pp8R2Pj3u', 'HR_SPECIALIST');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('e1a5c761-d81c-4a37-8524-0fbaba0cf436', now(), now(), 'hr_specialist002@researcher.com', '$2a$10$mdThsHGvsM4tbskEbsm.ruN/ozkMVlW9TA9yLu.lxWySQESI/Vib6', 'HR_SPECIALIST');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('0d7d5d54-052d-4926-9c49-d6d66f543cd1', now(), now(), 'hr_specialist003@researcher.com', '$2a$10$S8Q3mntc/4vMrZbWQdcivuEWxLdCv9uwnakGxcUWNuBToAjAf354i', 'HR_SPECIALIST');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('3ea6f600-8178-4df8-a3d7-f0e86d0f18b1', now(), now(), 'hr_specialist001@researcher.com',
+        '$2a$10$fFJpivwyw5VtIjBTDVZeuu7GOIeNKPgEZvmZHMhaI5o5JZY6M5mXm', 'HR_SPECIALIST');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('242f2209-2424-401d-b60e-8a76390f0b81', now(), now(), 'hr_specialist002@researcher.com',
+        '$2a$10$4Rm5jPc67meLopvu0hc2ge05dr8rMbkP4xbHaUeGYac714wj8nyhK', 'HR_SPECIALIST');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('2e137400-e174-4043-bf2c-809cfa88f52d', now(), now(), 'hr_specialist003@researcher.com',
+        '$2a$10$xC3X8pWGKNGw8CNt1vPAEOmFFZhaatmF9eot.db1B4JxEgR6mjNLO', 'HR_SPECIALIST');
 -- INSERT RESEARCHER
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('6317c5ff-f281-4ffb-82bb-8b5411b3d06c', now(), now(), 'researcher001@researcher.com', '$2a$10$Z5GG8TtdWAB7p30iCZpgEeNYsAJxh/mWpmf/VEtciZYY9HMvi6h6y', 'RESEARCHER');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('c966f338-0046-4cb4-916c-31e92f88c463', now(), now(), 'researcher002@researcher.com', '$2a$10$X/mb6egioUpB.NH8MQwLYO5HwvMzS5K6RKzimNs7yTk9T0RNIjJTK', 'RESEARCHER');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('49bc742b-d078-40f5-acd1-a4a27f5934b4', now(), now(), 'researcher003@researcher.com', '$2a$10$iH3/j/6m.F5DG8VJIqnz7O99VZuzqUSgStLPAHxA8IM.a6f7Zj4pe', 'RESEARCHER');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('4b51191c-e23a-43e6-84e3-effb7bbf0d63', now(), now(), 'researcher001@researcher.com',
+        '$2a$10$PdafP3KJZT2.lDX2NszMkeMEpOYGT/BgnOVzBEe8myroisE3/QzbK', 'RESEARCHER');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('da4da21d-b7b8-40ef-82b4-7320a007e6d2', now(), now(), 'researcher002@researcher.com',
+        '$2a$10$We12wLbEVeMTcixk/hr72e/rAQ1Ufu1fMG979vcYMLbudmPpu0wg2', 'RESEARCHER');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('4c706651-1f32-492c-a9ff-842be6343319', now(), now(), 'researcher003@researcher.com',
+        '$2a$10$/QDweDZftyp6xCVpt87vG.Q02N1h3BHPpOOV/gVw/8djQEUERd4Oq', 'RESEARCHER');
 -- INSERT EDITOR
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('2c5130e3-6949-4111-af11-93f08b76d3e7', now(), now(), 'editor001@researcher.com', '$2a$10$1.iBRB3goP9VndUwF4g7kOWVL.U6tQtJrU/JKy6Z935be.4J.PatK', 'EDITOR');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('4f5c9f8e-1c3a-4d1e-8b6f-fef615545b86', now(), now(), 'editor002@researcher.com', '$2a$10$DeuVcf9nvA6n4xpE7QDU5eE/2/g/Vz1LKJQd4275PSWJK9xMdRmge', 'EDITOR');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('58c6889c-c72c-443e-8f2c-5294eabcc867', now(), now(), 'editor003@researcher.com', '$2a$10$AKKmYchcU.wdgh9lUiEa7OyZJ27MEi6naHExW.eizhiIpNr/EMGaq', 'EDITOR');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('b6df50f0-71c9-40b9-ba74-727524262c4d', now(), now(), 'editor001@researcher.com',
+        '$2a$10$YqC/9EszngYVxSgds/Im/.pC6QDQqPNS8L9UC0uFIAP/tFz.s/xRe', 'EDITOR');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('fe6b317b-9c35-47ef-9a5c-789c2f9313a5', now(), now(), 'editor002@researcher.com',
+        '$2a$10$2ni.CXCGNOZKP/kWjoHbauFuptNzv5ZkdgjaEf3nluONkDDRfa2i.', 'EDITOR');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('34361cf1-b517-487c-a3ef-61d9a8ec3117', now(), now(), 'editor003@researcher.com',
+        '$2a$10$ANLi9XB9mqJg4QY9FNNcvOst4YSKkAsFv48dw/CK6SnPZlvglkaZm', 'EDITOR');
 -- INSERT ADMIN
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('83fe475a-ec21-4d32-ac56-e457342239b9', now(), now(), 'admin001@researcher.com', '$2a$10$/.pbgLN5cTBxt1vZ.YaTEuMA9wXM/LFoT34tZ6tX9g4cWtTcjB3ru', 'ADMIN');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('191c80e7-8038-49f2-bc8e-98eb7267bae9', now(), now(), 'admin002@researcher.com', '$2a$10$SI5I4VRVTYPoHc506.7l3.VqSanPRySmsmxS.jq4TGZ7xHGqp5Kea', 'ADMIN');
-INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('23e76da9-e93b-4762-b8c9-90d63c23a4f3', now(), now(), 'admin003@researcher.com', '$2a$10$DFl3ax4jWu1O30HcTMQ/9eldwwgwvFzpgefR72GryCszMwJhIzBlG', 'ADMIN');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('fb6a7ab8-9eb3-449c-94ec-31478beacab2', now(), now(), 'admin001@researcher.com',
+        '$2a$10$amVqM6utuoMUslCo.mEpWORKzl9apfBl246Iwn9p0AT55o4WwfxWi', 'ADMIN');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('9fe91e41-cd6d-407b-ab8c-755bf8e8eece', now(), now(), 'admin002@researcher.com',
+        '$2a$10$nvsIA4CGhjNmcLUknAl05OXzHLEplQpFtFqF8Qi5WaCDRVf/Nu0s6', 'ADMIN');
+INSERT INTO users (id, created_date, modified_date, email, password_encoded, role)
+VALUES ('dfd044d3-07de-4a75-b689-6198ebd25bf3', now(), now(), 'admin003@researcher.com',
+        '$2a$10$p1PzlIAIuc0fG5qj1QvInubkKbuYivKbZ2NQMIdhdfGtXeU8zt7y2', 'ADMIN');
