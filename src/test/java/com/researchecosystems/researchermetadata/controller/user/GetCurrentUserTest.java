@@ -6,7 +6,6 @@ import com.researchecosystems.researchermetadata.exception.ErrorDto;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
-import com.researchecosystems.researchermetadata.service.helper.UserMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,13 +28,11 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private RestTemplate restTemplate;
-    @Autowired
-    private UserMapper userMapper;
 
     @Test
     public void given_UserToken_when_GetCurrentUser_then_StatusCodeIs200() {
         // Given
-        String email = "hr001@researcher.com";
+        String email = "hr_specialist001@researcher.com";
 
         User user = userRepository
                 .findByEmail(email)
