@@ -10,5 +10,6 @@ import lombok.NoArgsConstructor;
 public class FileResponse {
     private String id;
     private String title;
+    private long size;
     private UserResponse owner;
 }
