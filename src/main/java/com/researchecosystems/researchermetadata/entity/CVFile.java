@@ -16,7 +16,8 @@ import javax.persistence.*;
 public class CVFile extends BaseEntity {
     private String name;
     private String title;
-    private String type;
+    private String path;
+    private long size;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "owner_id", nullable = false)
