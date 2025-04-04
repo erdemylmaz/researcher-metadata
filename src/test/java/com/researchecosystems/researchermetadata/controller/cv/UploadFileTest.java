@@ -2,6 +2,8 @@ package com.researchecosystems.researchermetadata.controller.cv;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.exception.ErrorDto;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
@@ -115,57 +117,69 @@ public class UploadFileTest extends BaseIntegrationTest {
                 case HR_SPECIALIST:
                 case JOB_APPLICANT:
                     continue;
-                default:
-                    // Given
-                    String email = String.format(
-                            "%s001@researcher.com",
-                            userRole.name().toLowerCase()
+            }
+            // Given
+            String email = String.format(
+                    "%s001@researcher.com",
+                    userRole.name().toLowerCase()
+            );
+            User user = userRepository
+                    .findByEmail(email)
+                    .orElseThrow(
+                            () -> new RuntimeException("Invalid Test Data Provided")
                     );
-                    User user = userRepository
-                            .findByEmail(email)
-                            .orElseThrow(
-                                    () -> new RuntimeException("Invalid Test Data Provided")
-                            );
 
-                    String userToken = tokenService.getTokenFor(user);
+            String userToken = tokenService.getTokenFor(user);
 
-                    try {
-                        Path filePath = Paths.get("uploads/cvs/test/resume.txt");
+            try {
+                Path filePath = Paths.get("uploads/cvs/test/resume.txt");
 
-                        // When
-                        HttpHeaders requestHeaders = new HttpHeaders();
-                        requestHeaders.add("Authorization", "Bearer " + userToken);
-                        requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+                // When
+                HttpHeaders requestHeaders = new HttpHeaders();
+                requestHeaders.add("Authorization", "Bearer " + userToken);
+                requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-                        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+                MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
 
-                        body.add("file", new ByteArrayResource(Files.readAllBytes(filePath)) {
-                            @Override
-                            public String getFilename() {
-                                return "resume.txt";
-                            }
-                        });
-
-                        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
-
-                        try {
-                            final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                                    baseUrl + "/cv/upload",
-                                    HttpMethod.POST,
-                                    requestEntity,
-                                    new ParameterizedTypeReference<>() {
-                                    }
-                            );
-
-
-                            // Then
-                            assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-                        } catch (RestClientException e) {
-                            fail("Low level HTTP Access Control catched, and skipping");
-                        }
-                    } catch (IOException e) {
-                        throw new RuntimeException("Error while giving resume.txt");
+                body.add("file", new ByteArrayResource(Files.readAllBytes(filePath)) {
+                    @Override
+                    public String getFilename() {
+                        return "resume.txt";
                     }
+                });
+
+                HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
+
+                try {
+                    final ResponseEntity<ErrorDto> response = restTemplate.exchange(
+                            baseUrl + "/cv/upload",
+                            HttpMethod.POST,
+                            requestEntity,
+                            new ParameterizedTypeReference<>() {
+                            }
+                    );
+
+
+                    // Then
+                    assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+
+
+                    ErrorDto errorDto = response.getBody();
+                    assertNotNull(errorDto);
+
+                    assertEquals(
+                            BusinessExceptions.UNAUTHORIZED.getMessage(),
+                            errorDto.getMessage()
+                    );
+                    assertEquals(
+                            BusinessExceptions.UNAUTHORIZED.getStatusCode(),
+                            response.getStatusCode().value()
+                    );
+                } catch (RestClientException e) {
+                    fail("Low level HTTP Access Control catched, and skipping");
+                }
+            } catch (IOException e) {
+                throw new RuntimeException("Error while giving resume.txt");
             }
         }
     }
