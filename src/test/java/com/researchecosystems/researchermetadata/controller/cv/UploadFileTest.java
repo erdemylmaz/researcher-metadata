@@ -39,7 +39,7 @@ public class UploadFileTest extends BaseIntegrationTest {
     private TokenService tokenService;
 
     @Test
-    public void given_HR__JOBAPPLICANT__Token_when_UploadFile_then_StatusCodeIs200() {
+    public void given_HRSpecialist__JobApplicant__Token_when_UploadFile_then_StatusCodeIs200() {
         for (UserRole userRole : UserRole.values()) {
             switch (userRole) {
                 case HR_SPECIALIST:
@@ -109,7 +109,7 @@ public class UploadFileTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_NON__HR__JOBAPPLICANT__Token_when_UploadFile_then_StatusCodeIs401() {
+    public void given_NON__HRSpecialist__JobApplicant__Token_when_UploadFile_then_StatusCodeIs401() {
         for (UserRole userRole : UserRole.values()) {
             switch (userRole) {
                 case HR_SPECIALIST:
