@@ -76,7 +76,7 @@ public class CVService {
                 );
 
         Permission allPermission = permissionMapper
-                .getPermission("read:cv:individual");
+                .getPermission("read:cv:all");
 
         if (user.getRole().hasPermission(allPermission)) {
             return cvMapper
