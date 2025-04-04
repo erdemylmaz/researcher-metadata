@@ -18,8 +18,8 @@ public class PermissionMapper {
 
         try {
             PermissionAction action = PermissionAction.valueOf(parts[0]);
-            PermissionScope scope = PermissionScope.valueOf(parts[1]);
-            PermissionResource resource = PermissionResource.valueOf(parts[2]);
+            PermissionResource resource = PermissionResource.valueOf(parts[1]);
+            PermissionScope scope = PermissionScope.valueOf(parts[2]);
 
             return Permission.of(action, resource, scope);
         } catch (IllegalArgumentException e) {
