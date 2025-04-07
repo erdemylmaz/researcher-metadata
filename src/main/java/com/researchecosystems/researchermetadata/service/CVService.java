@@ -159,7 +159,8 @@ public class CVService {
     }
 
     private Resource getResource(CVFile file) {
-        Path filePath = Paths.get(file.getPath());
+        Path rootPath = Paths.get("").toAbsolutePath();
+        Path filePath = rootPath.resolve(file.getPath()).normalize();
         Resource resource;
 
         try {
@@ -172,6 +173,7 @@ public class CVService {
                 || !resource.isReadable()) {
             throw BusinessExceptions.DOWNLOAD_ERROR;
         }
+
         return resource;
     }
 }
