@@ -36,10 +36,13 @@ public class CVController {
     @GetMapping("/download/{fileId}")
     public ResponseEntity<Resource> download(@PathVariable String fileId) {
         Resource resource = cvService.download(fileId);
+        String fileName = cvService
+                .getFile(fileId)
+                .getTitle();
 
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_OCTET_STREAM)
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + resource.getFilename() + "\"")
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + fileName + "\"")
                 .body(resource);
 
     }
