@@ -4,7 +4,6 @@ import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDto;
-import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -41,147 +40,36 @@ public class UploadFileTest extends BaseIntegrationTest {
     private TokenService tokenService;
 
     @Test
-    public void given_HRSpecialist__JobApplicant__Token_when_UploadFile_then_StatusCodeIs200() {
-        for (UserRole userRole : UserRole.values()) {
-            switch (userRole) {
-                case HR_SPECIALIST:
-                case JOB_APPLICANT:
-                    // Given
-                    String email = String.format(
-                            "%s001@researcher.com",
-                            userRole.name().toLowerCase()
-                    );
-                    User user = userRepository
-                            .findByEmail(email)
-                            .orElseThrow(
-                                    () -> new RuntimeException("Invalid Test Data Provided")
-                            );
-
-                    String userToken = tokenService.getTokenFor(user);
-
-                    try {
-                        Path filePath = Paths.get("uploads/files/test/resume.txt");
-                        MultipartFile file = new MockMultipartFile(
-                                "file",
-                                "resume.txt",
-                                "text/plain",
-                                Files.readAllBytes(filePath)
-                        );
-
-                        MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-
-                        ByteArrayResource fileResource = new ByteArrayResource(file.getBytes()) {
-                            @Override
-                            public String getFilename() {
-                                return file.getOriginalFilename();
-                            }
-                        };
-
-                        body.add("file", fileResource);
-
-                        // When
-                        HttpHeaders requestHeaders = new HttpHeaders();
-                        requestHeaders.add("Authorization", "Bearer " + userToken);
-                        requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
-
-                        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
-
-                        final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                                baseUrl + "/file/upload",
-                                HttpMethod.POST,
-                                requestEntity,
-                                new ParameterizedTypeReference<FileResponse>() {
-                                }
-                        );
-
-                        // Then
-                        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-                        FileResponse fileResponse = response.getBody();
-                        assertNotNull(fileResponse);
-
-                        assertEquals(file.getSize(), fileResponse.getSize());
-                        assertEquals(file.getOriginalFilename(), fileResponse.getTitle());
-                        assertEquals(user.getId(), fileResponse.getOwner().getId());
-                    } catch (IOException e) {
-                        throw new RuntimeException("Error while giving resume.txt");
-                    }
-            }
-        }
+    public void given_HRSpecialistToken_when_UploadFile_then_StatusCodeIs200() {
+        given_AuthorizedEmail_when_UploadFile_then_StatusCodeIs200(
+                "hr_specialist001@researcher.com"
+        );
     }
 
     @Test
-    public void given_NON__HRSpecialist__JobApplicant__Token_when_UploadFile_then_StatusCodeIs401() {
-        for (UserRole userRole : UserRole.values()) {
-            switch (userRole) {
-                case HR_SPECIALIST:
-                case JOB_APPLICANT:
-                    continue;
-            }
-            // Given
-            String email = String.format(
-                    "%s001@researcher.com",
-                    userRole.name().toLowerCase()
-            );
-            User user = userRepository
-                    .findByEmail(email)
-                    .orElseThrow(
-                            () -> new RuntimeException("Invalid Test Data Provided")
-                    );
+    public void given_JobApplicantToken_when_UploadFile_then_StatusCodeIs200() {
+        given_AuthorizedEmail_when_UploadFile_then_StatusCodeIs200(
+                "job_applicant001@researcher.com"
+        );
+    }
 
-            String userToken = tokenService.getTokenFor(user);
+    @Test
+    public void given_AdminToken_when_UploadFile_then_StatusCodeIs401() {
+        given_UnauthorizedEmail_when_UploadFile_then_StatusCodeIs401(
+                "admin001@researcher.com"
+        );
+    }
 
-            try {
-                Path filePath = Paths.get("uploads/files/test/resume.txt");
+    public void given_EditorToken_when_UploadFile_then_StatusCodeIs401() {
+        given_UnauthorizedEmail_when_UploadFile_then_StatusCodeIs401(
+                "editor001@researcher.com"
+        );
+    }
 
-                // When
-                HttpHeaders requestHeaders = new HttpHeaders();
-                requestHeaders.add("Authorization", "Bearer " + userToken);
-                requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
-
-                MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-
-                body.add("file", new ByteArrayResource(Files.readAllBytes(filePath)) {
-                    @Override
-                    public String getFilename() {
-                        return "resume.txt";
-                    }
-                });
-
-                HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
-
-                try {
-                    final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                            baseUrl + "/file/upload",
-                            HttpMethod.POST,
-                            requestEntity,
-                            new ParameterizedTypeReference<>() {
-                            }
-                    );
-
-
-                    // Then
-                    assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-
-
-                    ErrorDto errorDto = response.getBody();
-                    assertNotNull(errorDto);
-
-                    assertEquals(
-                            BusinessExceptions.UNAUTHORIZED.getMessage(),
-                            errorDto.getMessage()
-                    );
-                    assertEquals(
-                            BusinessExceptions.UNAUTHORIZED.getStatusCode(),
-                            response.getStatusCode().value()
-                    );
-                } catch (RestClientException e) {
-                    fail("Low level HTTP Access Control catched, and skipping");
-                }
-            } catch (IOException e) {
-                throw new RuntimeException("Error while giving resume.txt");
-            }
-        }
+    public void given_ResearcherToken_when_UploadFile_then_StatusCodeIs401() {
+        given_UnauthorizedEmail_when_UploadFile_then_StatusCodeIs401(
+                "researcher001@researcher.com"
+        );
     }
 
     @Test
@@ -218,6 +106,126 @@ public class UploadFileTest extends BaseIntegrationTest {
             assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
         } catch (IOException e) {
             throw new RuntimeException("Error while giving resume.txt: " + e);
+        }
+    }
+
+    private void given_AuthorizedEmail_when_UploadFile_then_StatusCodeIs200(String email) {
+        // Given
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        try {
+            Path filePath = Paths.get("uploads/files/test/resume.txt");
+            MultipartFile file = new MockMultipartFile(
+                    "file",
+                    "resume.txt",
+                    "text/plain",
+                    Files.readAllBytes(filePath)
+            );
+
+            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
+            ByteArrayResource fileResource = new ByteArrayResource(file.getBytes()) {
+                @Override
+                public String getFilename() {
+                    return file.getOriginalFilename();
+                }
+            };
+
+            body.add("file", fileResource);
+
+            // When
+            HttpHeaders requestHeaders = new HttpHeaders();
+            requestHeaders.add("Authorization", "Bearer " + userToken);
+            requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
+
+            final ResponseEntity<FileResponse> response = restTemplate.exchange(
+                    baseUrl + "/file/upload",
+                    HttpMethod.POST,
+                    requestEntity,
+                    new ParameterizedTypeReference<FileResponse>() {
+                    }
+            );
+
+            // Then
+            assertEquals(HttpStatus.OK, response.getStatusCode());
+
+            FileResponse fileResponse = response.getBody();
+            assertNotNull(fileResponse);
+
+            assertEquals(file.getSize(), fileResponse.getSize());
+            assertEquals(file.getOriginalFilename(), fileResponse.getTitle());
+            assertEquals(user.getId(), fileResponse.getOwner().getId());
+        } catch (IOException e) {
+            throw new RuntimeException("Error while giving resume.txt");
+        }
+    }
+
+    private void given_UnauthorizedEmail_when_UploadFile_then_StatusCodeIs401(String email) {
+        // Given
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        try {
+            Path filePath = Paths.get("uploads/files/test/resume.txt");
+
+            // When
+            HttpHeaders requestHeaders = new HttpHeaders();
+            requestHeaders.add("Authorization", "Bearer " + userToken);
+            requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+
+            body.add("file", new ByteArrayResource(Files.readAllBytes(filePath)) {
+                @Override
+                public String getFilename() {
+                    return "resume.txt";
+                }
+            });
+
+            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
+
+            try {
+                final ResponseEntity<ErrorDto> response = restTemplate.exchange(
+                        baseUrl + "/file/upload",
+                        HttpMethod.POST,
+                        requestEntity,
+                        new ParameterizedTypeReference<>() {
+                        }
+                );
+
+
+                // Then
+                assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+
+
+                ErrorDto errorDto = response.getBody();
+                assertNotNull(errorDto);
+
+                assertEquals(
+                        BusinessExceptions.UNAUTHORIZED.getMessage(),
+                        errorDto.getMessage()
+                );
+                assertEquals(
+                        BusinessExceptions.UNAUTHORIZED.getStatusCode(),
+                        response.getStatusCode().value()
+                );
+            } catch (RestClientException e) {
+                fail("Low level HTTP Access Control catched, and skipping");
+            }
+        } catch (IOException e) {
         }
     }
 }
