@@ -4,7 +4,6 @@ import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDto;
-import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.CVFileRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
@@ -37,95 +36,16 @@ public class ListFilesTest extends BaseIntegrationTest {
 
     @Test
     public void given_HRSpecialistToken_when_ListFiles_then_StatusCodeIs200() {
-        // Given
-        String email = "hr_specialist001@researcher.com";
-
-        User user = userRepository
-                .findByEmail(email)
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
-
-        String userToken = tokenService.getTokenFor(user);
-
-        // When
-        HttpHeaders requestHeaders = new HttpHeaders();
-        requestHeaders.add("Authorization", "Bearer " + userToken);
-
-        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<FileResponse>> response = restTemplate.exchange(
-                baseUrl + "/file/",
-                HttpMethod.GET,
-                request,
-                new ParameterizedTypeReference<>() {
-                }
-        );
-
-        // Then
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        List<FileResponse> files = response.getBody();
-        assertNotNull(files);
-
-        assertNotEquals(0, files.size());
-        assertEquals(
-                cvFileRepository
-                        .findAll()
-                        .size(),
-                files.size()
+        given_AuthorizedEmail_when_ListFiles_then_StatusCodeIs200(
+                "hr_specialist001@researcher.com"
         );
     }
 
     @Test
     public void given_JobApplicantToken_when_ListFiles_then_StatusCodeIs200() {
-        // Given
-        String email = "job_applicant001@researcher.com";
-
-        User user = userRepository
-                .findByEmail(email)
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
-
-        String userToken = tokenService.getTokenFor(user);
-
-        // When
-        HttpHeaders requestHeaders = new HttpHeaders();
-        requestHeaders.add("Authorization", "Bearer " + userToken);
-
-        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<FileResponse>> response = restTemplate.exchange(
-                baseUrl + "/file/",
-                HttpMethod.GET,
-                request,
-                new ParameterizedTypeReference<>() {
-                }
+        given_AuthorizedEmail_when_ListFiles_then_StatusCodeIs200(
+                "job_applicant001@researcher.com"
         );
-
-        // Then
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        List<FileResponse> files = response.getBody();
-        assertNotNull(files);
-
-        assertNotEquals(0, files.size());
-        assertEquals(
-                cvFileRepository
-                        .findAllByOwnerId(
-                                user.getId()
-                        )
-                        .size(),
-                files.size()
-        );
-
-        for (FileResponse file : files) {
-            assertEquals(
-                    file
-                            .getOwner()
-                            .getId(),
-                    user.getId()
-            );
-        }
     }
 
     @Test
@@ -213,56 +133,17 @@ public class ListFilesTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_Non__Admin__JobApplicant__HRSpecialist__Token_when_ListFiles_then_StatusCodeIs401() {
-        for (UserRole role : UserRole.values()) {
-            switch (role) {
-                case ADMIN:
-                case JOB_APPLICANT:
-                case HR_SPECIALIST:
-                    continue;
-            }
-            // Given
-            String email = String.format(
-                    "%s001@researcher.com",
-                    role.name().toLowerCase()
-            );
+    public void given_EditorToken_when_ListFiles_then_StatusCodeIs401() {
+        given_UnauthorizedEmail_when_ListFiles_then_StatusCodeIs401(
+                "editor001@researcher.com"
+        );
+    }
 
-            User user = userRepository
-                    .findByEmail(email)
-                    .orElseThrow(
-                            () -> new RuntimeException("Invalid Test Data Provided")
-                    );
-
-            String userToken = tokenService.getTokenFor(user);
-
-            // When
-            HttpHeaders requestHeaders = new HttpHeaders();
-            requestHeaders.add("Authorization", "Bearer " + userToken);
-
-            final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-            final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                    baseUrl + "/file/",
-                    HttpMethod.GET,
-                    request,
-                    new ParameterizedTypeReference<>() {
-                    }
-            );
-
-            // Then
-            assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
-
-            ErrorDto errorDto = response.getBody();
-            assertNotNull(errorDto);
-
-            assertEquals(
-                    BusinessExceptions.UNAUTHORIZED.getMessage(),
-                    errorDto.getMessage()
-            );
-            assertEquals(
-                    BusinessExceptions.UNAUTHORIZED.getStatusCode(),
-                    response.getStatusCode().value()
-            );
-        }
+    @Test
+    public void given_ResearcherToken_when_ListFiles_then_StatusCodeIs401() {
+        given_UnauthorizedEmail_when_ListFiles_then_StatusCodeIs401(
+                "researcher001@researcher.com"
+        );
     }
 
     @Test
@@ -281,5 +162,92 @@ public class ListFilesTest extends BaseIntegrationTest {
 
         // Then
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
+    private void given_AuthorizedEmail_when_ListFiles_then_StatusCodeIs200(String email) {
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+
+        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+        final ResponseEntity<List<FileResponse>> response = restTemplate.exchange(
+                baseUrl + "/file/",
+                HttpMethod.GET,
+                request,
+                new ParameterizedTypeReference<>() {
+                }
+        );
+
+        // Then
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        List<FileResponse> files = response.getBody();
+        assertNotNull(files);
+
+        assertNotEquals(0, files.size());
+        assertEquals(
+                cvFileRepository
+                        .findAllByOwnerId(
+                                user.getId()
+                        )
+                        .size(),
+                files.size()
+        );
+
+        for (FileResponse file : files) {
+            assertEquals(
+                    file
+                            .getOwner()
+                            .getId(),
+                    user.getId()
+            );
+        }
+    }
+
+    private void given_UnauthorizedEmail_when_ListFiles_then_StatusCodeIs401(String email) {
+        // Given
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+
+        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+        final ResponseEntity<ErrorDto> response = restTemplate.exchange(
+                baseUrl + "/file/",
+                HttpMethod.GET,
+                request,
+                new ParameterizedTypeReference<>() {
+                }
+        );
+
+        // Then
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+
+        ErrorDto errorDto = response.getBody();
+        assertNotNull(errorDto);
+
+        assertEquals(
+                BusinessExceptions.UNAUTHORIZED.getMessage(),
+                errorDto.getMessage()
+        );
+        assertEquals(
+                BusinessExceptions.UNAUTHORIZED.getStatusCode(),
+                response.getStatusCode().value()
+        );
     }
 }
