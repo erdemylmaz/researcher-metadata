@@ -62,7 +62,7 @@ public class GetFileTest extends BaseIntegrationTest {
         );
     }
 
-    t st@Test
+    @Test
     public void given_JobApplicantToken_when_GetOtherFile_then_StatusCodeIs401() {
         given_UnauthorizedEmail_when_GetOtherUserFile_then_StatusCodeIs401(
                 "job_applicant001@researcher.com"
