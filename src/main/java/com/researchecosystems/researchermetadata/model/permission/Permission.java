@@ -13,35 +13,33 @@ public class Permission {
     private final PermissionAction action;
     private final PermissionResource resource;
     private final PermissionScope scope;
+    private final UserRole targetRole;
 
     public static Permission of(PermissionAction action, PermissionResource resource, PermissionScope scope) {
-        return new Permission(action, resource, scope);
+        return new Permission(action, resource, scope, null);
     }
 
     public static Permission of(PermissionAction action, PermissionResource resource, UserRole role) {
-        switch (role) {
-            case ADMIN:
-                return of(action, resource, PermissionScope.ADMIN);
-            case HR_SPECIALIST:
-                return of(action, resource, PermissionScope.HR_SPECIALIST);
-            case EDITOR:
-                return of(action, resource, PermissionScope.EDITOR);
-            case RESEARCHER:
-                return of(action, resource, PermissionScope.RESEARCHER);
-            case JOB_APPLICANT:
-                return of(action, resource, PermissionScope.JOB_APPLICANT);
-        }
-
-        return of(action, resource, PermissionScope.SELF);
+        return new Permission(action, resource, PermissionScope.SELF, role);
     }
 
-    @Override
-    public boolean equals(Object obj) {
-        if (obj == null) return false;
-        if (!(obj instanceof Permission)) return false;
-        Permission other = (Permission) obj;
-        return action.equals(other.action)
-                && resource.equals(other.resource)
-                && scope.equals(other.scope);
+    public boolean covers(Permission requested) {
+        if (this.resource != requested.resource) {
+            return false;
+        }
+
+        if (this.action != PermissionAction.ALL && this.action != requested.getAction()) {
+            return false;
+        }
+
+        if (this.scope != PermissionScope.ALL && this.scope != requested.getScope()) {
+            return false;
+        }
+
+        if (targetRole != null && requested.targetRole != null && this.targetRole != requested.targetRole) {
+            return false;
+        }
+
+        return true;
     }
 }

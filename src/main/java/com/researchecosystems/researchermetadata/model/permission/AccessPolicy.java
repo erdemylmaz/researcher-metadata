@@ -1,7 +1,5 @@
 package com.researchecosystems.researchermetadata.model.permission;
 
-import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
-import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import lombok.AllArgsConstructor;
 
 import java.util.List;
@@ -10,16 +8,9 @@ import java.util.List;
 public class AccessPolicy {
     private final List<Permission> permissions;
 
-    public boolean hasPermission(Permission permission) {
+    public boolean hasPermission(Permission requested) {
         for (Permission p : permissions) {
-            if (p.equals(permission)
-                    ||
-                    (
-                            (p.getAction().equals(permission.getAction()) || p.getAction().equals(PermissionAction.ALL))
-                                    && p.getResource().equals(permission.getResource())
-                                    && (p.getScope().equals(permission.getScope()) || p.getScope().equals(PermissionScope.ALL))
-                    )
-            ) {
+            if (p.covers(requested)) {
                 return true;
             }
         }
