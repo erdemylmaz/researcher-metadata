@@ -1,11 +1,11 @@
 package com.researchecosystems.researchermetadata.service.helper;
 
+import com.researchecosystems.researchermetadata.config.FileConfig;
 import com.researchecosystems.researchermetadata.entity.CVFile;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -14,8 +14,7 @@ import java.time.LocalDateTime;
 @Service
 @RequiredArgsConstructor
 public class CVMapper {
-    @Value("${file.upload.root-path}")
-    private String root;
+    private final FileConfig fileConfig;
     private final UUIDService uuidService;
     private final UserMapper userMapper;
 
@@ -61,7 +60,7 @@ public class CVMapper {
     private String getFilePath(String fileName) {
         return String.format(
                 "%s/%d/%d/%d/%s",
-                root,
+                fileConfig.getRoot(),
                 LocalDateTime.now().getYear(),
                 LocalDateTime.now().getMonth().ordinal(),
                 LocalDateTime.now().getDayOfMonth(),
