@@ -4,10 +4,12 @@ import com.researchecosystems.researchermetadata.entity.CVFile;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.CVFileRepository;
 import com.researchecosystems.researchermetadata.service.helper.CVMapper;
-import com.researchecosystems.researchermetadata.service.helper.PermissionMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -28,7 +30,6 @@ public class FileService {
     private final AuthenticationService authenticationService;
     private final CVMapper cvMapper;
     private final CVFileRepository cvFileRepository;
-    private final PermissionMapper permissionMapper;
 
     public List<FileResponse> listAll() {
         User user = authenticationService
@@ -37,8 +38,11 @@ public class FileService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = permissionMapper
-                .getPermission("read:cv:all");
+        Permission allPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.CV,
+                PermissionScope.ALL
+        );
 
         if (user.getRole().hasPermission(allPermission)) {
             return cvFileRepository
@@ -48,10 +52,13 @@ public class FileService {
                     .collect(Collectors.toList());
         }
 
-        Permission individualPermission = permissionMapper
-                .getPermission("read:cv:individual");
+        Permission selfPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.CV,
+                PermissionScope.SELF
+        );
 
-        if (!user.getRole().hasPermission(individualPermission)) {
+        if (!user.getRole().hasPermission(selfPermission)) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
@@ -74,18 +81,24 @@ public class FileService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
 
-        Permission allPermission = permissionMapper
-                .getPermission("read:cv:all");
+        Permission allPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.CV,
+                PermissionScope.ALL
+        );
 
         if (user.getRole().hasPermission(allPermission)) {
             return cvMapper
                     .toResponse(file);
         }
 
-        Permission individualPermission = permissionMapper
-                .getPermission("read:cv:individual");
+        Permission selfPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.CV,
+                PermissionScope.SELF
+        );
 
-        if (!user.getRole().hasPermission(individualPermission)
+        if (!user.getRole().hasPermission(selfPermission)
                 || !file.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
@@ -103,8 +116,11 @@ public class FileService {
         CVFile cvFile = cvMapper
                 .toEntity(file, user);
 
-        Permission permission = permissionMapper
-                .getPermission("create:cv:individual");
+        Permission permission = Permission.of(
+                PermissionAction.CREATE,
+                PermissionResource.CV,
+                PermissionScope.SELF
+        );
 
         if (!user.getRole().hasPermission(permission)) {
             throw BusinessExceptions.UNAUTHORIZED;
@@ -140,17 +156,23 @@ public class FileService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
 
-        Permission allPermission = permissionMapper
-                .getPermission("read:cv:all");
+        Permission allPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.CV,
+                PermissionScope.ALL
+        );
 
         if (user.getRole().hasPermission(allPermission)) {
             return getResource(file);
         }
 
-        Permission individualPermission = permissionMapper
-                .getPermission("read:cv:individual");
+        Permission selfPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.CV,
+                PermissionScope.SELF
+        );
 
-        if (!user.getRole().hasPermission(individualPermission)
+        if (!user.getRole().hasPermission(selfPermission)
                 || !file.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
