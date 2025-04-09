@@ -26,16 +26,16 @@ public class CVMapper {
             throw BusinessExceptions.UPLOAD_ERROR;
         }
 
-        CVFile cvFile = new CVFile();
-        cvFile.setName(
-                uuidService.generateUUID(
-                        "CV"
-                )
-                        + "."
-                        + originalFilename.substring(
-                        originalFilename.lastIndexOf('.') + 1
-                )
+        String fileExtension = originalFilename.substring(
+                originalFilename.lastIndexOf('.') + 1
         );
+        String fileName = String.format(
+                "%s.%s",
+                uuidService.generateUUID("CV"),
+                fileExtension
+        );
+        CVFile cvFile = new CVFile();
+        cvFile.setName(fileName);
         cvFile.setPath(
                 getFilePath(
                         cvFile.getName()
