@@ -1,4 +1,4 @@
-package com.researchecosystems.researchermetadata.controller.cv;
+package com.researchecosystems.researchermetadata.controller.file;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
@@ -60,7 +60,7 @@ public class UploadFileTest extends BaseIntegrationTest {
                     String userToken = tokenService.getTokenFor(user);
 
                     try {
-                        Path filePath = Paths.get("uploads/cvs/test/resume.txt");
+                        Path filePath = Paths.get("uploads/files/test/resume.txt");
                         MultipartFile file = new MockMultipartFile(
                                 "file",
                                 "resume.txt",
@@ -87,7 +87,7 @@ public class UploadFileTest extends BaseIntegrationTest {
                         HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
                         final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                                baseUrl + "/cv/upload",
+                                baseUrl + "/file/upload",
                                 HttpMethod.POST,
                                 requestEntity,
                                 new ParameterizedTypeReference<FileResponse>() {
@@ -132,7 +132,7 @@ public class UploadFileTest extends BaseIntegrationTest {
             String userToken = tokenService.getTokenFor(user);
 
             try {
-                Path filePath = Paths.get("uploads/cvs/test/resume.txt");
+                Path filePath = Paths.get("uploads/files/test/resume.txt");
 
                 // When
                 HttpHeaders requestHeaders = new HttpHeaders();
@@ -152,7 +152,7 @@ public class UploadFileTest extends BaseIntegrationTest {
 
                 try {
                     final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                            baseUrl + "/cv/upload",
+                            baseUrl + "/file/upload",
                             HttpMethod.POST,
                             requestEntity,
                             new ParameterizedTypeReference<>() {
@@ -189,7 +189,7 @@ public class UploadFileTest extends BaseIntegrationTest {
         // Given
 
         try {
-            Path filePath = Paths.get("uploads/cvs/test/resume.txt");
+            Path filePath = Paths.get("uploads/files/test/resume.txt");
 
             // When
             HttpHeaders requestHeaders = new HttpHeaders();
@@ -207,7 +207,7 @@ public class UploadFileTest extends BaseIntegrationTest {
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
             final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                    baseUrl + "/cv/upload",
+                    baseUrl + "/file/upload",
                     HttpMethod.POST,
                     requestEntity,
                     new ParameterizedTypeReference<>() {

@@ -1,4 +1,4 @@
-package com.researchecosystems.researchermetadata.controller.cv;
+package com.researchecosystems.researchermetadata.controller.file;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.CVFile;
@@ -73,7 +73,7 @@ public class GetFileTest extends BaseIntegrationTest {
 
                     final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
                     final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                            baseUrl + "/cv/" + cvFile.getId(),
+                            baseUrl + "/file/" + cvFile.getId(),
                             HttpMethod.GET,
                             request,
                             new ParameterizedTypeReference<>() {
@@ -126,7 +126,7 @@ public class GetFileTest extends BaseIntegrationTest {
 
                     final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
                     final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                            baseUrl + "/cv/" + cvFile.getId(),
+                            baseUrl + "/file/" + cvFile.getId(),
                             HttpMethod.GET,
                             request,
                             new ParameterizedTypeReference<>() {
@@ -185,7 +185,7 @@ public class GetFileTest extends BaseIntegrationTest {
 
             final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
             final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                    baseUrl + "/cv/" + cvFile.getId(),
+                    baseUrl + "/file/" + cvFile.getId(),
                     HttpMethod.GET,
                     request,
                     new ParameterizedTypeReference<>() {
@@ -229,7 +229,7 @@ public class GetFileTest extends BaseIntegrationTest {
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
         final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                baseUrl + "/cv/" + cvFile.getId(),
+                baseUrl + "/file/" + cvFile.getId(),
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {

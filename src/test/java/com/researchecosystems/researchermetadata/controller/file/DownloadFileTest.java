@@ -1,4 +1,4 @@
-package com.researchecosystems.researchermetadata.controller.cv;
+package com.researchecosystems.researchermetadata.controller.file;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.CVFile;
@@ -76,7 +76,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
                     final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
                     final ResponseEntity<Resource> response = restTemplate.exchange(
-                            baseUrl + "/cv/download/" + fileId,
+                            baseUrl + "/file/download/" + fileId,
                             HttpMethod.GET,
                             request,
                             new ParameterizedTypeReference<>() {
@@ -144,7 +144,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
             final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
             final ResponseEntity<Resource> response = restTemplate.exchange(
-                    baseUrl + "/cv/download/" + fileId,
+                    baseUrl + "/file/download/" + fileId,
                     HttpMethod.GET,
                     request,
                     new ParameterizedTypeReference<>() {
@@ -178,7 +178,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
         final ResponseEntity<Resource> response = restTemplate.exchange(
-                baseUrl + "/cv/download/" + fileId,
+                baseUrl + "/file/download/" + fileId,
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {
