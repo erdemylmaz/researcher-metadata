@@ -1,6 +1,6 @@
 package com.researchecosystems.researchermetadata.service;
 
-import com.researchecosystems.researchermetadata.entity.CVFile;
+import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
@@ -75,7 +75,7 @@ public class FileService {
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
-        CVFile file = cvFileRepository
+        FileInfo file = cvFileRepository
                 .findById(fileId)
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
@@ -113,7 +113,7 @@ public class FileService {
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
-        CVFile cvFile = cvMapper
+        FileInfo fileInfo = cvMapper
                 .toEntity(file, user);
 
         Permission permission = Permission.of(
@@ -127,7 +127,7 @@ public class FileService {
         }
 
         try {
-            Path destination = Paths.get(cvFile.getPath());
+            Path destination = Paths.get(fileInfo.getPath());
             Files.createDirectories(destination.getParent());
 
             Files.copy(
@@ -138,10 +138,10 @@ public class FileService {
             throw BusinessExceptions.UPLOAD_ERROR;
         }
 
-        cvFileRepository.save(cvFile);
+        cvFileRepository.save(fileInfo);
 
         return cvMapper
-                .toResponse(cvFile);
+                .toResponse(fileInfo);
     }
 
     public Resource download(String fileId) {
@@ -150,7 +150,7 @@ public class FileService {
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
-        CVFile file = cvFileRepository
+        FileInfo file = cvFileRepository
                 .findById(fileId)
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
@@ -180,7 +180,7 @@ public class FileService {
         return getResource(file);
     }
 
-    private Resource getResource(CVFile file) {
+    private Resource getResource(FileInfo file) {
         Path rootPath = Paths.get("").toAbsolutePath();
         Path filePath = rootPath.resolve(file.getPath()).normalize();
         Resource resource;

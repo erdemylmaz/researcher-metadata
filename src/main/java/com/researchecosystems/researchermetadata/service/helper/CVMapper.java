@@ -1,9 +1,10 @@
 package com.researchecosystems.researchermetadata.service.helper;
 
 import com.researchecosystems.researchermetadata.config.FileConfig;
-import com.researchecosystems.researchermetadata.entity.CVFile;
+import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,7 +19,7 @@ public class CVMapper {
     private final UUIDService uuidService;
     private final UserMapper userMapper;
 
-    public CVFile toEntity(MultipartFile file, User owner) {
+    public FileInfo toEntity(MultipartFile file, User owner) {
         String originalFilename = file.getOriginalFilename();
 
         if (originalFilename == null || originalFilename.isEmpty()) {
@@ -33,27 +34,28 @@ public class CVMapper {
                 uuidService.generateUUID(),
                 fileExtension
         );
-        CVFile cvFile = new CVFile();
-        cvFile.setName(fileName);
-        cvFile.setPath(
+        FileInfo fileInfo = new FileInfo();
+        fileInfo.setName(fileName);
+        fileInfo.setPath(
                 getFilePath(
-                        cvFile.getName()
+                        fileInfo.getName()
                 )
         );
-        cvFile.setTitle(originalFilename);
-        cvFile.setSize(file.getSize());
-        cvFile.setOwner(owner);
+        fileInfo.setType(FileType.CV);
+        fileInfo.setTitle(originalFilename);
+        fileInfo.setSize(file.getSize());
+        fileInfo.setOwner(owner);
 
-        return cvFile;
+        return fileInfo;
     }
 
-    public FileResponse toResponse(CVFile cvFile) {
+    public FileResponse toResponse(FileInfo fileInfo) {
         return new FileResponse(
-                cvFile.getId(),
-                cvFile.getTitle(),
-                cvFile.getSize(),
+                fileInfo.getId(),
+                fileInfo.getTitle(),
+                fileInfo.getSize(),
                 userMapper
-                        .toResponse(cvFile.getOwner())
+                        .toResponse(fileInfo.getOwner())
         );
     }
 

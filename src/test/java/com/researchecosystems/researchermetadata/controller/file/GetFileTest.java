@@ -1,7 +1,7 @@
 package com.researchecosystems.researchermetadata.controller.file;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
-import com.researchecosystems.researchermetadata.entity.CVFile;
+import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDto;
@@ -59,11 +59,11 @@ public class GetFileTest extends BaseIntegrationTest {
                                     () -> new RuntimeException("Invalid Test Data Provided")
                             );
 
-                    CVFile cvFile = cvFileRepository
+                    FileInfo fileInfo = cvFileRepository
                             .findAllByOwnerId(
                                     otherUser.getId()
                             ).get(0);
-                    assertNotNull(cvFile);
+                    assertNotNull(fileInfo);
 
                     String userToken = tokenService.getTokenFor(user);
 
@@ -73,7 +73,7 @@ public class GetFileTest extends BaseIntegrationTest {
 
                     final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
                     final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                            baseUrl + "/file/" + cvFile.getId(),
+                            baseUrl + "/file/" + fileInfo.getId(),
                             HttpMethod.GET,
                             request,
                             new ParameterizedTypeReference<>() {
@@ -86,10 +86,10 @@ public class GetFileTest extends BaseIntegrationTest {
                     FileResponse file = response.getBody();
                     assertNotNull(file);
 
-                    assertEquals(cvFile.getId(), file.getId());
-                    assertEquals(cvFile.getSize(), file.getSize());
-                    assertEquals(cvFile.getTitle(), file.getTitle());
-                    assertEquals(cvFile.getOwner().getId(), file.getOwner().getId());
+                    assertEquals(fileInfo.getId(), file.getId());
+                    assertEquals(fileInfo.getSize(), file.getSize());
+                    assertEquals(fileInfo.getTitle(), file.getTitle());
+                    assertEquals(fileInfo.getOwner().getId(), file.getOwner().getId());
             }
         }
     }
@@ -112,11 +112,11 @@ public class GetFileTest extends BaseIntegrationTest {
                                     () -> new RuntimeException("Invalid Test Data Provided")
                             );
 
-                    CVFile cvFile = cvFileRepository
+                    FileInfo fileInfo = cvFileRepository
                             .findAllByOwnerId(
                                     user.getId()
                             ).get(0);
-                    assertNotNull(cvFile);
+                    assertNotNull(fileInfo);
 
                     String userToken = tokenService.getTokenFor(user);
 
@@ -126,7 +126,7 @@ public class GetFileTest extends BaseIntegrationTest {
 
                     final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
                     final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                            baseUrl + "/file/" + cvFile.getId(),
+                            baseUrl + "/file/" + fileInfo.getId(),
                             HttpMethod.GET,
                             request,
                             new ParameterizedTypeReference<>() {
@@ -139,10 +139,10 @@ public class GetFileTest extends BaseIntegrationTest {
                     FileResponse file = response.getBody();
                     assertNotNull(file);
 
-                    assertEquals(cvFile.getId(), file.getId());
-                    assertEquals(cvFile.getSize(), file.getSize());
-                    assertEquals(cvFile.getTitle(), file.getTitle());
-                    assertEquals(cvFile.getOwner().getId(), file.getOwner().getId());
+                    assertEquals(fileInfo.getId(), file.getId());
+                    assertEquals(fileInfo.getSize(), file.getSize());
+                    assertEquals(fileInfo.getTitle(), file.getTitle());
+                    assertEquals(fileInfo.getOwner().getId(), file.getOwner().getId());
             }
         }
     }
@@ -171,11 +171,11 @@ public class GetFileTest extends BaseIntegrationTest {
                             () -> new RuntimeException("Invalid Test Data Provided")
                     );
 
-            CVFile cvFile = cvFileRepository
+            FileInfo fileInfo = cvFileRepository
                     .findAllByOwnerId(
                             otherUser.getId()
                     ).get(0);
-            assertNotNull(cvFile);
+            assertNotNull(fileInfo);
 
             String userToken = tokenService.getTokenFor(user);
 
@@ -185,7 +185,7 @@ public class GetFileTest extends BaseIntegrationTest {
 
             final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
             final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                    baseUrl + "/file/" + cvFile.getId(),
+                    baseUrl + "/file/" + fileInfo.getId(),
                     HttpMethod.GET,
                     request,
                     new ParameterizedTypeReference<>() {
@@ -220,16 +220,16 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        CVFile cvFile = cvFileRepository
+        FileInfo fileInfo = cvFileRepository
                 .findAllByOwnerId(
                         user.getId()
                 ).get(0);
-        assertNotNull(cvFile);
+        assertNotNull(fileInfo);
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
         final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                baseUrl + "/file/" + cvFile.getId(),
+                baseUrl + "/file/" + fileInfo.getId(),
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {

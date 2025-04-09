@@ -1,7 +1,7 @@
 package com.researchecosystems.researchermetadata.controller.file;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
-import com.researchecosystems.researchermetadata.entity.CVFile;
+import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.repository.CVFileRepository;
@@ -62,7 +62,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
                     String userToken = tokenService.getTokenFor(user);
 
-                    CVFile file = cvFileRepository
+                    FileInfo file = cvFileRepository
                             .findAllByOwnerId(
                                     jobApplicantUser.getId()
                             ).get(0);
@@ -130,7 +130,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
             String userToken = tokenService.getTokenFor(user);
 
-            CVFile file = cvFileRepository
+            FileInfo file = cvFileRepository
                     .findAllByOwnerId(
                             jobApplicantUser.getId()
                     ).get(0);
@@ -167,7 +167,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        CVFile file = cvFileRepository
+        FileInfo file = cvFileRepository
                 .findAllByOwnerId(
                         jobApplicantUser.getId()
                 ).get(0);
