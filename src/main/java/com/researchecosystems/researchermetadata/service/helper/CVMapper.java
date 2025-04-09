@@ -31,7 +31,7 @@ public class CVMapper {
         );
         String fileName = String.format(
                 "%s.%s",
-                uuidService.generateUUID("CV"),
+                uuidService.generateUUID(),
                 fileExtension
         );
         CVFile cvFile = new CVFile();
