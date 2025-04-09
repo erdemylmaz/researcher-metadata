@@ -40,7 +40,7 @@ public enum UserRole {
                     Permission.of(
                             PermissionAction.READ,
                             PermissionResource.USER,
-                            PermissionScope.JOB_APPLICANT
+                            UserRole.JOB_APPLICANT
                     ),
                     Permission.of(
                             PermissionAction.ALL,
@@ -68,7 +68,7 @@ public enum UserRole {
                     Permission.of(
                             PermissionAction.READ,
                             PermissionResource.USER,
-                            PermissionScope.RESEARCHER
+                            UserRole.RESEARCHER
                     )
             ))
     ),
