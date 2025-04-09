@@ -1,7 +1,7 @@
 package com.researchecosystems.researchermetadata.model.permission.enums;
 
 public enum PermissionScope {
-    INDIVIDUAL,
+    SELF,
     ALL,
     JOB_APPLICANT,
     HR_SPECIALIST,

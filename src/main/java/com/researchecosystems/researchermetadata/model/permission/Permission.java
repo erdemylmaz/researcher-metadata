@@ -32,7 +32,7 @@ public class Permission {
                 return of(action, resource, PermissionScope.JOB_APPLICANT);
         }
 
-        return of(action, resource, PermissionScope.INDIVIDUAL);
+        return of(action, resource, PermissionScope.SELF);
     }
 
     @Override

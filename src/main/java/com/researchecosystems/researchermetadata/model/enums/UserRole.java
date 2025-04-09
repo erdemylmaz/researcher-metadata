@@ -16,17 +16,17 @@ public enum UserRole {
                     Permission.of(
                             PermissionAction.READ,
                             PermissionResource.USER,
-                            PermissionScope.INDIVIDUAL
+                            PermissionScope.SELF
                     ),
                     Permission.of(
                             PermissionAction.CREATE,
                             PermissionResource.CV,
-                            PermissionScope.INDIVIDUAL
+                            PermissionScope.SELF
                     ),
                     Permission.of(
                             PermissionAction.READ,
                             PermissionResource.CV,
-                            PermissionScope.INDIVIDUAL
+                            PermissionScope.SELF
                     )
             ))
     ),
@@ -35,7 +35,7 @@ public enum UserRole {
                     Permission.of(
                             PermissionAction.READ,
                             PermissionResource.USER,
-                            PermissionScope.INDIVIDUAL
+                            PermissionScope.SELF
                     ),
                     Permission.of(
                             PermissionAction.READ,
@@ -54,7 +54,7 @@ public enum UserRole {
                     Permission.of(
                             PermissionAction.READ,
                             PermissionResource.USER,
-                            PermissionScope.INDIVIDUAL
+                            PermissionScope.SELF
                     )
             ))
     ),
@@ -63,7 +63,7 @@ public enum UserRole {
                     Permission.of(
                             PermissionAction.READ,
                             PermissionResource.USER,
-                            PermissionScope.INDIVIDUAL
+                            PermissionScope.SELF
                     ),
                     Permission.of(
                             PermissionAction.READ,

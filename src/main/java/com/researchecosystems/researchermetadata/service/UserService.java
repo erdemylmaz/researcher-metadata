@@ -36,7 +36,7 @@ public class UserService {
             Permission permission = Permission.of(
                     PermissionAction.READ,
                     PermissionResource.USER,
-                    PermissionScope.INDIVIDUAL
+                    PermissionScope.SELF
             );
             if (!currentUser.getRole().hasPermission(permission)) {
                 throw BusinessExceptions.UNAUTHORIZED;
@@ -70,7 +70,7 @@ public class UserService {
         Permission permission = Permission.of(
                 PermissionAction.READ,
                 PermissionResource.USER,
-                PermissionScope.INDIVIDUAL
+                PermissionScope.SELF
         );
 
         if (!currentUser.getRole().hasPermission(permission)) {
