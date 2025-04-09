@@ -5,7 +5,7 @@ import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDto;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
-import com.researchecosystems.researchermetadata.repository.CVFileRepository;
+import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ public class ListFilesTest extends BaseIntegrationTest {
     @Autowired
     private TokenService tokenService;
     @Autowired
-    private CVFileRepository cvFileRepository;
+    private FileRepository fileRepository;
     @Autowired
     private RestTemplate restTemplate;
 
@@ -68,7 +68,7 @@ public class ListFilesTest extends BaseIntegrationTest {
 
         assertNotEquals(0, files.size());
         assertEquals(
-                cvFileRepository
+                fileRepository
                         .findAll()
                         .size(),
                 files.size()
@@ -109,7 +109,7 @@ public class ListFilesTest extends BaseIntegrationTest {
 
         assertNotEquals(0, files.size());
         assertEquals(
-                cvFileRepository
+                fileRepository
                         .findAllByOwnerId(
                                 user.getId()
                         )
@@ -161,7 +161,7 @@ public class ListFilesTest extends BaseIntegrationTest {
 
         assertEquals(0, files.size());
         assertEquals(
-                cvFileRepository
+                fileRepository
                         .findAllByOwnerId(
                                 user.getId()
                         )
@@ -204,7 +204,7 @@ public class ListFilesTest extends BaseIntegrationTest {
 
         assertNotEquals(0, files.size());
         assertEquals(
-                cvFileRepository
+                fileRepository
                         .findAll()
                         .size(),
                 files.size()

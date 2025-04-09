@@ -3,12 +3,13 @@ package com.researchecosystems.researchermetadata.service;
 import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
-import com.researchecosystems.researchermetadata.repository.CVFileRepository;
+import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.service.helper.CVMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -16,9 +17,7 @@ import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.net.MalformedURLException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
@@ -29,7 +28,8 @@ import java.util.stream.Collectors;
 public class FileService {
     private final AuthenticationService authenticationService;
     private final CVMapper cvMapper;
-    private final CVFileRepository cvFileRepository;
+    private final FileRepository fileRepository;
+    private final CVService cvService;
 
     public List<FileResponse> listAll() {
         User user = authenticationService
@@ -45,7 +45,7 @@ public class FileService {
         );
 
         if (user.getRole().hasPermission(allPermission)) {
-            return cvFileRepository
+            return fileRepository
                     .findAll()
                     .stream()
                     .map(cvMapper::toResponse)
@@ -62,7 +62,7 @@ public class FileService {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
-        return cvFileRepository
+        return fileRepository
                 .findAllByOwnerId(user.getId())
                 .stream()
                 .map(cvMapper::toResponse)
@@ -75,7 +75,7 @@ public class FileService {
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
-        FileInfo file = cvFileRepository
+        FileInfo file = fileRepository
                 .findById(fileId)
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
@@ -107,41 +107,20 @@ public class FileService {
                 .toResponse(file);
     }
 
-    public FileResponse upload(MultipartFile file) {
+    public FileResponse upload(MultipartFile file, FileType fileType) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
-        FileInfo fileInfo = cvMapper
-                .toEntity(file, user);
 
-        Permission permission = Permission.of(
-                PermissionAction.CREATE,
-                PermissionResource.CV,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(permission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
+        switch (fileType) {
+            case CV:
+                return cvService
+                        .upload(file, user);
+            default:
+                throw BusinessExceptions.UPLOAD_ERROR;
         }
-
-        try {
-            Path destination = Paths.get(fileInfo.getPath());
-            Files.createDirectories(destination.getParent());
-
-            Files.copy(
-                    file.getInputStream(),
-                    destination
-            );
-        } catch (IOException e) {
-            throw BusinessExceptions.UPLOAD_ERROR;
-        }
-
-        cvFileRepository.save(fileInfo);
-
-        return cvMapper
-                .toResponse(fileInfo);
     }
 
     public Resource download(String fileId) {
@@ -150,7 +129,7 @@ public class FileService {
                 .orElseThrow(
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
-        FileInfo file = cvFileRepository
+        FileInfo file = fileRepository
                 .findById(fileId)
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR

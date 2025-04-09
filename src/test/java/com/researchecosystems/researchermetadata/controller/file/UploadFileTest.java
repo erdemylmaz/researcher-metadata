@@ -4,6 +4,7 @@ import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDto;
+import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -95,7 +96,7 @@ public class UploadFileTest extends BaseIntegrationTest {
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
             final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                    baseUrl + "/file/upload",
+                    baseUrl + "/file/upload?type=" + FileType.CV,
                     HttpMethod.POST,
                     requestEntity,
                     new ParameterizedTypeReference<>() {
@@ -147,7 +148,7 @@ public class UploadFileTest extends BaseIntegrationTest {
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
             final ResponseEntity<FileResponse> response = restTemplate.exchange(
-                    baseUrl + "/file/upload",
+                    baseUrl + "/file/upload?type=" + FileType.CV,
                     HttpMethod.POST,
                     requestEntity,
                     new ParameterizedTypeReference<FileResponse>() {
@@ -199,7 +200,7 @@ public class UploadFileTest extends BaseIntegrationTest {
 
             try {
                 final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                        baseUrl + "/file/upload",
+                        baseUrl + "/file/upload?type=" + FileType.CV,
                         HttpMethod.POST,
                         requestEntity,
                         new ParameterizedTypeReference<>() {

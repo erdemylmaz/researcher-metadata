@@ -3,7 +3,7 @@ package com.researchecosystems.researchermetadata.controller.file;
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
-import com.researchecosystems.researchermetadata.repository.CVFileRepository;
+import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
 import org.junit.jupiter.api.Test;
@@ -28,7 +28,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
     @Autowired
     private UserRepository userRepository;
     @Autowired
-    private CVFileRepository cvFileRepository;
+    private FileRepository fileRepository;
     @Autowired
     private RestTemplate restTemplate;
     @Autowired
@@ -80,7 +80,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo file = cvFileRepository
+        FileInfo file = fileRepository
                 .findAllByOwnerId(
                         jobApplicantUser.getId()
                 ).get(0);
@@ -119,7 +119,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
-        FileInfo file = cvFileRepository
+        FileInfo file = fileRepository
                 .findAllByOwnerId(
                         jobApplicantUser.getId()
                 ).get(0);
@@ -173,7 +173,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
-        FileInfo file = cvFileRepository
+        FileInfo file = fileRepository
                 .findAllByOwnerId(
                         jobApplicantUser.getId()
                 ).get(0);

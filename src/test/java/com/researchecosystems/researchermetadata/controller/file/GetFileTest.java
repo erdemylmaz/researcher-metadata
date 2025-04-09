@@ -6,7 +6,7 @@ import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDto;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
-import com.researchecosystems.researchermetadata.repository.CVFileRepository;
+import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ public class GetFileTest extends BaseIntegrationTest {
     @Autowired
     private TokenService tokenService;
     @Autowired
-    private CVFileRepository cvFileRepository;
+    private FileRepository fileRepository;
     @Autowired
     private RestTemplate restTemplate;
 
@@ -94,7 +94,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = cvFileRepository
+        FileInfo fileInfo = fileRepository
                 .findAllByOwnerId(
                         user.getId()
                 ).get(0);
@@ -129,7 +129,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = cvFileRepository
+        FileInfo fileInfo = fileRepository
                 .findAllByOwnerId(
                         otherUser.getId()
                 ).get(0);
@@ -170,7 +170,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = cvFileRepository
+        FileInfo fileInfo = fileRepository
                 .findAllByOwnerId(
                         user.getId()
                 ).get(0);
@@ -218,7 +218,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = cvFileRepository
+        FileInfo fileInfo = fileRepository
                 .findAllByOwnerId(
                         otherUser.getId()
                 ).get(0);

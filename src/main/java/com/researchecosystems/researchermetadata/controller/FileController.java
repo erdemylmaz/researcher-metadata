@@ -1,5 +1,6 @@
 package com.researchecosystems.researchermetadata.controller;
 
+import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.service.FileService;
 import lombok.AllArgsConstructor;
@@ -10,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.validation.constraints.NotNull;
 import java.util.List;
 
 @RestController
@@ -29,8 +31,11 @@ public class FileController {
     }
 
     @PostMapping("/upload")
-    public FileResponse upload(@RequestParam("file") MultipartFile file) {
-        return fileService.upload(file);
+    public FileResponse upload(
+            @NotNull @RequestParam("file") MultipartFile file,
+            @NotNull @RequestParam("type") FileType type
+    ) {
+        return fileService.upload(file, type);
     }
 
     @GetMapping("/download/{fileId}")
