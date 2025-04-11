@@ -20,4 +20,9 @@ public class MetadataController {
     public Metadata getResearcherMetadata(@PathVariable String researcherId) {
         return metadataService.getResearcherMetadata(researcherId);
     }
+
+    @GetMapping("/filter/registry/{registryId}")
+    public Metadata getResearcherMetadataByRegistryId(@PathVariable String registryId) {
+        return metadataService.getResearcherMetadataByRegistryId(registryId);
+    }
 }
