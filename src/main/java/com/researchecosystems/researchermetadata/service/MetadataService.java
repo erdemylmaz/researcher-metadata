@@ -1,0 +1,67 @@
+package com.researchecosystems.researchermetadata.service;
+
+import com.researchecosystems.researchermetadata.entity.Metadata;
+import com.researchecosystems.researchermetadata.entity.MetadataValue;
+import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.permission.Permission;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
+import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
+import com.researchecosystems.researchermetadata.service.helper.MetadataMapper;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@AllArgsConstructor
+public class MetadataService {
+
+    private final AuthenticationService authenticationService;
+    private final MetadataValueRepository metadataValueRepository;
+    private final MetadataMapper metadataMapper;
+
+    public Metadata getResearcherMetadata(String researcherId) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        Permission allPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.METADATA,
+                PermissionScope.ALL
+        );
+
+        if (user.getRole().hasPermission(allPermission)) {
+            List<MetadataValue> values = metadataValueRepository
+                    .findAllByOwnerId(researcherId);
+
+            return metadataMapper
+                    .toEntity(values);
+        }
+
+        Permission selfPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.METADATA,
+                PermissionScope.SELF
+        );
+
+        if (!user.getRole().hasPermission(selfPermission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (!user.getId().equals(researcherId)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        List<MetadataValue> values = metadataValueRepository
+                .findAllByOwnerId(user.getId());
+
+        return metadataMapper
+                .toEntity(values);
+    }
+}

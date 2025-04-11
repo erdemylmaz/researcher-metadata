@@ -4,5 +4,6 @@ public enum PermissionResource {
     CV,
     USER,
     METADATA_REGISTRY,
-    METADATA_VALUE
+    METADATA_VALUE,
+    METADATA
 }

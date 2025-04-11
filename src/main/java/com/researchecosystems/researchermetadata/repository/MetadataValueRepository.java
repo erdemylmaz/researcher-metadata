@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface MetadataValueRepository extends JpaRepository<MetadataValue, String> {
     List<MetadataValue> findAllByRegistryId(String registryId);
+
+    List<MetadataValue> findAllByOwnerId(String ownerId);
 }
