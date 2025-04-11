@@ -7,6 +7,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface MetadataValueRepository extends JpaRepository<MetadataValue, Long> {
+public interface MetadataValueRepository extends JpaRepository<MetadataValue, String> {
     List<MetadataValue> findAllByRegistryId(String registryId);
 }

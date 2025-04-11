@@ -50,7 +50,7 @@ public class MetadataRegistryService {
                 .collect(Collectors.toList());
     }
 
-    public MetadataRegistryResponse addMetadataRegistry(AddMetadataRegistryRequest request) {
+    public MetadataRegistryResponse add(AddMetadataRegistryRequest request) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -75,7 +75,7 @@ public class MetadataRegistryService {
                 .toResponse(savedRegistry);
     }
 
-    public MetadataRegistryResponse updateMetadataRegistry(String registryId, String newName) {
+    public MetadataRegistryResponse update(String registryId, String newName) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -104,7 +104,7 @@ public class MetadataRegistryService {
                 .toResponse(savedRegistry);
     }
 
-    public MetadataRegistryResponse deleteMetadataRegistry(String registryId) {
+    public MetadataRegistryResponse delete(String registryId) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(

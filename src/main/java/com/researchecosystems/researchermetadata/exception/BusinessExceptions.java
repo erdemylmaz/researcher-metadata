@@ -15,4 +15,6 @@ public class BusinessExceptions {
     public static BusinessException FILE_NOT_FOUND_ERROR = new BusinessException(ErrorCode.not_found, "File not found!");
 
     public static BusinessException METADATA_REGISTRY_NOT_FOUND_ERROR = new BusinessException(ErrorCode.not_found, "Metadata registry not found!");
+    public static BusinessException METADATA_VALUE_NOT_FOUND_ERROR = new BusinessException(ErrorCode.not_found, "Metadata value not found!");
+    public static BusinessException INVALID_METADATA_VALUE_FOR_REGISTRY_ERROR = new BusinessException(ErrorCode.unprocessable_entity, "Invalid metadata value for given metadata registry!");
 }

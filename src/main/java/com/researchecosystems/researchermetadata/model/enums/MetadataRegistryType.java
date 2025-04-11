@@ -4,7 +4,7 @@ public enum MetadataRegistryType {
     STRING,
     POSITIVE_INTEGER;
 
-    public boolean isValidType(Object obj) {
+    public boolean isValidValue(Object obj) {
         switch (this) {
             case STRING:
                 return obj instanceof String;

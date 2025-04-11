@@ -12,31 +12,30 @@ import java.util.List;
 @RequestMapping("/metadata-registry")
 @AllArgsConstructor
 public class MetadataRegistryController {
-
     private final MetadataRegistryService metadataRegistryService;
 
     @GetMapping
-    public List<MetadataRegistryResponse> getAllMetadataRegistry() {
+    public List<MetadataRegistryResponse> getAll() {
         return metadataRegistryService.getAll();
     }
 
-    @PostMapping("/")
-    public MetadataRegistryResponse addMetadataRegistry(
+    @PostMapping
+    public MetadataRegistryResponse add(
             @RequestBody AddMetadataRegistryRequest body
     ) {
-        return metadataRegistryService.addMetadataRegistry(body);
+        return metadataRegistryService.add(body);
     }
 
     @PutMapping("/{registryId}")
-    public MetadataRegistryResponse updateMetadataRegistry(
+    public MetadataRegistryResponse update(
             @PathVariable String registryId,
             @RequestParam("name") String name
     ) {
-        return metadataRegistryService.updateMetadataRegistry(registryId, name);
+        return metadataRegistryService.update(registryId, name);
     }
 
     @DeleteMapping("/{registryId}")
-    public MetadataRegistryResponse deleteMetadataRegistry(@PathVariable String registryId) {
-        return metadataRegistryService.deleteMetadataRegistry(registryId);
+    public MetadataRegistryResponse delete(@PathVariable String registryId) {
+        return metadataRegistryService.delete(registryId);
     }
 }
