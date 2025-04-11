@@ -6,12 +6,19 @@ import com.researchecosystems.researchermetadata.service.MetadataRegistryService
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/metadata-registry")
 @AllArgsConstructor
 public class MetadataRegistryController {
 
     private final MetadataRegistryService metadataRegistryService;
+
+    @GetMapping
+    public List<MetadataRegistryResponse> getAllMetadataRegistry() {
+        return metadataRegistryService.getAll();
+    }
 
     @PostMapping("/")
     public MetadataRegistryResponse addMetadataRegistry(
@@ -25,7 +32,7 @@ public class MetadataRegistryController {
             @PathVariable String registryId,
             @RequestParam("name") String name
     ) {
-        return metadataRegistryService.updateMetadataRegistry(registryId, name)
+        return metadataRegistryService.updateMetadataRegistry(registryId, name);
     }
 
     @DeleteMapping("/{registryId}")

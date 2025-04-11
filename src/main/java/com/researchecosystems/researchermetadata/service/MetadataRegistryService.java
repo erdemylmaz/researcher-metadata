@@ -14,6 +14,9 @@ import com.researchecosystems.researchermetadata.service.helper.MetadataRegistry
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 @AllArgsConstructor
 public class MetadataRegistryService {
@@ -22,6 +25,30 @@ public class MetadataRegistryService {
     private final MetadataRegistryMapper metadataRegistryMapper;
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final MetadataValueService metadataValueService;
+
+    public List<MetadataRegistryResponse> getAll() {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        Permission permission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.METADATA_REGISTRY,
+                PermissionScope.ALL
+        );
+
+        if (!user.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        return metadataRegistryRepository
+                .findAll()
+                .stream()
+                .map(metadataRegistryMapper::toResponse)
+                .collect(Collectors.toList());
+    }
 
     public MetadataRegistryResponse addMetadataRegistry(AddMetadataRegistryRequest request) {
         User user = authenticationService
