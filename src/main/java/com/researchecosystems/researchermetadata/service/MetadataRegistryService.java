@@ -1,0 +1,49 @@
+package com.researchecosystems.researchermetadata.service;
+
+import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
+import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.permission.Permission;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
+import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
+import com.researchecosystems.researchermetadata.model.request.AddMetadataRegistryRequest;
+import com.researchecosystems.researchermetadata.model.response.MetadataRegistryResponse;
+import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
+import com.researchecosystems.researchermetadata.service.helper.MetadataRegistryMapper;
+import lombok.AllArgsConstructor;
+import org.springframework.stereotype.Service;
+
+@Service
+@AllArgsConstructor
+public class MetadataRegistryService {
+
+    private final AuthenticationService authenticationService;
+    private final MetadataRegistryMapper metadataRegistryMapper;
+    private final MetadataRegistryRepository metadataRegistryRepository;
+
+    public MetadataRegistryResponse addMetadataRegistry(AddMetadataRegistryRequest request) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        Permission permission = Permission.of(
+                PermissionAction.CREATE,
+                PermissionResource.METADATA_REGISTRY,
+                PermissionScope.ALL
+        );
+
+        if (!user.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        MetadataRegistry metadataRegistry = metadataRegistryMapper
+                .toEntity(request);
+        metadataRegistryRepository.save(metadataRegistry);
+
+        return metadataRegistryMapper
+                .toResponse(metadataRegistry);
+    }
+}
