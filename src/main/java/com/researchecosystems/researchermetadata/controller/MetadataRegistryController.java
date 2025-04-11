@@ -4,10 +4,7 @@ import com.researchecosystems.researchermetadata.model.request.AddMetadataRegist
 import com.researchecosystems.researchermetadata.model.response.MetadataRegistryResponse;
 import com.researchecosystems.researchermetadata.service.MetadataRegistryService;
 import lombok.AllArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/metadata-registry")
@@ -21,5 +18,18 @@ public class MetadataRegistryController {
             @RequestBody AddMetadataRegistryRequest body
     ) {
         return metadataRegistryService.addMetadataRegistry(body);
+    }
+
+    @PutMapping("/{registryId}")
+    public MetadataRegistryResponse updateMetadataRegistry(
+            @PathVariable String registryId,
+            @RequestParam("name") String name
+    ) {
+        return metadataRegistryService.updateMetadataRegistry(registryId, name)
+    }
+
+    @DeleteMapping("/{registryId}")
+    public MetadataRegistryResponse deleteMetadataRegistry(@PathVariable String registryId) {
+        return metadataRegistryService.deleteMetadataRegistry(registryId);
     }
 }

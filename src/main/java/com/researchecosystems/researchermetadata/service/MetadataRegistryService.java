@@ -21,6 +21,7 @@ public class MetadataRegistryService {
     private final AuthenticationService authenticationService;
     private final MetadataRegistryMapper metadataRegistryMapper;
     private final MetadataRegistryRepository metadataRegistryRepository;
+    private final MetadataValueService metadataValueService;
 
     public MetadataRegistryResponse addMetadataRegistry(AddMetadataRegistryRequest request) {
         User user = authenticationService
@@ -41,7 +42,66 @@ public class MetadataRegistryService {
 
         MetadataRegistry metadataRegistry = metadataRegistryMapper
                 .toEntity(request);
-        metadataRegistryRepository.save(metadataRegistry);
+        MetadataRegistry savedRegistry = metadataRegistryRepository.save(metadataRegistry);
+
+        return metadataRegistryMapper
+                .toResponse(savedRegistry);
+    }
+
+    public MetadataRegistryResponse updateMetadataRegistry(String registryId, String newName) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        Permission permission = Permission.of(
+                PermissionAction.UPDATE,
+                PermissionResource.METADATA_REGISTRY,
+                PermissionScope.ALL
+        );
+
+        if (!user.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        MetadataRegistry metadataRegistry = metadataRegistryRepository
+                .findById(registryId)
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+        metadataRegistry.setName(newName);
+        MetadataRegistry savedRegistry = metadataRegistryRepository.save(metadataRegistry);
+
+        return metadataRegistryMapper
+                .toResponse(savedRegistry);
+    }
+
+    public MetadataRegistryResponse deleteMetadataRegistry(String registryId) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        Permission permission = Permission.of(
+                PermissionAction.DELETE,
+                PermissionResource.METADATA_REGISTRY,
+                PermissionScope.ALL
+        );
+
+        if (!user.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        MetadataRegistry metadataRegistry = metadataRegistryRepository
+                .findById(registryId)
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+        metadataRegistryRepository.delete(metadataRegistry);
+
+        metadataValueService.cascadeMetadataRegistry(metadataRegistry);
 
         return metadataRegistryMapper
                 .toResponse(metadataRegistry);
