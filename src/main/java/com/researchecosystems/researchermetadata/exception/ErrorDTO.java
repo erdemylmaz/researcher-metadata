@@ -9,7 +9,7 @@ import java.time.ZonedDateTime;
 @Getter
 @Setter
 @Builder
-public class ErrorDto {
+public class ErrorDTO {
     private ZonedDateTime timestamp;
     private int status;
     private String message;

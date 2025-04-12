@@ -3,7 +3,7 @@ package com.researchecosystems.researchermetadata.controller.file;
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
-import com.researchecosystems.researchermetadata.exception.ErrorDto;
+import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
@@ -199,7 +199,7 @@ public class UploadFileTest extends BaseIntegrationTest {
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
             try {
-                final ResponseEntity<ErrorDto> response = restTemplate.exchange(
+                final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
                         baseUrl + "/file/upload?type=" + FileType.CV,
                         HttpMethod.POST,
                         requestEntity,
@@ -212,7 +212,7 @@ public class UploadFileTest extends BaseIntegrationTest {
                 assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
 
 
-                ErrorDto errorDto = response.getBody();
+                ErrorDTO errorDto = response.getBody();
                 assertNotNull(errorDto);
 
                 assertEquals(

@@ -1,7 +1,7 @@
 package com.researchecosystems.researchermetadata.controller;
 
 import com.researchecosystems.researchermetadata.exception.BusinessException;
-import com.researchecosystems.researchermetadata.exception.ErrorDto;
+import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.util.DateUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,13 +28,13 @@ public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
     private static final Logger LOGGER = LoggerFactory.getLogger(GlobalControllerAdvice.class);
 
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<ErrorDto> customHandleBusinessException(
+    public ResponseEntity<ErrorDTO> customHandleBusinessException(
             BusinessException ex,
             WebRequest request
     ) {
         LOGGER.info("Business Error: {}", ex.getMessage());
 
-        ErrorDto error = new ErrorDto();
+        ErrorDTO error = new ErrorDTO();
         error.setTimestamp(DateUtil.now());
         error.setStatus(ex.getStatusCode());
         error.setMessage(ex.getMessage());
@@ -43,7 +43,7 @@ public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ErrorDto> constraintViolationException(
+    public ResponseEntity<ErrorDTO> constraintViolationException(
             ConstraintViolationException ex,
             WebRequest request
     ) {
@@ -51,7 +51,7 @@ public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
                 .map(ConstraintViolation::getMessage)
                 .collect(Collectors.toList());
 
-        ErrorDto error = new ErrorDto();
+        ErrorDTO error = new ErrorDTO();
         error.setTimestamp(DateUtil.now());
         error.setStatus(HttpStatus.BAD_REQUEST.value());
         error.setMessage(String.join(", ", errors));
@@ -73,7 +73,7 @@ public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
                 .map(DefaultMessageSourceResolvable::getDefaultMessage)
                 .collect(Collectors.toList());
 
-        ErrorDto error = new ErrorDto();
+        ErrorDTO error = new ErrorDTO();
         error.setTimestamp(DateUtil.now());
         error.setStatus(status.value());
         error.setMessage(String.join(", ", errors));
@@ -89,7 +89,7 @@ public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
             HttpStatus status,
             @Nullable WebRequest request
     ) {
-        ErrorDto error = new ErrorDto();
+        ErrorDTO error = new ErrorDTO();
         error.setTimestamp(DateUtil.now());
         error.setStatus(status.value());
         error.setMessage(ex.getRequestPartName() + " is missing!");

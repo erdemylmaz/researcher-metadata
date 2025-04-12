@@ -2,7 +2,7 @@ package com.researchecosystems.researchermetadata.controller.user;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
-import com.researchecosystems.researchermetadata.exception.ErrorDto;
+import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -72,11 +72,11 @@ public class GetCurrentUserTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<ErrorDto> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
                 baseUrl + "/user/me",
                 HttpMethod.GET,
                 request,
-                new ParameterizedTypeReference<ErrorDto>() {
+                new ParameterizedTypeReference<ErrorDTO>() {
                 }
         );
 

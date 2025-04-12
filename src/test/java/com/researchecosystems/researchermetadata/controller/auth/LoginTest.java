@@ -3,7 +3,7 @@ package com.researchecosystems.researchermetadata.controller.auth;
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
-import com.researchecosystems.researchermetadata.exception.ErrorDto;
+import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.request.LoginRequest;
 import com.researchecosystems.researchermetadata.model.response.LoginResponse;
@@ -85,18 +85,18 @@ public class LoginTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<LoginRequest> request = new HttpEntity<>(loginRequest);
-        final ResponseEntity<ErrorDto> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
                 baseUrl + "/auth/login",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<ErrorDto>() {
+                new ParameterizedTypeReference<ErrorDTO>() {
                 }
         );
 
         // Then
         assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
 
-        ErrorDto errorDto = response.getBody();
+        ErrorDTO errorDto = response.getBody();
         assertNotNull(errorDto);
 
         assertEquals(BusinessExceptions.INVALID_CREDENTIALS.getStatusCode(), errorDto.getStatus());
@@ -113,18 +113,18 @@ public class LoginTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<LoginRequest> request = new HttpEntity<>(loginRequest);
-        final ResponseEntity<ErrorDto> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
                 baseUrl + "/auth/login",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<ErrorDto>() {
+                new ParameterizedTypeReference<ErrorDTO>() {
                 }
         );
 
         // Then
         assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
 
-        ErrorDto errorDto = response.getBody();
+        ErrorDTO errorDto = response.getBody();
         assertNotNull(errorDto);
 
         assertEquals(BusinessExceptions.INVALID_CREDENTIALS.getStatusCode(), errorDto.getStatus());

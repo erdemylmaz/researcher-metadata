@@ -14,4 +14,6 @@ public interface MetadataValueRepository extends JpaRepository<MetadataValue, St
     List<MetadataValue> findAllByOwnerId(String ownerId);
 
     Optional<MetadataValue> findByOwnerIdAndRegistryId(String ownerId, String registryId);
+
+    List<MetadataValue> findAllByRegistryName(String registryName);
 }
