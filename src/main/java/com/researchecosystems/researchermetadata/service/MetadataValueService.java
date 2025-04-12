@@ -17,6 +17,8 @@ import com.researchecosystems.researchermetadata.service.helper.MetadataValueMap
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @AllArgsConstructor
 public class MetadataValueService {
@@ -54,6 +56,13 @@ public class MetadataValueService {
                 .orElseThrow(
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
                 );
+
+        Optional<MetadataValue> alreadyExist = metadataValueRepository
+                .findByOwnerIdAndRegistryId(owner.getId(), registry.getId());
+
+        if (alreadyExist.isPresent()) {
+            throw BusinessExceptions.METADATA_VALUE_ALREADY_EXIST_ERROR;
+        }
 
         MetadataValue metadataValue = metadataValueMapper
                 .toEntity(request, owner, registry);

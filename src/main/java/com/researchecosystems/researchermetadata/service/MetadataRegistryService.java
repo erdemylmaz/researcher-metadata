@@ -10,11 +10,13 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.request.AddMetadataRegistryRequest;
 import com.researchecosystems.researchermetadata.model.response.MetadataRegistryResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
+import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
 import com.researchecosystems.researchermetadata.service.helper.MetadataRegistryMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -25,6 +27,7 @@ public class MetadataRegistryService {
     private final MetadataRegistryMapper metadataRegistryMapper;
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final MetadataValueService metadataValueService;
+    private final MetadataValueRepository metadataValueRepository;
 
     public List<MetadataRegistryResponse> getAll() {
         User user = authenticationService
@@ -65,6 +68,13 @@ public class MetadataRegistryService {
 
         if (!user.getRole().hasPermission(permission)) {
             throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        Optional<MetadataRegistry> alreadyExist = metadataRegistryRepository
+                .findByName(request.getName());
+
+        if(alreadyExist.isPresent()) {
+            throw BusinessExceptions.METADATA_REGISTRY_ALREADY_EXIST_ERROR;
         }
 
         MetadataRegistry metadataRegistry = metadataRegistryMapper
