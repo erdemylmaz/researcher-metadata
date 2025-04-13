@@ -22,7 +22,7 @@ public class MetadataController {
     }
 
     @GetMapping("/filter/registry/{registryId}")
-    public Metadata getResearcherMetadataByRegistryId(@PathVariable String registryId) {
-        return metadataService.getResearcherMetadataByRegistryId(registryId);
+    public Metadata getResearcherMetadataFilteredByRegistryId(@PathVariable String registryId) {
+        return metadataService.getResearcherMetadataFilteredByRegistryId(registryId);
     }
 }

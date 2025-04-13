@@ -68,7 +68,7 @@ public class MetadataService {
                 .toEntity(values);
     }
 
-    public Metadata getResearcherMetadataByRegistryId(String registryId) {
+    public Metadata getResearcherMetadataFilteredByRegistryId(String registryId) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
