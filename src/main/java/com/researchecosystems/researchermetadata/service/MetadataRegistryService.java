@@ -73,7 +73,7 @@ public class MetadataRegistryService {
         Optional<MetadataRegistry> alreadyExist = metadataRegistryRepository
                 .findByName(request.getName());
 
-        if(alreadyExist.isPresent()) {
+        if (alreadyExist.isPresent()) {
             throw BusinessExceptions.METADATA_REGISTRY_ALREADY_EXIST_ERROR;
         }
 
@@ -136,9 +136,9 @@ public class MetadataRegistryService {
                 .orElseThrow(
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
                 );
-        metadataRegistryRepository.delete(metadataRegistry);
 
         metadataValueService.cascadeMetadataRegistry(metadataRegistry);
+        metadataRegistryRepository.delete(metadataRegistry);
 
         return metadataRegistryMapper
                 .toResponse(metadataRegistry);

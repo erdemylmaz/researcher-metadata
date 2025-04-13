@@ -103,7 +103,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         // Given
         String researcherId = userRepository
                 .findAllByRole(UserRole.RESEARCHER)
-                .getLast()
+                .get(1)
                 .getId();
         assertNotNull(researcherId);
 
@@ -256,7 +256,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
 
         String researcherId = userRepository
                 .findAllByRole(UserRole.RESEARCHER)
-                .getLast()
+                .get(1)
                 .getId();
         List<MetadataValue> researcherMetadataValues = metadataValueRepository
                 .findAllByOwnerId(researcherId);
@@ -354,7 +354,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
 
         String researcherId = userRepository
                 .findAllByRole(UserRole.RESEARCHER)
-                .getLast()
+                .get(1)
                 .getId();
         assertNotNull(researcherId);
         assertNotEquals(user.getId(), researcherId);

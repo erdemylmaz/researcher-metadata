@@ -55,6 +55,11 @@ public enum UserRole {
                             PermissionAction.READ,
                             PermissionResource.USER,
                             PermissionScope.SELF
+                    ),
+                    Permission.of(
+                            PermissionAction.READ,
+                            PermissionResource.METADATA,
+                            PermissionScope.SELF
                     )
             ))
     ),
@@ -71,13 +76,18 @@ public enum UserRole {
                             UserRole.RESEARCHER
                     ),
                     Permission.of(
-                            PermissionAction.CREATE,
+                            PermissionAction.ALL,
                             PermissionResource.METADATA_REGISTRY,
                             PermissionScope.ALL
                     ),
                     Permission.of(
-                            PermissionAction.READ,
-                            PermissionResource.METADATA_REGISTRY,
+                            PermissionAction.ALL,
+                            PermissionResource.METADATA_VALUE,
+                            PermissionScope.ALL
+                    ),
+                    Permission.of(
+                            PermissionAction.ALL,
+                            PermissionResource.METADATA,
                             PermissionScope.ALL
                     )
             ))

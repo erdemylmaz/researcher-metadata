@@ -267,7 +267,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         HttpHeaders requestHeaders = new HttpHeaders();
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
-        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+        final HttpEntity<Void> request = new HttpEntity<>(requestHeaders);
         final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
                 baseUrl + "/metadata-value/" + metadataValue.getId() + "?value=" + newValue,
                 HttpMethod.PUT,

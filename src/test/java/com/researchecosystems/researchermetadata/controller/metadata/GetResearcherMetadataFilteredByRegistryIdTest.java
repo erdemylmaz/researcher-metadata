@@ -168,7 +168,7 @@ public class GetResearcherMetadataFilteredByRegistryIdTest extends BaseIntegrati
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        assertTrue(
+        assertFalse(
                 user.getRole().hasPermission(
                         Permission.of(
                                 PermissionAction.READ,
