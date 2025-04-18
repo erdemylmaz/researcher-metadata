@@ -24,22 +24,22 @@ public class Permission {
     }
 
     public boolean covers(Permission requested) {
-        if (this.resource != requested.resource) {
-            return false;
+        if (this.action.equals(PermissionAction.ALL) || this.action.equals(requested.getAction())) {
+            if (this.resource.equals(requested.getResource())) {
+                if (requested.getTargetRole() != null) {
+                    return this.scope.equals(PermissionScope.ALL)
+                            || (targetRole != null && targetRole.equals(requested.getTargetRole()));
+                }
+
+                return this.scope.equals(PermissionScope.ALL) || scope.equals(requested.getScope());
+            }
         }
 
-        if (this.action != PermissionAction.ALL && this.action != requested.getAction()) {
-            return false;
-        }
+        return false;
+    }
 
-        if (this.scope != PermissionScope.ALL && this.scope != requested.getScope()) {
-            return false;
-        }
-
-        if (targetRole != null && requested.targetRole != null && this.targetRole != requested.targetRole) {
-            return false;
-        }
-
-        return true;
+    @Override
+    public String toString() {
+        return String.format("Permission[%s, %s, %s, %s]", action, resource, scope, targetRole);
     }
 }
