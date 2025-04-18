@@ -108,7 +108,7 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         AddMetadataRegistryRequest body = new AddMetadataRegistryRequest(
-                "already_existing_name",
+                "education",
                 MetadataRegistryType.EDUCATION
         );
 
