@@ -11,6 +11,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
+import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.MetadataMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,8 +26,10 @@ public class MetadataService {
     private final MetadataValueRepository metadataValueRepository;
     private final MetadataMapper metadataMapper;
     private final MetadataRegistryRepository metadataRegistryRepository;
+    private final UserRepository userRepository;
 
     public Metadata getResearcherMetadata(String researcherId) {
+        System.out.println("ResearcherId: " + researcherId);
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -40,6 +43,10 @@ public class MetadataService {
         );
 
         if (user.getRole().hasPermission(allPermission)) {
+            if (!userRepository.findById(researcherId).isPresent()) {
+                throw BusinessExceptions.USER_NOT_FOUND;
+            }
+
             List<MetadataValue> values = metadataValueRepository
                     .findAllByOwnerId(researcherId);
 
@@ -58,7 +65,11 @@ public class MetadataService {
         }
 
         if (!user.getId().equals(researcherId)) {
-            throw BusinessExceptions.UNAUTHORIZED;
+            if (userRepository.findById(researcherId).isPresent()) {
+                throw BusinessExceptions.UNAUTHORIZED;
+            }
+
+            throw BusinessExceptions.USER_NOT_FOUND;
         }
 
         List<MetadataValue> values = metadataValueRepository
