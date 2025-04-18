@@ -282,11 +282,11 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         assertNotNull(errorDTO);
 
         assertEquals(
-                BusinessExceptions.INVALID_METADATA_VALUE_FOR_REGISTRY_ERROR.getMessage(),
+                BusinessExceptions.METADATA_VALUE_ALREADY_EXIST_ERROR.getMessage(),
                 errorDTO.getMessage()
         );
         assertEquals(
-                BusinessExceptions.INVALID_METADATA_VALUE_FOR_REGISTRY_ERROR.getStatusCode(),
+                BusinessExceptions.METADATA_VALUE_ALREADY_EXIST_ERROR.getStatusCode(),
                 errorDTO.getStatus()
         );
     }
