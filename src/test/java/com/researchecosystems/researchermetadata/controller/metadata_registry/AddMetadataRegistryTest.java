@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -29,8 +28,6 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private TokenService tokenService;
-    @Autowired
-    private RestTemplate restTemplate;
 
     @Test
     public void given_EditorToken_when_AddMetadataRegistry_then_StatusCodeIs200() {
@@ -85,7 +82,7 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<AddMetadataRegistryRequest> request = new HttpEntity<>(body);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry",
                 HttpMethod.POST,
                 request,
@@ -117,7 +114,7 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataRegistryRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry",
                 HttpMethod.POST,
                 request,
@@ -161,7 +158,7 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataRegistryRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<MetadataRegistryResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataRegistryResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry",
                 HttpMethod.POST,
                 request,
@@ -199,7 +196,7 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataRegistryRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry",
                 HttpMethod.POST,
                 request,

@@ -18,7 +18,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -26,8 +25,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(SpringExtension.class)
 public class LoginTest extends BaseIntegrationTest {
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private UserRepository userRepository;
 
@@ -41,7 +38,7 @@ public class LoginTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<LoginRequest> request = new HttpEntity<>(loginRequest);
-        final ResponseEntity<LoginResponse> response = restTemplate.exchange(
+        final ResponseEntity<LoginResponse> response = getRestTemplate().exchange(
                 baseUrl + "/auth/login",
                 HttpMethod.POST,
                 request,
@@ -85,7 +82,7 @@ public class LoginTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<LoginRequest> request = new HttpEntity<>(loginRequest);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/auth/login",
                 HttpMethod.POST,
                 request,
@@ -113,7 +110,7 @@ public class LoginTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<LoginRequest> request = new HttpEntity<>(loginRequest);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/auth/login",
                 HttpMethod.POST,
                 request,

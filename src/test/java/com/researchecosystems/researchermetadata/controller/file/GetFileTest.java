@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,8 +30,6 @@ public class GetFileTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private FileRepository fileRepository;
-    @Autowired
-    private RestTemplate restTemplate;
 
     @Test
     public void given_AdminToken_when_GetOtherUserFile_then_StatusCodeIs200() {
@@ -102,7 +99,7 @@ public class GetFileTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/file/" + fileInfo.getId(),
                 HttpMethod.GET,
                 request,
@@ -142,7 +139,7 @@ public class GetFileTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<FileResponse> response = restTemplate.exchange(
+        final ResponseEntity<FileResponse> response = getRestTemplate().exchange(
                 baseUrl + "/file/" + fileInfo.getId(),
                 HttpMethod.GET,
                 request,
@@ -183,7 +180,7 @@ public class GetFileTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<FileResponse> response = restTemplate.exchange(
+        final ResponseEntity<FileResponse> response = getRestTemplate().exchange(
                 baseUrl + "/file/" + fileInfo.getId(),
                 HttpMethod.GET,
                 request,
@@ -231,7 +228,7 @@ public class GetFileTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/file/" + fileInfo.getId(),
                 HttpMethod.GET,
                 request,

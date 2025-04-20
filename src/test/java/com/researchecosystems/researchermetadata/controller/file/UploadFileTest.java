@@ -19,7 +19,6 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -35,8 +34,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class UploadFileTest extends BaseIntegrationTest {
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private TokenService tokenService;
 
@@ -97,7 +94,7 @@ public class UploadFileTest extends BaseIntegrationTest {
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
-            final ResponseEntity<FileResponse> response = restTemplate.exchange(
+            final ResponseEntity<FileResponse> response = getRestTemplate().exchange(
                     baseUrl + "/file/upload?type=" + FileType.CV,
                     HttpMethod.POST,
                     requestEntity,
@@ -149,7 +146,7 @@ public class UploadFileTest extends BaseIntegrationTest {
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
-            final ResponseEntity<FileResponse> response = restTemplate.exchange(
+            final ResponseEntity<FileResponse> response = getRestTemplate().exchange(
                     baseUrl + "/file/upload?type=" + FileType.CV,
                     HttpMethod.POST,
                     requestEntity,
@@ -200,7 +197,7 @@ public class UploadFileTest extends BaseIntegrationTest {
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
-            final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+            final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                     baseUrl + "/file/upload?type=" + FileType.CV,
                     HttpMethod.POST,
                     requestEntity,

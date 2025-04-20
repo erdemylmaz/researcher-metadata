@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,8 +28,6 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private TokenService tokenService;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private MetadataValueRepository metadataValueRepository;
 
@@ -96,7 +93,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataValueResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + metadataValue.getId() + "?value=" + newValue,
                 HttpMethod.PUT,
                 request,
@@ -131,7 +128,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataValueResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + metadataValue.getId() + "?value=" + newValue,
                 HttpMethod.PUT,
                 request,
@@ -174,7 +171,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + "non_existent_metadata_value_id" + "?value=" + newValue,
                 HttpMethod.PUT,
                 request,
@@ -221,7 +218,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + metadataValue.getId() + "?value=" + newValue,
                 HttpMethod.PUT,
                 request,
@@ -268,7 +265,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<Void> request = new HttpEntity<>(requestHeaders);
-        final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataValueResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + metadataValue.getId() + "?value=" + newValue,
                 HttpMethod.PUT,
                 request,

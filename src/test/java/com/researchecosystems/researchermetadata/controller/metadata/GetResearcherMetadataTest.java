@@ -22,7 +22,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.List;
@@ -37,8 +36,6 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private TokenService tokenService;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private MetadataValueRepository metadataValueRepository;
 
@@ -109,7 +106,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata/" + researcherId,
                 HttpMethod.GET,
                 request,
@@ -155,7 +152,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Metadata> response = restTemplate.exchange(
+        final ResponseEntity<Metadata> response = getRestTemplate().exchange(
                 baseUrl + "/metadata/" + researcherId,
                 HttpMethod.GET,
                 request,
@@ -210,7 +207,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Metadata> response = restTemplate.exchange(
+        final ResponseEntity<Metadata> response = getRestTemplate().exchange(
                 baseUrl + "/metadata/" + researcherId,
                 HttpMethod.GET,
                 request,
@@ -269,7 +266,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Metadata> response = restTemplate.exchange(
+        final ResponseEntity<Metadata> response = getRestTemplate().exchange(
                 baseUrl + "/metadata/" + researcherId,
                 HttpMethod.GET,
                 request,
@@ -308,7 +305,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata/" + researcherId,
                 HttpMethod.GET,
                 request,
@@ -364,7 +361,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Metadata> response = restTemplate.exchange(
+        final ResponseEntity<Metadata> response = getRestTemplate().exchange(
                 baseUrl + "/metadata/" + researcherId,
                 HttpMethod.GET,
                 request,

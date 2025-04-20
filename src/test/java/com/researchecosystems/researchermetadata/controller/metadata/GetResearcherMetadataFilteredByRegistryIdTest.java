@@ -20,7 +20,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.List;
@@ -39,8 +38,6 @@ public class GetResearcherMetadataFilteredByRegistryIdTest extends BaseIntegrati
     private MetadataValueRepository metadataValueRepository;
     @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
-    @Autowired
-    private RestTemplate restTemplate;
 
     @Test
     public void given_EditorToken_when_GetResearcherMetadataFilteredByRegistryId_then_StatusCodeIs200() {
@@ -86,7 +83,7 @@ public class GetResearcherMetadataFilteredByRegistryIdTest extends BaseIntegrati
         for (MetadataRegistry registry : registries) {
             // When
             final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-            final ResponseEntity<Metadata> response = restTemplate.exchange(
+            final ResponseEntity<Metadata> response = getRestTemplate().exchange(
                     baseUrl + "/metadata/filter/registry/" + registry.getId(),
                     HttpMethod.GET,
                     request,
@@ -132,7 +129,7 @@ public class GetResearcherMetadataFilteredByRegistryIdTest extends BaseIntegrati
             requestHeaders.add("Authorization", "Bearer " + userToken);
 
             final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-            final ResponseEntity<Metadata> response = restTemplate.exchange(
+            final ResponseEntity<Metadata> response = getRestTemplate().exchange(
                     baseUrl + "/metadata/filter/registry/" + registry.getId(),
                     HttpMethod.GET,
                     request,
@@ -189,7 +186,7 @@ public class GetResearcherMetadataFilteredByRegistryIdTest extends BaseIntegrati
             requestHeaders.add("Authorization", "Bearer " + userToken);
 
             final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-            final ResponseEntity<Metadata> response = restTemplate.exchange(
+            final ResponseEntity<Metadata> response = getRestTemplate().exchange(
                     baseUrl + "/metadata/filter/registry/" + registry.getId(),
                     HttpMethod.GET,
                     request,

@@ -19,7 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -33,8 +32,6 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private MetadataValueRepository metadataValueRepository;
 
@@ -125,7 +122,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<AddMetadataValueRequest> request = new HttpEntity<>(body);
-        final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataValueResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value",
                 HttpMethod.POST,
                 request,
@@ -166,7 +163,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataValueRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataValueResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value",
                 HttpMethod.POST,
                 request,
@@ -214,7 +211,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataValueRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value",
                 HttpMethod.POST,
                 request,
@@ -267,7 +264,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataValueRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value",
                 HttpMethod.POST,
                 request,
@@ -314,7 +311,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataValueRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value",
                 HttpMethod.POST,
                 request,
@@ -364,7 +361,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataValueRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value",
                 HttpMethod.POST,
                 request,
@@ -417,7 +414,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<AddMetadataValueRequest> request = new HttpEntity<>(body, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value",
                 HttpMethod.POST,
                 request,

@@ -18,7 +18,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,8 +30,6 @@ public class DeleteMetadataRegistryTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private TokenService tokenService;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
     @Autowired
@@ -89,7 +86,7 @@ public class DeleteMetadataRegistryTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<AddMetadataRegistryRequest> request = new HttpEntity<>(null);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry/" + metadataRegistry.getId(),
                 HttpMethod.DELETE,
                 request,
@@ -120,7 +117,7 @@ public class DeleteMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<MetadataRegistryResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataRegistryResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry/" + metadataRegistry.getId(),
                 HttpMethod.DELETE,
                 request,
@@ -167,7 +164,7 @@ public class DeleteMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry/" + nonExistentRegistryId,
                 HttpMethod.DELETE,
                 request,
@@ -210,7 +207,7 @@ public class DeleteMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry/" + metadataRegistry.getId(),
                 HttpMethod.DELETE,
                 request,

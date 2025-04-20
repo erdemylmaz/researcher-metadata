@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,8 +30,6 @@ public class UpdateMetadataRegistryTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private TokenService tokenService;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
 
@@ -89,7 +86,7 @@ public class UpdateMetadataRegistryTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<AddMetadataRegistryRequest> request = new HttpEntity<>(null);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry/" + metadataRegistry.getId() + "?name=" + newName,
                 HttpMethod.PUT,
                 request,
@@ -122,7 +119,7 @@ public class UpdateMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<MetadataRegistryResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataRegistryResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry/" + metadataRegistry.getId() + "?name=" + newName,
                 HttpMethod.PUT,
                 request,
@@ -159,7 +156,7 @@ public class UpdateMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry/" + invalid_id + "?name=" + newName,
                 HttpMethod.PUT,
                 request,
@@ -203,7 +200,7 @@ public class UpdateMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry/" + metadataRegistry.getId() + "?name=" + newName,
                 HttpMethod.PUT,
                 request,

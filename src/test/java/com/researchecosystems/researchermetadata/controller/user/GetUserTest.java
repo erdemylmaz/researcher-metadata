@@ -14,7 +14,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -25,8 +24,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 public class GetUserTest extends BaseIntegrationTest {
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private TokenService tokenService;
 
@@ -48,7 +45,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + user.getId(),
                 HttpMethod.GET,
                 request,
@@ -92,7 +89,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + otherUser.getId(),
                 HttpMethod.GET,
                 request,
@@ -130,7 +127,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + user.getId(),
                 HttpMethod.GET,
                 request,
@@ -174,7 +171,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + otherUser.getId(),
                 HttpMethod.GET,
                 request,
@@ -218,7 +215,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + otherUser.getId(),
                 HttpMethod.GET,
                 request,
@@ -248,7 +245,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + user.getId(),
                 HttpMethod.GET,
                 request,
@@ -292,7 +289,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + otherUser.getId(),
                 HttpMethod.GET,
                 request,
@@ -336,7 +333,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + otherUser.getId(),
                 HttpMethod.GET,
                 request,
@@ -366,7 +363,7 @@ public class GetUserTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + user.getId(),
                 HttpMethod.GET,
                 request,
@@ -386,7 +383,7 @@ public class GetUserTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_NoToken_when_GetOwnUser_then_StatusCodeIs401() {
+    public void given_NoToken_when_GetOwnUser_then_StatusCodeIs403() {
         // Given
         String email = "hr_specialist001@researcher.com";
 
@@ -398,7 +395,7 @@ public class GetUserTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<UserResponse> response = restTemplate.exchange(
+        final ResponseEntity<UserResponse> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + user.getId(),
                 HttpMethod.GET,
                 request,
@@ -417,7 +414,7 @@ public class GetUserTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/user/" + userId,
                 HttpMethod.GET,
                 request,

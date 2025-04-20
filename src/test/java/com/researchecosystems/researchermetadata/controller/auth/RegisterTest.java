@@ -19,7 +19,6 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -27,8 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(SpringExtension.class)
 public class RegisterTest extends BaseIntegrationTest {
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private UserRepository userRepository;
 
@@ -42,7 +39,7 @@ public class RegisterTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<RegisterRequest> request = new HttpEntity<>(registerRequest);
-        final ResponseEntity<RegisterResponse> response = restTemplate.exchange(
+        final ResponseEntity<RegisterResponse> response = getRestTemplate().exchange(
                 baseUrl + "/auth/register",
                 HttpMethod.POST,
                 request,
@@ -78,7 +75,7 @@ public class RegisterTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<RegisterRequest> request = new HttpEntity<>(registerRequest);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/auth/register",
                 HttpMethod.POST,
                 request,
@@ -106,7 +103,7 @@ public class RegisterTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<RegisterRequest> request = new HttpEntity<>(registerRequest);
-        final ResponseEntity<RegisterResponse> response = restTemplate.exchange(
+        final ResponseEntity<RegisterResponse> response = getRestTemplate().exchange(
                 baseUrl + "/auth/register",
                 HttpMethod.POST,
                 request,

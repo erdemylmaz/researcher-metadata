@@ -16,7 +16,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,8 +30,6 @@ public class DeleteMetadataValueTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private MetadataValueRepository metadataValueRepository;
-    @Autowired
-    private RestTemplate restTemplate;
 
     @Test
     public void given_EditorToken_when_DeleteMetadataValue_then_StatusCodeIs200() {
@@ -86,7 +83,7 @@ public class DeleteMetadataValueTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataValueResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + metadataValue.getId(),
                 HttpMethod.DELETE,
                 request,
@@ -118,7 +115,7 @@ public class DeleteMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataValueResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + metadataValue.getId(),
                 HttpMethod.DELETE,
                 request,
@@ -157,7 +154,7 @@ public class DeleteMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + nonExistentMetadataValueId,
                 HttpMethod.DELETE,
                 request,
@@ -203,7 +200,7 @@ public class DeleteMetadataValueTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<MetadataValueResponse> response = restTemplate.exchange(
+        final ResponseEntity<MetadataValueResponse> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + metadataValue.getId(),
                 HttpMethod.DELETE,
                 request,

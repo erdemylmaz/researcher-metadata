@@ -32,8 +32,6 @@ public class GetAllMetadataRegistryTest extends BaseIntegrationTest {
     @Autowired
     private TokenService tokenService;
     @Autowired
-    private RestTemplate restTemplate;
-    @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
 
     @Test
@@ -77,7 +75,7 @@ public class GetAllMetadataRegistryTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<Object> response = restTemplate.exchange(
+        final ResponseEntity<Object> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry",
                 HttpMethod.GET,
                 request,
@@ -104,7 +102,7 @@ public class GetAllMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<MetadataRegistry>> response = restTemplate.exchange(
+        final ResponseEntity<List<MetadataRegistry>> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry",
                 HttpMethod.GET,
                 request,
@@ -139,7 +137,7 @@ public class GetAllMetadataRegistryTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<ErrorDTO> response = restTemplate.exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry",
                 HttpMethod.GET,
                 request,
