@@ -9,4 +9,8 @@ public class BusinessExceptions {
     public static BusinessException EMAIL_ALREADY_EXISTS = new BusinessException(ErrorCode.validation, "Email already exists");
 
     public static BusinessException UNAUTHORIZED = new BusinessException(ErrorCode.unauthorized, "Unauthorized");
+
+    public static BusinessException UPLOAD_ERROR = new BusinessException(ErrorCode.internal_error, "Error while uploading file.");
+    public static BusinessException DOWNLOAD_ERROR = new BusinessException(ErrorCode.internal_error, "Error while downloading file.");
+    public static BusinessException FILE_NOT_FOUND_ERROR = new BusinessException(ErrorCode.not_found, "File not found!");
 }

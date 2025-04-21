@@ -1,7 +1,7 @@
 spring:
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: create-drop # TODO: create-drop
     properties:
       hibernate:
         format_sql: true

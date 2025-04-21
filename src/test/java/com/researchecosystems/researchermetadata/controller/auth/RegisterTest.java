@@ -46,7 +46,8 @@ public class RegisterTest extends BaseIntegrationTest {
                 baseUrl + "/auth/register",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<RegisterResponse>() {}
+                new ParameterizedTypeReference<RegisterResponse>() {
+                }
         );
 
         // Then
@@ -71,7 +72,7 @@ public class RegisterTest extends BaseIntegrationTest {
     public void given_NoToken_when_RegisterWithExistingEmail_then_StatusCodeIs422() {
         // Given
         RegisterRequest registerRequest = new RegisterRequest(
-                "hr001@researcher.com",
+                "hr_specialist001@researcher.com",
                 "pwd"
         );
 
@@ -81,7 +82,8 @@ public class RegisterTest extends BaseIntegrationTest {
                 baseUrl + "/auth/register",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<ErrorDto>() {}
+                new ParameterizedTypeReference<ErrorDto>() {
+                }
         );
 
         // Then
@@ -108,7 +110,8 @@ public class RegisterTest extends BaseIntegrationTest {
                 baseUrl + "/auth/register",
                 HttpMethod.POST,
                 request,
-                new ParameterizedTypeReference<RegisterResponse>() {}
+                new ParameterizedTypeReference<RegisterResponse>() {
+                }
         );
 
         // Then
