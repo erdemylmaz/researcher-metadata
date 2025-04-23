@@ -1,8 +1,7 @@
-package com.researchecosystems.researchermetadata.controller.metadata;
+package com.researchecosystems.researchermetadata.controller.metadata_value;
 
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
-import com.researchecosystems.researchermetadata.entity.Metadata;
 import com.researchecosystems.researchermetadata.entity.MetadataValue;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
@@ -12,6 +11,7 @@ import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
+import com.researchecosystems.researchermetadata.model.response.MetadataValueResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -107,7 +107,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
         final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
-                baseUrl + "/metadata/" + researcherId,
+                baseUrl + "/metadata-value/" + researcherId,
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {
@@ -152,8 +152,8 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Metadata> response = getRestTemplate().exchange(
-                baseUrl + "/metadata/" + researcherId,
+        final ResponseEntity<List<MetadataValueResponse>> response = getRestTemplate().exchange(
+                baseUrl + "/metadata-value/" + researcherId,
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {
@@ -163,17 +163,16 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        Metadata metadata = response.getBody();
+        List<MetadataValueResponse> metadata = response.getBody();
         assertNotNull(metadata);
 
-        assertEquals(researcherMetadataValues.size(), metadata.getValues().size());
-        metadata.getValues()
-                .forEach(metadataValue ->
-                        assertEquals(
-                                researcherId,
-                                metadataValue.getOwner().getId()
-                        )
-                );
+        assertEquals(researcherMetadataValues.size(), metadata.size());
+        metadata.forEach(metadataValue ->
+                assertEquals(
+                        researcherId,
+                        metadataValue.getOwner().getId()
+                )
+        );
     }
 
     private void given_SelfAuthorizedToken_when_GetOwnResearcherMetadata_then_StatusCodeIs200(String email) {
@@ -207,8 +206,8 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Metadata> response = getRestTemplate().exchange(
-                baseUrl + "/metadata/" + researcherId,
+        final ResponseEntity<List<MetadataValueResponse>> response = getRestTemplate().exchange(
+                baseUrl + "/metadata-value/" + researcherId,
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {
@@ -218,17 +217,16 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        Metadata metadata = response.getBody();
+        List<MetadataValueResponse> metadata = response.getBody();
         assertNotNull(metadata);
 
-        assertEquals(researcherMetadataValues.size(), metadata.getValues().size());
-        metadata.getValues()
-                .forEach(metadataValue ->
-                        assertEquals(
-                                researcherId,
-                                metadataValue.getOwner().getId()
-                        )
-                );
+        assertEquals(researcherMetadataValues.size(), metadata.size());
+        metadata.forEach(metadataValue ->
+                assertEquals(
+                        researcherId,
+                        metadataValue.getOwner().getId()
+                )
+        );
     }
 
     private void given_SelfAuthorizedToken_when_GetOtherResearcherMetadata_then_StatusCodeIs401(String email) {
@@ -266,8 +264,8 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Metadata> response = getRestTemplate().exchange(
-                baseUrl + "/metadata/" + researcherId,
+        final ResponseEntity<Object> response = getRestTemplate().exchange(
+                baseUrl + "/metadata-value/" + researcherId,
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {
@@ -306,7 +304,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
         final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
-                baseUrl + "/metadata/" + researcherId,
+                baseUrl + "/metadata-value/" + researcherId,
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {
@@ -361,8 +359,8 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Metadata> response = getRestTemplate().exchange(
-                baseUrl + "/metadata/" + researcherId,
+        final ResponseEntity<Object> response = getRestTemplate().exchange(
+                baseUrl + "/metadata-value/" + researcherId,
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {
