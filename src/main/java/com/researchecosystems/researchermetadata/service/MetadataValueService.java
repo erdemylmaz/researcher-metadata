@@ -17,7 +17,9 @@ import com.researchecosystems.researchermetadata.service.helper.MetadataValueMap
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
@@ -134,7 +136,7 @@ public class MetadataValueService {
                 .toResponse(metadataValue);
     }
 
-    public void cascadeMetadataRegistry(MetadataRegistry registry) {
+    public void deleteEntriesByMetadataRegistry(MetadataRegistry registry) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -155,5 +157,85 @@ public class MetadataValueService {
                 metadataValueRepository
                         .findAllByRegistryId(registry.getId())
         );
+    }
+
+    public List<MetadataValueResponse> getResearcherMetadata(String researcherId) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        Permission allPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.METADATA,
+                PermissionScope.ALL
+        );
+
+        if (user.getRole().hasPermission(allPermission)) {
+            if (!userRepository.findById(researcherId).isPresent()) {
+                throw BusinessExceptions.USER_NOT_FOUND;
+            }
+
+            return metadataValueRepository
+                    .findAllByOwnerId(researcherId)
+                    .stream()
+                    .map(metadataValueMapper::toResponse)
+                    .collect(Collectors.toList());
+        }
+
+        Permission selfPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.METADATA,
+                PermissionScope.SELF
+        );
+
+        if (!user.getRole().hasPermission(selfPermission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (!user.getId().equals(researcherId)) {
+            if (userRepository.findById(researcherId).isPresent()) {
+                throw BusinessExceptions.UNAUTHORIZED;
+            }
+
+            throw BusinessExceptions.USER_NOT_FOUND;
+        }
+
+        return metadataValueRepository
+                .findAllByOwnerId(user.getId())
+                .stream()
+                .map(metadataValueMapper::toResponse)
+                .collect(Collectors.toList());
+    }
+
+    public List<MetadataValueResponse> getResearcherMetadataFilteredByRegistryId(String registryId) {
+        User user = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        Permission permission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.METADATA,
+                PermissionScope.ALL
+        );
+
+        if (!user.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        MetadataRegistry registry = metadataRegistryRepository
+                .findById(registryId)
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+
+        return metadataValueRepository
+                .findAllByRegistryId(registry.getId())
+                .stream()
+                .map(metadataValueMapper::toResponse)
+                .collect(Collectors.toList());
     }
 }
