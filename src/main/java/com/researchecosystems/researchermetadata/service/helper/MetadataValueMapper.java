@@ -11,6 +11,12 @@ import org.springframework.stereotype.Service;
 @Service
 public class MetadataValueMapper {
 
+    private final UserMapper userMapper;
+
+    public MetadataValueMapper(UserMapper userMapper) {
+        this.userMapper = userMapper;
+    }
+
     public MetadataValue toEntity(AddMetadataValueRequest request, User owner, MetadataRegistry registry) {
         if (!registry.getType().isValidValue(request.getValue())) {
             throw BusinessExceptions.INVALID_METADATA_VALUE_FOR_REGISTRY_ERROR;
@@ -26,7 +32,9 @@ public class MetadataValueMapper {
     public MetadataValueResponse toResponse(MetadataValue metadataValue) {
         return new MetadataValueResponse(
                 metadataValue.getId(),
-                metadataValue.getOwner(),
+                userMapper.toResponse(
+                        metadataValue.getOwner()
+                ),
                 metadataValue.getRegistry(),
                 metadataValue.getValue()
         );
