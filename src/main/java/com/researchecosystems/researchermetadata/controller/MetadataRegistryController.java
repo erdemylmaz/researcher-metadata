@@ -21,9 +21,9 @@ public class MetadataRegistryController {
 
     @PostMapping
     public MetadataRegistryResponse add(
-            @RequestBody AddMetadataRegistryRequest body
+            @RequestBody AddMetadataRegistryRequest addMetadataRegistryRequest
     ) {
-        return metadataRegistryService.add(body);
+        return metadataRegistryService.add(addMetadataRegistryRequest);
     }
 
     @PutMapping("/{registryId}")
