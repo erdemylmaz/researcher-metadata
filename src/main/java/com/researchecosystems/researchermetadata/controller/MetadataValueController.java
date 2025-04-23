@@ -6,6 +6,8 @@ import com.researchecosystems.researchermetadata.service.MetadataValueService;
 import lombok.AllArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/metadata-value")
 @AllArgsConstructor
@@ -15,9 +17,9 @@ public class MetadataValueController {
 
     @PostMapping
     public MetadataValueResponse add(
-            @RequestBody AddMetadataValueRequest request
+            @RequestBody AddMetadataValueRequest addMetadataValueRequest
     ) {
-        return metadataValueService.add(request);
+        return metadataValueService.add(addMetadataValueRequest);
     }
 
     @PutMapping("/{valueId}")
@@ -31,5 +33,15 @@ public class MetadataValueController {
     @DeleteMapping("/{valueId}")
     public MetadataValueResponse delete(@PathVariable String valueId) {
         return metadataValueService.delete(valueId);
+    }
+
+    @GetMapping("/{researcherId}")
+    public List<MetadataValueResponse> getResearcherMetadata(@PathVariable String researcherId) {
+        return metadataValueService.getResearcherMetadata(researcherId);
+    }
+
+    @GetMapping("/filter/registry/{registryId}")
+    public List<MetadataValueResponse> getResearcherMetadataFilteredByRegistryId(@PathVariable String registryId) {
+        return metadataValueService.getResearcherMetadataFilteredByRegistryId(registryId);
     }
 }
