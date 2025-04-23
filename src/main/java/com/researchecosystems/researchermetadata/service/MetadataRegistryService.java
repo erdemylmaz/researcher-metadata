@@ -137,7 +137,7 @@ public class MetadataRegistryService {
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
                 );
 
-        metadataValueService.cascadeMetadataRegistry(metadataRegistry);
+        metadataValueService.deleteEntriesByMetadataRegistry(metadataRegistry);
         metadataRegistryRepository.delete(metadataRegistry);
 
         return metadataRegistryMapper
