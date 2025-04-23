@@ -14,4 +14,6 @@ public class ExternalAPIConfig {
 
     @Value("${external-api.period}")
     private long period;
+
+    private final String responseRegistryName = "citation_count";
 }
