@@ -74,7 +74,6 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
     @Test
     public void given_NoToken_when_AddMetadataRegistry_then_StatusCodeIs403() {
         // Given
-
         AddMetadataRegistryRequest body = new AddMetadataRegistryRequest(
                 "demo_registry",
                 MetadataRegistryType.EDUCATION
