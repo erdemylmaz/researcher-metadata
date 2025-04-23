@@ -1,0 +1,2 @@
+external-api:
+  URL: ${EXTERNAL_API_URL}

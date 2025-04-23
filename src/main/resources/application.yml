@@ -7,4 +7,6 @@ spring:
       jwt,
       logging,
       server,
-      swagger
+      swagger,
+      file,
+      external_api
