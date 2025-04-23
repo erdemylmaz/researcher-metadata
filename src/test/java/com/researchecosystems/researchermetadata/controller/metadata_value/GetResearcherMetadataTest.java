@@ -25,6 +25,7 @@ import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -251,7 +252,10 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
 
         String researcherId = userRepository
                 .findAllByRole(UserRole.RESEARCHER)
-                .get(1)
+                .stream()
+                .filter(checkingUser -> !checkingUser.getEmail().equals(email))
+                .collect(Collectors.toList())
+                .get(0)
                 .getId();
         List<MetadataValue> researcherMetadataValues = metadataValueRepository
                 .findAllByOwnerId(researcherId);
@@ -349,7 +353,10 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
 
         String researcherId = userRepository
                 .findAllByRole(UserRole.RESEARCHER)
-                .get(1)
+                .stream()
+                .filter(checkingUser -> !checkingUser.getEmail().equals(email))
+                .collect(Collectors.toList())
+                .get(0)
                 .getId();
         assertNotNull(researcherId);
         assertNotEquals(user.getId(), researcherId);
