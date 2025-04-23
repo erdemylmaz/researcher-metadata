@@ -1,5 +1,6 @@
 package com.researchecosystems.researchermetadata.service.external_api;
 
+import com.researchecosystems.researchermetadata.config.ExternalAPIConfig;
 import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
 import com.researchecosystems.researchermetadata.entity.MetadataValue;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
@@ -13,10 +14,13 @@ import org.springframework.stereotype.Service;
 public class ExternalAPIParserService {
 
     private final MetadataRegistryRepository metadataRegistryRepository;
+    private final ExternalAPIConfig externalAPIConfig;
 
     public MetadataValue parseExternalAPIResponse(ExternalAPIResponse response) {
         MetadataRegistry nameRegistry = metadataRegistryRepository
-                .findByName("citation_count")
+                .findByName(
+                        externalAPIConfig.getResponseRegistryName()
+                )
                 .orElseThrow(
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
                 );
