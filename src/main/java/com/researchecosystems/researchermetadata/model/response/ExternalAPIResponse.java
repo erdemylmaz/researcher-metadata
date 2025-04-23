@@ -9,6 +9,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class ExternalAPIResponse {
     private String researcherName;
-    private int citationCount;
+    private String citationCount;
     private boolean isPresent;
 }
