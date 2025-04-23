@@ -16,6 +16,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -54,6 +55,13 @@ public class ExternalAPIPeriodicRequestService {
                 metadataValue.setOwner(researcher);
 
                 externalAPIDBService.saveMetadataValue(metadataValue);
+            } else {
+                System.out.printf(
+                        "[%s] [LOG] Researcher %s does not have record for '%s' registry on external api!%n",
+                        LocalDateTime.now(),
+                        body.getResearcherName(),
+                        externalAPIConfig.getResponseRegistryName()
+                );
             }
         }
     }
