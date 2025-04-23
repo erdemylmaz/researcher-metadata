@@ -11,4 +11,7 @@ import org.springframework.context.annotation.Configuration;
 public class ExternalAPIConfig {
     @Value("${external-api.URL}")
     private String URL;
+
+    @Value("${external-api.period}")
+    private long period;
 }
