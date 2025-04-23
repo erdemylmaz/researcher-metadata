@@ -1,0 +1,14 @@
+package com.researchecosystems.researchermetadata.model.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class ExternalAPIResponse {
+    private String researcherName;
+    private int citationCount;
+    private boolean isPresent;
+}
