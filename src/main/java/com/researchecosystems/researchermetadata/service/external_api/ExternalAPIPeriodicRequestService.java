@@ -39,7 +39,7 @@ public class ExternalAPIPeriodicRequestService {
 
             final HttpEntity<ExternalAPIRequest> request = new HttpEntity<>(body);
             final ResponseEntity<ExternalAPIResponse> response = restTemplate.exchange(
-                    externalAPIConfig.getURL() + "/",
+                    externalAPIConfig.getURL(),
                     HttpMethod.POST,
                     request,
                     new ParameterizedTypeReference<>() {
