@@ -30,7 +30,7 @@ public class ExternalAPIPeriodicRequestService {
     private final ExternalAPIDBService externalAPIDBService;
 
     @Scheduled(fixedDelayString = "#{@externalAPIConfig.period}")
-    private void executePeriodicRequest() {
+    public void executePeriodicRequest() {
         List<User> researchers = userRepository
                 .findAllByRole(UserRole.RESEARCHER);
 
