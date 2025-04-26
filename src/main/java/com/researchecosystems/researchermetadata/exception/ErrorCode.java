@@ -23,7 +23,8 @@ public enum ErrorCode {
     insufficient_balance(409),
     conflict(409),
     already_submitted(409),
-    internal_error(500);
+    internal_error(500),
+    unprocessable_entity(422);
 
     private final int httpCode;
 }

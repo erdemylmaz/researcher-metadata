@@ -14,7 +14,6 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.core.io.Resource;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
-import org.springframework.web.client.RestTemplate;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
 import java.io.IOException;
@@ -29,8 +28,6 @@ public class DownloadFileTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private FileRepository fileRepository;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private TokenService tokenService;
 
@@ -90,7 +87,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<Resource> response = restTemplate.exchange(
+        final ResponseEntity<Resource> response = getRestTemplate().exchange(
                 baseUrl + "/file/download/" + fileId,
                 HttpMethod.GET,
                 request,
@@ -132,7 +129,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Resource> response = restTemplate.exchange(
+        final ResponseEntity<Resource> response = getRestTemplate().exchange(
                 baseUrl + "/file/download/" + fileId,
                 HttpMethod.GET,
                 request,
@@ -186,7 +183,7 @@ public class DownloadFileTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<Resource> response = restTemplate.exchange(
+        final ResponseEntity<Resource> response = getRestTemplate().exchange(
                 baseUrl + "/file/download/" + fileId,
                 HttpMethod.GET,
                 request,

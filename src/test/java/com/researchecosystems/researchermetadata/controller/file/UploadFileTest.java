@@ -3,7 +3,7 @@ package com.researchecosystems.researchermetadata.controller.file;
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
-import com.researchecosystems.researchermetadata.exception.ErrorDto;
+import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
@@ -19,8 +19,6 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -28,15 +26,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ExtendWith(SpringExtension.class)
 public class UploadFileTest extends BaseIntegrationTest {
     @Autowired
     private UserRepository userRepository;
-    @Autowired
-    private RestTemplate restTemplate;
     @Autowired
     private TokenService tokenService;
 
@@ -61,12 +58,14 @@ public class UploadFileTest extends BaseIntegrationTest {
         );
     }
 
+    @Test
     public void given_EditorToken_when_UploadFile_then_StatusCodeIs401() {
         given_UnauthorizedEmail_when_UploadFile_then_StatusCodeIs401(
                 "editor001@researcher.com"
         );
     }
 
+    @Test
     public void given_ResearcherToken_when_UploadFile_then_StatusCodeIs401() {
         given_UnauthorizedEmail_when_UploadFile_then_StatusCodeIs401(
                 "researcher001@researcher.com"
@@ -95,7 +94,7 @@ public class UploadFileTest extends BaseIntegrationTest {
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
-            final ResponseEntity<FileResponse> response = restTemplate.exchange(
+            final ResponseEntity<FileResponse> response = getRestTemplate().exchange(
                     baseUrl + "/file/upload?type=" + FileType.CV,
                     HttpMethod.POST,
                     requestEntity,
@@ -147,7 +146,7 @@ public class UploadFileTest extends BaseIntegrationTest {
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
-            final ResponseEntity<FileResponse> response = restTemplate.exchange(
+            final ResponseEntity<FileResponse> response = getRestTemplate().exchange(
                     baseUrl + "/file/upload?type=" + FileType.CV,
                     HttpMethod.POST,
                     requestEntity,
@@ -198,34 +197,30 @@ public class UploadFileTest extends BaseIntegrationTest {
 
             HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
-            try {
-                final ResponseEntity<ErrorDto> response = restTemplate.exchange(
-                        baseUrl + "/file/upload?type=" + FileType.CV,
-                        HttpMethod.POST,
-                        requestEntity,
-                        new ParameterizedTypeReference<>() {
-                        }
-                );
+            final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
+                    baseUrl + "/file/upload?type=" + FileType.CV,
+                    HttpMethod.POST,
+                    requestEntity,
+                    new ParameterizedTypeReference<>() {
+                    }
+            );
 
 
-                // Then
-                assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+            // Then
+            assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
 
 
-                ErrorDto errorDto = response.getBody();
-                assertNotNull(errorDto);
+            ErrorDTO errorDto = response.getBody();
+            assertNotNull(errorDto);
 
-                assertEquals(
-                        BusinessExceptions.UNAUTHORIZED.getMessage(),
-                        errorDto.getMessage()
-                );
-                assertEquals(
-                        BusinessExceptions.UNAUTHORIZED.getStatusCode(),
-                        response.getStatusCode().value()
-                );
-            } catch (RestClientException e) {
-                fail("Low level HTTP Access Control catched, and skipping");
-            }
+            assertEquals(
+                    BusinessExceptions.UNAUTHORIZED.getMessage(),
+                    errorDto.getMessage()
+            );
+            assertEquals(
+                    BusinessExceptions.UNAUTHORIZED.getStatusCode(),
+                    response.getStatusCode().value()
+            );
         } catch (IOException e) {
         }
     }
