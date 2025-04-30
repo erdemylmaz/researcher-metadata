@@ -22,6 +22,8 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class ExternalAPIPeriodicRequestService {
+    private final static String responseRegistryName = "citation_count";
+
     private final ExternalAPIConfig externalAPIConfig;
     private final RestTemplate restTemplate;
     private final UserRepository userRepository;
@@ -29,7 +31,7 @@ public class ExternalAPIPeriodicRequestService {
     private final ExternalAPIParserService externalAPIParserService;
     private final ExternalAPIDBService externalAPIDBService;
 
-    @Scheduled(fixedDelayString = "#{@externalAPIConfig.period}")
+    @Scheduled(fixedDelayString = "${external-api.period}")
     public void executePeriodicRequest() {
         List<User> researchers = userRepository
                 .findAllByRole(UserRole.RESEARCHER);
@@ -47,7 +49,9 @@ public class ExternalAPIPeriodicRequestService {
             );
 
             ExternalAPIResponse externalAPIResponse = response.getBody();
-            assert externalAPIResponse != null;
+            if (externalAPIResponse == null) {
+                continue;
+            }
 
             if (externalAPIResponse.isPresent()) {
                 MetadataValue metadataValue = externalAPIParserService
@@ -60,7 +64,7 @@ public class ExternalAPIPeriodicRequestService {
                         "[%s] [LOG] Researcher %s does not have record for '%s' registry on external api!%n",
                         LocalDateTime.now(),
                         body.getResearcherName(),
-                        externalAPIConfig.getResponseRegistryName()
+                        responseRegistryName
                 );
             }
         }
