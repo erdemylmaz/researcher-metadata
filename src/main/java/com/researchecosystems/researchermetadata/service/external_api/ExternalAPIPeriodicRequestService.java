@@ -5,7 +5,7 @@ import com.researchecosystems.researchermetadata.entity.MetadataValue;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.request.ExternalAPIRequest;
-import com.researchecosystems.researchermetadata.model.response.ExternalAPIResponse;
+import com.researchecosystems.researchermetadata.model.response.ExternalAPIMetadataResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
@@ -40,7 +40,7 @@ public class ExternalAPIPeriodicRequestService {
             ExternalAPIRequest body = externalAPIMapper.toRequest(researcher);
 
             final HttpEntity<ExternalAPIRequest> request = new HttpEntity<>(body);
-            final ResponseEntity<ExternalAPIResponse> response = restTemplate.exchange(
+            final ResponseEntity<ExternalAPIMetadataResponse> response = restTemplate.exchange(
                     externalAPIConfig.getURL(),
                     HttpMethod.POST,
                     request,
@@ -48,14 +48,14 @@ public class ExternalAPIPeriodicRequestService {
                     }
             );
 
-            ExternalAPIResponse externalAPIResponse = response.getBody();
-            if (externalAPIResponse == null) {
+            ExternalAPIMetadataResponse externalAPIMetadataResponse = response.getBody();
+            if (externalAPIMetadataResponse == null) {
                 continue;
             }
 
-            if (externalAPIResponse.isPresent()) {
+            if (externalAPIMetadataResponse.isPresent()) {
                 MetadataValue metadataValue = externalAPIParserService
-                        .parseExternalAPIResponse(externalAPIResponse);
+                        .parseExternalAPIResponse(externalAPIMetadataResponse);
                 metadataValue.setOwner(researcher);
 
                 externalAPIDBService.saveMetadataValue(metadataValue);

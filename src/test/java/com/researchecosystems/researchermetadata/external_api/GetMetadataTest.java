@@ -7,7 +7,7 @@ import com.researchecosystems.researchermetadata.entity.MetadataValue;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.request.ExternalAPIRequest;
-import com.researchecosystems.researchermetadata.model.response.ExternalAPIResponse;
+import com.researchecosystems.researchermetadata.model.response.ExternalAPIMetadataResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
@@ -76,7 +76,7 @@ public class GetMetadataTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<ExternalAPIRequest> request = new HttpEntity<>(body);
-        final ResponseEntity<ExternalAPIResponse> response = getRestTemplate().exchange(
+        final ResponseEntity<ExternalAPIMetadataResponse> response = getRestTemplate().exchange(
                 externalAPIConfig.getURL(),
                 HttpMethod.POST,
                 request,
@@ -87,12 +87,12 @@ public class GetMetadataTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        ExternalAPIResponse externalAPIResponse = response.getBody();
-        assertNotNull(externalAPIResponse);
-        assertTrue(externalAPIResponse.isPresent());
+        ExternalAPIMetadataResponse externalAPIMetadataResponse = response.getBody();
+        assertNotNull(externalAPIMetadataResponse);
+        assertTrue(externalAPIMetadataResponse.isPresent());
 
         MetadataValue metadataValue = externalAPIParserService
-                .parseExternalAPIResponse(externalAPIResponse);
+                .parseExternalAPIResponse(externalAPIMetadataResponse);
         metadataValue.setOwner(researcher);
 
         externalAPIDBService.saveMetadataValue(metadataValue);
@@ -138,7 +138,7 @@ public class GetMetadataTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<ExternalAPIRequest> request = new HttpEntity<>(body);
-        final ResponseEntity<ExternalAPIResponse> response = getRestTemplate().exchange(
+        final ResponseEntity<ExternalAPIMetadataResponse> response = getRestTemplate().exchange(
                 externalAPIConfig.getURL(),
                 HttpMethod.POST,
                 request,
@@ -149,12 +149,12 @@ public class GetMetadataTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        ExternalAPIResponse externalAPIResponse = response.getBody();
-        assertNotNull(externalAPIResponse);
-        assertTrue(externalAPIResponse.isPresent());
+        ExternalAPIMetadataResponse externalAPIMetadataResponse = response.getBody();
+        assertNotNull(externalAPIMetadataResponse);
+        assertTrue(externalAPIMetadataResponse.isPresent());
 
         MetadataValue metadataValue = externalAPIParserService
-                .parseExternalAPIResponse(externalAPIResponse);
+                .parseExternalAPIResponse(externalAPIMetadataResponse);
         metadataValue.setOwner(researcher);
 
         externalAPIDBService.saveMetadataValue(metadataValue);
@@ -186,7 +186,7 @@ public class GetMetadataTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<ExternalAPIRequest> request = new HttpEntity<>(body);
-        final ResponseEntity<ExternalAPIResponse> response = getRestTemplate().exchange(
+        final ResponseEntity<ExternalAPIMetadataResponse> response = getRestTemplate().exchange(
                 externalAPIConfig.getURL(),
                 HttpMethod.POST,
                 request,
@@ -197,9 +197,9 @@ public class GetMetadataTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        ExternalAPIResponse externalAPIResponse = response.getBody();
-        assertNotNull(externalAPIResponse);
+        ExternalAPIMetadataResponse externalAPIMetadataResponse = response.getBody();
+        assertNotNull(externalAPIMetadataResponse);
 
-        assertFalse(externalAPIResponse.isPresent());
+        assertFalse(externalAPIMetadataResponse.isPresent());
     }
 }
