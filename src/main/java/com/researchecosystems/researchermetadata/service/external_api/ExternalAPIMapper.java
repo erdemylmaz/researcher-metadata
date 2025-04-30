@@ -7,18 +7,14 @@ import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.request.ExternalAPIRequest;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@AllArgsConstructor
 public class ExternalAPIMapper {
-
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final MetadataValueRepository metadataValueRepository;
-
-    public ExternalAPIMapper(MetadataRegistryRepository metadataRegistryRepository, MetadataValueRepository metadataValueRepository) {
-        this.metadataRegistryRepository = metadataRegistryRepository;
-        this.metadataValueRepository = metadataValueRepository;
-    }
 
     public ExternalAPIRequest toRequest(User user) {
         MetadataRegistry nameRegistry = metadataRegistryRepository
