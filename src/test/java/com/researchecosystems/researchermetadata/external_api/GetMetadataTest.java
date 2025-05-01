@@ -122,7 +122,7 @@ public class GetMetadataTest extends BaseIntegrationTest {
 
         MetadataRegistry registry = metadataRegistryRepository
                 .findByName(
-                        externalAPIConfig.getResponseRegistryName()
+                        responseRegistryName
                 )
                 .orElseThrow(
                         () -> new RuntimeException("Invalid test data provided for 'getMetadataOfResearcherAlreadyExistentMetadataValue'")
