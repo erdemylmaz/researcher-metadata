@@ -36,5 +36,5 @@ INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, re
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('943a19aa-5582-4f7e-9468-c49cf3b4a125', now(), now(), 'Bachelor', 'da4da21d-b7b8-40ef-82b4-7320a007e6d2', 'b38640c9-87f6-4b18-811b-4ee5ae0dbc6c');
 ---- Researcher 3
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('5ada2732-5fa3-4f31-82ce-48bb94a4dfaa', now(), now(), 'hakan', '4c706651-1f32-492c-a9ff-842be6343319', '8af4a214-a5d1-495f-9136-c7608b44d3f7');
-INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('c889aeff-e717-4e87-95f6-4bc4bbbba45a', now(), now(), '15', '4c706651-1f32-492c-a9ff-842be6343319', '4eaa3f10-76c7-4047-a592-4b53ff5b438f');
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('1da740de-d6f0-4d64-82c2-b2e5cc759f59', now(), now(), 'Master', '4c706651-1f32-492c-a9ff-842be6343319', 'b38640c9-87f6-4b18-811b-4ee5ae0dbc6c');
+-------- researcher003 does not have any citation count

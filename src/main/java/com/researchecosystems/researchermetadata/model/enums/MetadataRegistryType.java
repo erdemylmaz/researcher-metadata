@@ -5,15 +5,26 @@ import java.util.List;
 public enum MetadataRegistryType {
     STRING,
     POSITIVE_INTEGER,
+    INTEGER,
     EDUCATION;
 
-    public boolean isValidValue(Object obj) {
+    public boolean isValidValue(String value) {
         switch (this) {
             case STRING:
-                return obj instanceof String;
+                return true;
+            case INTEGER:
+                try {
+                    Integer.parseInt(value);
+                    return true;
+                } catch (NumberFormatException e) {
+                    return false;
+                }
             case POSITIVE_INTEGER:
-                return obj instanceof Integer
-                        && (Integer) obj > 0;
+                try {
+                    return Integer.parseInt(value) > 0;
+                } catch (NumberFormatException e) {
+                    return false;
+                }
             case EDUCATION:
                 List<String> possibleEducationValues = List.of(
                         "Bachelor",
@@ -21,7 +32,7 @@ public enum MetadataRegistryType {
                         "PhD"
                 );
 
-                return obj instanceof String && possibleEducationValues.contains(obj);
+                return possibleEducationValues.contains(value);
             default:
                 return false;
         }
