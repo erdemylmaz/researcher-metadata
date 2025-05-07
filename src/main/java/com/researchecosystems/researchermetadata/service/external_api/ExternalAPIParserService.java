@@ -7,21 +7,19 @@ import com.researchecosystems.researchermetadata.model.response.ExternalAPIMetad
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import lombok.AllArgsConstructor;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 @AllArgsConstructor
 public class ExternalAPIParserService {
-    @Value("${external-api.response-registry-name}")
-    private final String responseRegistryName;
+    private final static String RESPONSE_REGISTRY_NAME = "citation_count";
 
     private final MetadataRegistryRepository metadataRegistryRepository;
 
     public MetadataValue parseExternalAPIResponse(ExternalAPIMetadataResponse response) {
         MetadataRegistry nameRegistry = metadataRegistryRepository
                 .findByName(
-                        responseRegistryName
+                        RESPONSE_REGISTRY_NAME
                 )
                 .orElseThrow(
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
