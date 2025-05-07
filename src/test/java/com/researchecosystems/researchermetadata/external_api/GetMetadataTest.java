@@ -17,6 +17,7 @@ import com.researchecosystems.researchermetadata.service.external_api.ExternalAP
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -30,7 +31,8 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(SpringExtension.class)
 public class GetMetadataTest extends BaseIntegrationTest {
-    private final static String responseRegistryName = "citation_count";
+    @Value("${external-api.response-registry-name}")
+    private String responseRegistryName;
 
     @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
