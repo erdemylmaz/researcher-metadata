@@ -1,4 +1,3 @@
 external-api:
   URL: ${EXTERNAL_API_URL}
   period: ${EXTERNAL_API_PERIOD}
-  response-registry-name: ${EXTERNAL_API_RESPONSE_REGISTRY_NAME}
