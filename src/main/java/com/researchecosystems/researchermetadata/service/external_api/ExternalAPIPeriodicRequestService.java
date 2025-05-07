@@ -8,6 +8,8 @@ import com.researchecosystems.researchermetadata.model.request.ExternalAPIReques
 import com.researchecosystems.researchermetadata.model.response.ExternalAPIMetadataResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import lombok.AllArgsConstructor;
+
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -22,7 +24,8 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class ExternalAPIPeriodicRequestService {
-    private final static String responseRegistryName = "citation_count";
+    @Value("${external-api.response-registry-name}")
+    private final String responseRegistryName;
 
     private final ExternalAPIConfig externalAPIConfig;
     private final RestTemplate restTemplate;
