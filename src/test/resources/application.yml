@@ -4,5 +4,4 @@ spring:
       db,
       jpa,
       jwt,
-      swagger,
-      external_api
+      swagger
