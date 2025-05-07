@@ -8,8 +8,6 @@ import com.researchecosystems.researchermetadata.model.request.ExternalAPIReques
 import com.researchecosystems.researchermetadata.model.response.ExternalAPIMetadataResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import lombok.AllArgsConstructor;
-
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -24,8 +22,7 @@ import java.util.List;
 @Service
 @AllArgsConstructor
 public class ExternalAPIPeriodicRequestService {
-    @Value("${external-api.response-registry-name}")
-    private final String responseRegistryName;
+    private final static String RESPONSE_REGISTRY_NAME = "citation_count";
 
     private final ExternalAPIConfig externalAPIConfig;
     private final RestTemplate restTemplate;
@@ -67,7 +64,7 @@ public class ExternalAPIPeriodicRequestService {
                         "[%s] [LOG] Researcher %s does not have record for '%s' registry on external api!%n",
                         LocalDateTime.now(),
                         body.getResearcherName(),
-                        responseRegistryName
+                        RESPONSE_REGISTRY_NAME
                 );
             }
         }

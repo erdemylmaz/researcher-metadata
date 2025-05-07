@@ -31,8 +31,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(SpringExtension.class)
 public class GetMetadataTest extends BaseIntegrationTest {
-    @Value("${external-api.response-registry-name}")
-    private String responseRegistryName;
+    private final static String RESPONSE_REGISTRY_NAME = "citation_count";
 
     @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
@@ -62,7 +61,7 @@ public class GetMetadataTest extends BaseIntegrationTest {
 
         MetadataRegistry registry = metadataRegistryRepository
                 .findByName(
-                        responseRegistryName
+                        RESPONSE_REGISTRY_NAME
                 )
                 .orElseThrow(
                         () -> new RuntimeException("Invalid test data provided for 'getMetadataOfResearcherNonExistentMetadataValue'")
@@ -124,7 +123,7 @@ public class GetMetadataTest extends BaseIntegrationTest {
 
         MetadataRegistry registry = metadataRegistryRepository
                 .findByName(
-                        responseRegistryName
+                        RESPONSE_REGISTRY_NAME
                 )
                 .orElseThrow(
                         () -> new RuntimeException("Invalid test data provided for 'getMetadataOfResearcherAlreadyExistentMetadataValue'")
