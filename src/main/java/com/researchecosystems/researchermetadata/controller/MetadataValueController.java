@@ -12,7 +12,6 @@ import java.util.List;
 @RequestMapping("/metadata-value")
 @AllArgsConstructor
 public class MetadataValueController {
-
     private final MetadataValueService metadataValueService;
 
     @PostMapping

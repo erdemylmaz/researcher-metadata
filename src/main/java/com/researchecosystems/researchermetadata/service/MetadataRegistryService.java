@@ -10,7 +10,6 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.request.AddMetadataRegistryRequest;
 import com.researchecosystems.researchermetadata.model.response.MetadataRegistryResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
-import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
 import com.researchecosystems.researchermetadata.service.helper.MetadataRegistryMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,12 +21,10 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class MetadataRegistryService {
-
     private final AuthenticationService authenticationService;
     private final MetadataRegistryMapper metadataRegistryMapper;
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final MetadataValueService metadataValueService;
-    private final MetadataValueRepository metadataValueRepository;
 
     public List<MetadataRegistryResponse> getAll() {
         User user = authenticationService

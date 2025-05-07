@@ -1,25 +1,25 @@
 package com.researchecosystems.researchermetadata.service.external_api;
 
-import com.researchecosystems.researchermetadata.config.ExternalAPIConfig;
 import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
 import com.researchecosystems.researchermetadata.entity.MetadataValue;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.response.ExternalAPIMetadataResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import lombok.AllArgsConstructor;
+
 import org.springframework.stereotype.Service;
 
 @Service
 @AllArgsConstructor
 public class ExternalAPIParserService {
+    private final static String RESPONSE_REGISTRY_NAME = "citation_count";
 
     private final MetadataRegistryRepository metadataRegistryRepository;
-    private final ExternalAPIConfig externalAPIConfig;
 
     public MetadataValue parseExternalAPIResponse(ExternalAPIMetadataResponse response) {
         MetadataRegistry nameRegistry = metadataRegistryRepository
                 .findByName(
-                        externalAPIConfig.getResponseRegistryName()
+                        RESPONSE_REGISTRY_NAME
                 )
                 .orElseThrow(
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
