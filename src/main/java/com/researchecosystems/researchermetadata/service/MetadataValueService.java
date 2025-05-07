@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class MetadataValueService {
-
     private final MetadataValueRepository metadataValueRepository;
     private final AuthenticationService authenticationService;
     private final UserRepository userRepository;
