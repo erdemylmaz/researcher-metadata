@@ -7,7 +7,6 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class MetadataRegistryMapper {
-
     public MetadataRegistry toEntity(AddMetadataRegistryRequest request) {
         return new MetadataRegistry(
                 request.getName(),
