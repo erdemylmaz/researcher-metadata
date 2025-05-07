@@ -1,6 +1,7 @@
 package com.researchecosystems.researchermetadata.service.external_api;
 
 import com.researchecosystems.researchermetadata.config.ExternalAPIConfig;
+import com.researchecosystems.researchermetadata.config.RestTemplateConfig;
 import com.researchecosystems.researchermetadata.entity.MetadataValue;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
@@ -25,14 +26,15 @@ public class ExternalAPIPeriodicRequestService {
     private final static String RESPONSE_REGISTRY_NAME = "citation_count";
 
     private final ExternalAPIConfig externalAPIConfig;
-    private final RestTemplate restTemplate;
     private final UserRepository userRepository;
     private final ExternalAPIMapper externalAPIMapper;
     private final ExternalAPIParserService externalAPIParserService;
     private final ExternalAPIDBService externalAPIDBService;
+    private final RestTemplateConfig restTemplateConfig;
 
     @Scheduled(fixedDelayString = "${external-api.period}")
     public void executePeriodicRequest() {
+        RestTemplate restTemplate = restTemplateConfig.restTemplate();
         List<User> researchers = userRepository
                 .findAllByRole(UserRole.RESEARCHER);
 
