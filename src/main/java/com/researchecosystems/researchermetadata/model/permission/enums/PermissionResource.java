@@ -5,5 +5,6 @@ public enum PermissionResource {
     USER,
     METADATA_REGISTRY,
     METADATA_VALUE,
-    METADATA
+    METADATA,
+    FORM
 }
