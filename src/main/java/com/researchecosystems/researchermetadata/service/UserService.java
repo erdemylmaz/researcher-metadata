@@ -8,7 +8,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
-import com.researchecosystems.researchermetadata.service.helper.UserMapper;
+import com.researchecosystems.researchermetadata.service.mapper.UserMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
