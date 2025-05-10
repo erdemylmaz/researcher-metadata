@@ -13,7 +13,7 @@ import com.researchecosystems.researchermetadata.model.response.MetadataValueRes
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
-import com.researchecosystems.researchermetadata.service.helper.MetadataValueMapper;
+import com.researchecosystems.researchermetadata.service.mapper.MetadataValueMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 

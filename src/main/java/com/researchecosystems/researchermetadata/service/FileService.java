@@ -12,7 +12,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
-import com.researchecosystems.researchermetadata.service.helper.CVMapper;
+import com.researchecosystems.researchermetadata.service.mapper.CVMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;

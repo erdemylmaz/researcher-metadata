@@ -10,7 +10,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.request.AddMetadataRegistryRequest;
 import com.researchecosystems.researchermetadata.model.response.MetadataRegistryResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
-import com.researchecosystems.researchermetadata.service.helper.MetadataRegistryMapper;
+import com.researchecosystems.researchermetadata.service.mapper.MetadataRegistryMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
