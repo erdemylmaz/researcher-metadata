@@ -2,7 +2,7 @@ package com.researchecosystems.researchermetadata.model.job_application.state;
 
 import com.researchecosystems.researchermetadata.entity.FileAssociation;
 import com.researchecosystems.researchermetadata.entity.FileInfo;
-import com.researchecosystems.researchermetadata.entity.JobApplicationCVLog;
+import com.researchecosystems.researchermetadata.entity.JobApplicationCVReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
@@ -17,9 +17,9 @@ import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
-import com.researchecosystems.researchermetadata.repository.JobApplicationCVLogRepository;
+import com.researchecosystems.researchermetadata.repository.JobApplicationCVReviewRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
-import com.researchecosystems.researchermetadata.service.helper.CVMapper;
+import com.researchecosystems.researchermetadata.service.mapper.CVMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -35,21 +35,13 @@ public class ReadySendCVState extends JobApplicationState {
     private final FileRepository fileRepository;
     private final UserRepository userRepository;
     private final FileAssociationRepository fileAssociationRepository;
-    private final JobApplicationCVLogRepository jobApplicationCVLogRepository;
+    private final JobApplicationCVReviewRepository jobApplicationCVReviewRepository;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
         throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
     }
 
     public FileResponse handleSendCV(MultipartFile file) {
-        FileInfo fileInfo = cvMapper
-                .toEntity(file);
-        FileAssociation fileAssociation = new FileAssociation();
-        fileAssociation.setFileId(fileInfo.getId());
-        fileAssociation.setType(FileType.CV);
-        fileAssociation.setOwner(user);
-        fileAssociationRepository.save(fileAssociation);
-
         Permission permission = Permission.of(
                 PermissionAction.CREATE,
                 PermissionResource.CV,
@@ -59,6 +51,14 @@ public class ReadySendCVState extends JobApplicationState {
         if (!user.getRole().hasPermission(permission)) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
+
+        FileInfo fileInfo = cvMapper
+                .toEntity(file);
+        FileAssociation fileAssociation = new FileAssociation();
+        fileAssociation.setFileId(fileInfo.getId());
+        fileAssociation.setType(FileType.CV);
+        fileAssociation.setOwner(user);
+        fileAssociationRepository.save(fileAssociation);
 
         try {
             Path destination = Paths.get(fileInfo.getPath());
@@ -79,10 +79,10 @@ public class ReadySendCVState extends JobApplicationState {
         );
         userRepository.save(user);
 
-        JobApplicationCVLog jobApplicationCVLog = new JobApplicationCVLog();
-        jobApplicationCVLog.setFile(fileInfo);
-        jobApplicationCVLog.setStatus(JobApplicationCVStatus.WAITING_FOR_ACCEPTANCE);
-        jobApplicationCVLogRepository.save(jobApplicationCVLog);
+        JobApplicationCVReview jobApplicationCVReview = new JobApplicationCVReview();
+        jobApplicationCVReview.setFile(fileInfo);
+        jobApplicationCVReview.setStatus(JobApplicationCVStatus.WAITING_FOR_ACCEPTANCE);
+        jobApplicationCVReviewRepository.save(jobApplicationCVReview);
 
         return cvMapper
                 .toResponse(fileInfo);
