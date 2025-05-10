@@ -1,5 +1,6 @@
 package com.researchecosystems.researchermetadata.service;
 
+import com.researchecosystems.researchermetadata.entity.FileAssociation;
 import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
@@ -9,6 +10,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.service.helper.CVMapper;
 import lombok.AllArgsConstructor;
@@ -30,6 +32,7 @@ public class FileService {
     private final CVMapper cvMapper;
     private final FileRepository fileRepository;
     private final CVService cvService;
+    private final FileAssociationRepository fileAssociationRepository;
 
     public List<FileResponse> listAll() {
         User user = authenticationService
@@ -80,6 +83,8 @@ public class FileService {
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
+        FileAssociation fileAssociation = fileAssociationRepository
+                .findByFileId(file.getId());
 
         Permission allPermission = Permission.of(
                 PermissionAction.READ,
@@ -99,7 +104,7 @@ public class FileService {
         );
 
         if (!user.getRole().hasPermission(selfPermission)
-                || !file.getOwner().getId().equals(user.getId())) {
+                || !fileAssociation.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
@@ -134,6 +139,8 @@ public class FileService {
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
+        FileAssociation fileAssociation = fileAssociationRepository
+                .findByFileId(file.getId());
 
         Permission allPermission = Permission.of(
                 PermissionAction.READ,
@@ -152,7 +159,7 @@ public class FileService {
         );
 
         if (!user.getRole().hasPermission(selfPermission)
-                || !file.getOwner().getId().equals(user.getId())) {
+                || !fileAssociation.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
