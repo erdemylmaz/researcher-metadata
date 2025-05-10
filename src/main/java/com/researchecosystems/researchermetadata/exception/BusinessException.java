@@ -1,8 +1,11 @@
 package com.researchecosystems.researchermetadata.exception;
 
+import lombok.Setter;
+
+@Setter
 public class BusinessException extends RuntimeException {
-    private final ErrorCode errorCode;
-    private final String message;
+    private ErrorCode errorCode;
+    private String message;
 
     public BusinessException(ErrorCode errorCode, String message) {
         this.errorCode = errorCode;

@@ -19,4 +19,10 @@ public class BusinessExceptions {
     public static BusinessException METADATA_VALUE_NOT_FOUND_ERROR = new BusinessException(ErrorCode.not_found, "Metadata value not found!");
     public static BusinessException METADATA_VALUE_ALREADY_EXIST_ERROR = new BusinessException(ErrorCode.unprocessable_entity, "Metadata value already exists!");
     public static BusinessException INVALID_METADATA_VALUE_FOR_REGISTRY_ERROR = new BusinessException(ErrorCode.unprocessable_entity, "Invalid metadata value for given metadata registry!");
+
+    public static BusinessException INVALID_STATE_FOR_CV_SEND = new BusinessException(ErrorCode.unprocessable_entity, "Invalid state for CV sending.");
+
+    public static BusinessException INVALID_STATE_FOR_FORM_SEND = new BusinessException(ErrorCode.unprocessable_entity, "Invalid state for form sending. You have already sent and waiting form.");
+
+    public static BusinessException INVALID_JOB_APPLICATION_FORM_DATA = new BusinessException(ErrorCode.unprocessable_entity, "Invalid form data.");
 }
