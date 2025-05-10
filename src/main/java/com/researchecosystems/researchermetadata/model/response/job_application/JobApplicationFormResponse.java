@@ -1,7 +1,7 @@
 package com.researchecosystems.researchermetadata.model.response.job_application;
 
 
-import com.researchecosystems.researchermetadata.model.enums.EducationLevel;
+import com.researchecosystems.researchermetadata.model.enums.job_application.EducationLevel;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationFormStatus;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import lombok.*;

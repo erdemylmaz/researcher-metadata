@@ -1,6 +1,6 @@
 package com.researchecosystems.researchermetadata.model.job_application;
 
-import com.researchecosystems.researchermetadata.model.enums.EducationLevel;
+import com.researchecosystems.researchermetadata.model.enums.job_application.EducationLevel;
 import lombok.*;
 
 @Data
