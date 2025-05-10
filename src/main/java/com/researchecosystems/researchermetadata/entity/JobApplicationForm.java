@@ -1,2 +1,28 @@
-package com.researchecosystems.researchermetadata.entity;public class JobApplicationForm {
+package com.researchecosystems.researchermetadata.entity;
+
+import com.researchecosystems.researchermetadata.model.enums.EducationLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import javax.persistence.*;
+
+@Entity
+@Table(name = "job_application_form")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class JobApplicationForm extends BaseEntity {
+    private String name;
+    private String associatedSchoolName;
+    private String externalAPIID;
+
+    @Enumerated(EnumType.STRING)
+    private EducationLevel educationLevel;
+
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private User owner;
 }
