@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface FileRepository extends JpaRepository<FileInfo, String> {
     List<FileInfo> findAllByOwnerId(String ownerId);
+
+    List<FileInfo> findAllByOwnerIdOrderByCreatedAtDesc(String ownerId);
 }
