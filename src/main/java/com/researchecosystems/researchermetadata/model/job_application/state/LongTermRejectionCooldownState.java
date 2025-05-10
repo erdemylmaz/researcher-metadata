@@ -9,7 +9,7 @@ import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
 @AllArgsConstructor
-public class LongTermRejectionStateCooldown extends JobApplicationState {
+public class LongTermRejectionCooldownState extends JobApplicationState {
     private final User user;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
