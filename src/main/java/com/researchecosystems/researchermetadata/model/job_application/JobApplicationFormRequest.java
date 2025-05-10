@@ -8,7 +8,7 @@ import lombok.*;
 @NoArgsConstructor
 @Getter
 @Setter
-public class JobApplicationForm {
+public class JobApplicationFormRequest {
     private String name;
     private String associatedSchoolName;
     private String externalAPIID;
