@@ -1,7 +1,8 @@
 package com.researchecosystems.researchermetadata.model.enums;
 
-public enum Education {
+public enum EducationLevel {
     BACHELOR,
     MASTER,
-    PHD;
+    PHD,
+    NOT_DECLARED;
 }
