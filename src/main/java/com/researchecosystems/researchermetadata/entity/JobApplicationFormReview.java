@@ -14,7 +14,7 @@ import javax.persistence.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class JobApplicationFormLog extends BaseEntity {
+public class JobApplicationFormReview extends BaseEntity {
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "job_application_form_id", nullable = false)
     private JobApplicationForm jobApplicationForm;

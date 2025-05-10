@@ -14,7 +14,7 @@ import javax.persistence.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class JobApplicationCVLog extends BaseEntity {
+public class JobApplicationCVReview extends BaseEntity {
     @OneToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "file_id", nullable = false)
     private FileInfo file;
