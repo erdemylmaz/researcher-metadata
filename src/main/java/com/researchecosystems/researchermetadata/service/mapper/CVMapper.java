@@ -56,7 +56,8 @@ public class CVMapper {
                 fileInfo.getTitle(),
                 fileInfo.getSize(),
                 userMapper
-                        .toResponse(association.getOwner())
+                        .toResponse(association.getOwner()),
+                association.getType()
         );
     }
 
