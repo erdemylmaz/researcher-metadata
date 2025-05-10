@@ -10,7 +10,7 @@ import lombok.*;
 @NoArgsConstructor
 @Getter
 @Setter
-public class JobApplicationFileResponse {
+public class JobApplicationFileInfoResponse {
     private String fileId;
     private String title;
     private UserResponse owner;
