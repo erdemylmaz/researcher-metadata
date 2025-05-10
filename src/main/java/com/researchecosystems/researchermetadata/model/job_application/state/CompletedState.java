@@ -5,12 +5,12 @@ import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
+import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
+@AllArgsConstructor
 public class CompletedState extends JobApplicationState {
-    public CompletedState(User user) {
-        super(user);
-    }
+    private final User user;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
         throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;

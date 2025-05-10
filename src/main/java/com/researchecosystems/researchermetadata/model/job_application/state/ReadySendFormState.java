@@ -13,35 +13,26 @@ import com.researchecosystems.researchermetadata.repository.JobApplicationFormLo
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.JobApplicationFormMapper;
+import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
+@AllArgsConstructor
 public class ReadySendFormState extends JobApplicationState {
+    private final User user;
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final JobApplicationFormRepository jobApplicationFormRepository;
     private final UserRepository userRepository;
     private final JobApplicationFormLogRepository jobApplicationFormLogRepository;
 
-    public ReadySendFormState(User user,
-                              JobApplicationFormMapper jobApplicationFormMapper,
-                              JobApplicationFormRepository jobApplicationFormRepository,
-                              UserRepository userRepository,
-                              JobApplicationFormLogRepository jobApplicationFormLogRepository) {
-        super(user);
-        this.jobApplicationFormMapper = jobApplicationFormMapper;
-        this.jobApplicationFormRepository = jobApplicationFormRepository;
-        this.userRepository = userRepository;
-        this.jobApplicationFormLogRepository = jobApplicationFormLogRepository;
-    }
-
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
         JobApplicationForm form = jobApplicationFormMapper
-                .toEntity(request, getUser());
+                .toEntity(request, user);
         jobApplicationFormRepository.save(form);
 
-        getUser().setJobApplicationStateName(
+        user.setJobApplicationStateName(
                 JobApplicationStateName.WAIT_FORM_ACCEPTANCE
         );
-        userRepository.save(getUser());
+        userRepository.save(user);
 
         JobApplicationFormLog log = new JobApplicationFormLog();
         log.setJobApplicationForm(form);

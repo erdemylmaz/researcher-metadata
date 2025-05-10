@@ -11,11 +11,14 @@ import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.*;
 import com.researchecosystems.researchermetadata.service.helper.JobApplicationFormMapper;
+import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-public class LongTermRejectionState extends JobApplicationState {
+@AllArgsConstructor
+public class LongTermRejectionStateCooldown extends JobApplicationState {
+    private final User user;
     private final JobApplicationConfig jobApplicationConfig;
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final JobApplicationFormRepository jobApplicationFormRepository;
@@ -25,32 +28,12 @@ public class LongTermRejectionState extends JobApplicationState {
     private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationCVLogRepository jobApplicationCVLogRepository;
 
-    public LongTermRejectionState(User user,
-                                  JobApplicationConfig jobApplicationConfig,
-                                  JobApplicationFormMapper jobApplicationFormMapper,
-                                  JobApplicationFormRepository jobApplicationFormRepository,
-                                  UserRepository userRepository,
-                                  JobApplicationFormLogRepository jobApplicationFormLogRepository,
-                                  FileRepository fileRepository,
-                                  FileAssociationRepository fileAssociationRepository,
-                                  JobApplicationCVLogRepository jobApplicationCVLogRepository) {
-        super(user);
-        this.jobApplicationConfig = jobApplicationConfig;
-        this.jobApplicationFormMapper = jobApplicationFormMapper;
-        this.jobApplicationFormRepository = jobApplicationFormRepository;
-        this.userRepository = userRepository;
-        this.jobApplicationFormLogRepository = jobApplicationFormLogRepository;
-        this.fileRepository = fileRepository;
-        this.fileAssociationRepository = fileAssociationRepository;
-        this.jobApplicationCVLogRepository = jobApplicationCVLogRepository;
-    }
-
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
         long latestRejectionTime = -1;
 
         List<JobApplicationForm> userForms = jobApplicationFormRepository
                 .findAllByOwnerIdOrderByCreatedDateDesc(
-                        getUser().getId()
+                        user.getId()
                 );
 
         if (userForms != null) {
@@ -63,7 +46,7 @@ public class LongTermRejectionState extends JobApplicationState {
             }
         }
 
-        List<FileInfo> userFiles = fileRepository.findAllByOwnerIdOrderByCreatedAtDesc(getUser().getId());
+        List<FileInfo> userFiles = fileRepository.findAllByOwnerIdOrderByCreatedAtDesc(user.getId());
 
         if (userFiles != null) {
             for (FileInfo fileInfo : userFiles) {
@@ -87,7 +70,7 @@ public class LongTermRejectionState extends JobApplicationState {
 
         if (elapsedTimeSinceRejection >= jobApplicationConfig.getSecondRejectionWaitTimeMs()) {
             ReadySendFormState readySendFormState = new ReadySendFormState(
-                    getUser(),
+                    user,
                     jobApplicationFormMapper,
                     jobApplicationFormRepository,
                     userRepository,

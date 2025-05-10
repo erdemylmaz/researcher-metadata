@@ -16,33 +16,20 @@ import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationCVLogRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.CVMapper;
+import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-public class FirstRejectedCVState extends JobApplicationState {
+@AllArgsConstructor
+public class CVRejectionCooldownState extends JobApplicationState {
+    private final User user;
     private final CVMapper cvMapper;
     private final JobApplicationConfig jobApplicationConfig;
     private final JobApplicationCVLogRepository jobApplicationCVLogRepository;
     private final FileRepository fileRepository;
     private final FileAssociationRepository fileAssociationRepository;
     private final UserRepository userRepository;
-
-    public FirstRejectedCVState(User user,
-                                CVMapper cvMapper,
-                                JobApplicationConfig jobApplicationConfig,
-                                JobApplicationCVLogRepository jobApplicationCVLogRepository,
-                                FileRepository fileRepository,
-                                FileAssociationRepository fileAssociationRepository,
-                                UserRepository userRepository) {
-        super(user);
-        this.cvMapper = cvMapper;
-        this.jobApplicationConfig = jobApplicationConfig;
-        this.jobApplicationCVLogRepository = jobApplicationCVLogRepository;
-        this.fileRepository = fileRepository;
-        this.fileAssociationRepository = fileAssociationRepository;
-        this.userRepository = userRepository;
-    }
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
         throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
@@ -51,7 +38,7 @@ public class FirstRejectedCVState extends JobApplicationState {
     public FileResponse handleSendCV(MultipartFile file) {
         List<FileInfo> userFiles = fileRepository
                 .findAllByOwnerIdOrderByCreatedAtDesc(
-                        getUser().getId()
+                        user.getId()
                 );
         if (userFiles.isEmpty()) {
             throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
@@ -78,7 +65,7 @@ public class FirstRejectedCVState extends JobApplicationState {
             long elapsedTimeSinceRejected = System.currentTimeMillis() - rejectionTime;
 
             if (elapsedTimeSinceRejected >= jobApplicationConfig.getFirstRejectionWaitTimeMs()) {
-                ReadySendCVAfterFirstRejectionState readySendCVAfterFirstRejectionState = new ReadySendCVAfterFirstRejectionState(getUser(),
+                ReadySendCVAfterFirstRejectionState readySendCVAfterFirstRejectionState = new ReadySendCVAfterFirstRejectionState(user,
                         cvMapper,
                         fileRepository,
                         userRepository,

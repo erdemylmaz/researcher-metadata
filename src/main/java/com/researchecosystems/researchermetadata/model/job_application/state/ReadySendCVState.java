@@ -20,6 +20,7 @@ import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationCVLogRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.CVMapper;
+import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -27,26 +28,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+@AllArgsConstructor
 public class ReadySendCVState extends JobApplicationState {
+    private final User user;
     private final CVMapper cvMapper;
     private final FileRepository fileRepository;
     private final UserRepository userRepository;
     private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationCVLogRepository jobApplicationCVLogRepository;
-
-    public ReadySendCVState(User user,
-                            CVMapper cvMapper,
-                            FileRepository fileRepository,
-                            UserRepository userRepository,
-                            FileAssociationRepository fileAssociationRepository,
-                            JobApplicationCVLogRepository jobApplicationCVLogRepository) {
-        super(user);
-        this.cvMapper = cvMapper;
-        this.fileRepository = fileRepository;
-        this.userRepository = userRepository;
-        this.fileAssociationRepository = fileAssociationRepository;
-        this.jobApplicationCVLogRepository = jobApplicationCVLogRepository;
-    }
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
         throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
@@ -58,7 +47,7 @@ public class ReadySendCVState extends JobApplicationState {
         FileAssociation fileAssociation = new FileAssociation();
         fileAssociation.setFileId(fileInfo.getId());
         fileAssociation.setType(FileType.CV);
-        fileAssociation.setOwner(getUser());
+        fileAssociation.setOwner(user);
         fileAssociationRepository.save(fileAssociation);
 
         Permission permission = Permission.of(
@@ -67,7 +56,7 @@ public class ReadySendCVState extends JobApplicationState {
                 PermissionScope.SELF
         );
 
-        if (!getUser().getRole().hasPermission(permission)) {
+        if (!user.getRole().hasPermission(permission)) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
@@ -85,10 +74,10 @@ public class ReadySendCVState extends JobApplicationState {
 
         fileRepository.save(fileInfo);
 
-        getUser().setJobApplicationStateName(
+        user.setJobApplicationStateName(
                 JobApplicationStateName.WAIT_CV_ACCEPTANCE
         );
-        userRepository.save(getUser());
+        userRepository.save(user);
 
         JobApplicationCVLog jobApplicationCVLog = new JobApplicationCVLog();
         jobApplicationCVLog.setFile(fileInfo);
