@@ -1,4 +1,4 @@
-package com.researchecosystems.researchermetadata.service.helper;
+package com.researchecosystems.researchermetadata.service.mapper;
 
 import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;

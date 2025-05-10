@@ -1,4 +1,4 @@
-package com.researchecosystems.researchermetadata.service.helper;
+package com.researchecosystems.researchermetadata.service.mapper;
 
 import com.researchecosystems.researchermetadata.config.FileConfig;
 import com.researchecosystems.researchermetadata.entity.FileAssociation;
@@ -6,6 +6,7 @@ import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
+import com.researchecosystems.researchermetadata.service.helper.UUIDService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
