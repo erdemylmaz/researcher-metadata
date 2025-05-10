@@ -15,7 +15,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
-public class MajorPenaltyState extends JobApplicationState {
+public class LongTermRejectionState extends JobApplicationState {
     private final JobApplicationConfig jobApplicationConfig;
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final JobApplicationFormRepository jobApplicationFormRepository;
@@ -25,15 +25,15 @@ public class MajorPenaltyState extends JobApplicationState {
     private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationCVLogRepository jobApplicationCVLogRepository;
 
-    public MajorPenaltyState(User user,
-                             JobApplicationConfig jobApplicationConfig,
-                             JobApplicationFormMapper jobApplicationFormMapper,
-                             JobApplicationFormRepository jobApplicationFormRepository,
-                             UserRepository userRepository,
-                             JobApplicationFormLogRepository jobApplicationFormLogRepository,
-                             FileRepository fileRepository,
-                             FileAssociationRepository fileAssociationRepository,
-                             JobApplicationCVLogRepository jobApplicationCVLogRepository) {
+    public LongTermRejectionState(User user,
+                                  JobApplicationConfig jobApplicationConfig,
+                                  JobApplicationFormMapper jobApplicationFormMapper,
+                                  JobApplicationFormRepository jobApplicationFormRepository,
+                                  UserRepository userRepository,
+                                  JobApplicationFormLogRepository jobApplicationFormLogRepository,
+                                  FileRepository fileRepository,
+                                  FileAssociationRepository fileAssociationRepository,
+                                  JobApplicationCVLogRepository jobApplicationCVLogRepository) {
         super(user);
         this.jobApplicationConfig = jobApplicationConfig;
         this.jobApplicationFormMapper = jobApplicationFormMapper;
