@@ -1,6 +1,7 @@
 package com.researchecosystems.researchermetadata.controller;
 
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
+import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.service.FormService;
 import lombok.AllArgsConstructor;
@@ -29,13 +30,9 @@ public class FormController {
         return formService.getFormById(formId);
     }
 
-    @PutMapping("/{formId}/deny")
-    public JobApplicationFormResponse denyFormById(@PathVariable String formId) {
-        return formService.denyFormById(formId);
-    }
-
-    @PutMapping("/{formId}/approve")
-    public JobApplicationFormResponse approveFormById(@PathVariable String formId) {
-        return formService.approveFormById(formId);
+    @PostMapping("/{formId}/review")
+    public JobApplicationFormResponse reviewFormById(@PathVariable String formId,
+                                                     @RequestBody ReviewRequest body) {
+        return formService.reviewForm(formId, body);
     }
 }

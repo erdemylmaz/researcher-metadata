@@ -1,5 +1,6 @@
 package com.researchecosystems.researchermetadata.controller;
 
+import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.service.CVService;
 import lombok.AllArgsConstructor;
@@ -23,13 +24,9 @@ public class CVController {
         return cvService.getByFileId(fileId);
     }
 
-    @PutMapping("/{fileId}/deny")
-    public JobApplicationFileInfoResponse denyByFileId(@PathVariable String fileId) {
-        return cvService.denyByFileId(fileId);
-    }
-
-    @PutMapping("/{fileId}/approve")
-    public JobApplicationFileInfoResponse approveByFileId(@PathVariable String fileId) {
-        return cvService.approveByFileId(fileId);
+    @PostMapping("/{fileId}/review")
+    public JobApplicationFileInfoResponse reviewByFileId(@PathVariable String fileId,
+                                                         @RequestBody ReviewRequest body) {
+        return cvService.reviewCV(fileId, body);
     }
 }
