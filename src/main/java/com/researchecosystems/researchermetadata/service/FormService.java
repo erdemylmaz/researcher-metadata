@@ -4,14 +4,15 @@ import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
-import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationFormStatus;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
+import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationStateFactory;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
+import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
@@ -116,17 +117,7 @@ public class FormService {
         return jobApplicationFormMapper.toResponse(form);
     }
 
-    public JobApplicationFormResponse denyFormById(String formId) {
-        return updateStatusById(formId,
-                JobApplicationFormStatus.REJECTED);
-    }
-
-    public JobApplicationFormResponse approveFormById(String formId) {
-        return updateStatusById(formId,
-                JobApplicationFormStatus.APPROVED);
-    }
-
-    private JobApplicationFormResponse updateStatusById(String formId, JobApplicationFormStatus status) {
+    public JobApplicationFormResponse reviewForm(String formId, ReviewRequest body) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -156,7 +147,7 @@ public class FormService {
                         () -> BusinessExceptions.JOB_APPLICATION_FORM_LOG_NOT_FOUND
                 );
 
-        if (!review.getStatus().equals(JobApplicationFormStatus.WAITING_FOR_ACCEPTANCE)) {
+        if (!review.getStatus().equals(ReviewStatus.WAITING_FOR_ACCEPTANCE)) {
             throw BusinessExceptions.JOB_APPLICATION_FORM_ALREADY_REVIEWED;
         }
         User formOwner = form.getOwner();
@@ -167,7 +158,18 @@ public class FormService {
             throw BusinessExceptions.UNEXPECTED_USER_STATE;
         }
 
+
+        if (!body.isAccepted()
+                && body.getMessage().isEmpty()) {
+            throw BusinessExceptions.INVALID_REVIEW_BODY;
+        }
+
+        ReviewStatus status = body.isAccepted()
+                ? ReviewStatus.APPROVED
+                : ReviewStatus.REJECTED;
+
         review.setStatus(status);
+        review.setMessage(body.getMessage());
         review.setStatusChangeEpoch(System.currentTimeMillis());
         jobApplicationFormReviewRepository.save(review);
 

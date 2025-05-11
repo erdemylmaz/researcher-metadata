@@ -6,8 +6,8 @@ import com.researchecosystems.researchermetadata.entity.JobApplicationCVReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
-import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationCVStatus;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
+import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationStateFactory;
 import com.researchecosystems.researchermetadata.model.job_application.state.JobApplicationState;
@@ -15,6 +15,7 @@ import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
+import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
@@ -147,15 +148,7 @@ public class CVService {
                 .toResponse(jobApplicationFileInfo);
     }
 
-    public JobApplicationFileInfoResponse denyByFileId(String id) {
-        return updateStatusByFileId(id, JobApplicationCVStatus.REJECTED);
-    }
-
-    public JobApplicationFileInfoResponse approveByFileId(String id) {
-        return updateStatusByFileId(id, JobApplicationCVStatus.APPROVED);
-    }
-
-    private JobApplicationFileInfoResponse updateStatusByFileId(String id, JobApplicationCVStatus status) {
+    public JobApplicationFileInfoResponse reviewCV(String id, ReviewRequest body) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -185,11 +178,15 @@ public class CVService {
                         () -> BusinessExceptions.FILE_NOT_ASSOCIATED
                 );
 
+        if (!fileAssociation.getType().equals(FileType.CV)) {
+            throw BusinessExceptions.FILE_NOT_FOUND_ERROR;
+        }
+
         JobApplicationCVReview jobApplicationCVReview = jobApplicationCVReviewRepository
                 .findByFileId(fileInfo.getId());
 
         if (!jobApplicationCVReview.getStatus().equals(
-                JobApplicationCVStatus.WAITING_FOR_ACCEPTANCE
+                ReviewStatus.WAITING_FOR_ACCEPTANCE
         )) {
             throw BusinessExceptions.CV_ALREADY_REVIEWED;
         }
@@ -205,7 +202,17 @@ public class CVService {
             throw BusinessExceptions.UNEXPECTED_USER_STATE;
         }
 
+        if (!body.isAccepted()
+                && body.getMessage().isEmpty()) {
+            throw BusinessExceptions.INVALID_REVIEW_BODY;
+        }
+
+        ReviewStatus status = body.isAccepted()
+                ? ReviewStatus.APPROVED
+                : ReviewStatus.REJECTED;
+
         jobApplicationCVReview.setStatus(status);
+        jobApplicationCVReview.setMessage(body.getMessage());
         jobApplicationCVReview.setStatusChangeEpoch(System.currentTimeMillis());
         jobApplicationCVReviewRepository.save(jobApplicationCVReview);
 

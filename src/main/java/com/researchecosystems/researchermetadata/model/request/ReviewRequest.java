@@ -1,6 +1,5 @@
 package com.researchecosystems.researchermetadata.model.request;
 
-import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationCVStatus;
 import lombok.*;
 
 @Data
@@ -8,7 +7,7 @@ import lombok.*;
 @NoArgsConstructor
 @Getter
 @Setter
-public class ReviewCVRequest {
-    private JobApplicationCVStatus status;
+public class ReviewRequest {
+    private boolean isAccepted;
     private String message;
 }

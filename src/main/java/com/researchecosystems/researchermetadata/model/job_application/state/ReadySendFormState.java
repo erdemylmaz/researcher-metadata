@@ -4,7 +4,7 @@ import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
-import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationFormStatus;
+import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
@@ -50,7 +50,7 @@ public class ReadySendFormState extends JobApplicationState {
 
         JobApplicationFormReview review = new JobApplicationFormReview();
         review.setJobApplicationForm(form);
-        review.setStatus(JobApplicationFormStatus.WAITING_FOR_ACCEPTANCE);
+        review.setStatus(ReviewStatus.WAITING_FOR_ACCEPTANCE);
         jobApplicationFormReviewRepository.save(review);
 
         return jobApplicationFormMapper

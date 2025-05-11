@@ -84,7 +84,10 @@ public class FileService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
         FileAssociation fileAssociation = fileAssociationRepository
-                .findByFileId(file.getId());
+                .findByFileId(file.getId())
+                .orElseThrow(
+                        () -> BusinessExceptions.FILE_NOT_ASSOCIATED
+                );
 
         Permission allPermission = Permission.of(
                 PermissionAction.READ,
@@ -140,7 +143,10 @@ public class FileService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
         FileAssociation fileAssociation = fileAssociationRepository
-                .findByFileId(file.getId());
+                .findByFileId(file.getId())
+                .orElseThrow(
+                        () -> BusinessExceptions.FILE_NOT_ASSOCIATED
+                );
 
         Permission allPermission = Permission.of(
                 PermissionAction.READ,

@@ -22,6 +22,8 @@ public class BusinessExceptions {
     public static BusinessException INVALID_METADATA_VALUE_FOR_REGISTRY_ERROR = new BusinessException(ErrorCode.unprocessable_entity, "Invalid metadata value for given metadata registry!");
 
     public static BusinessException UNEXPECTED_USER_STATE = new BusinessException(ErrorCode.unprocessable_entity, "Unexpected user state!");
+    public static BusinessException UNEXPECTED_CV_REVIEW_STATUS = new BusinessException(ErrorCode.unprocessable_entity, "Unexpected cv review status!");
+    public static BusinessException INVALID_REVIEW_BODY = new BusinessException(ErrorCode.unprocessable_entity, "Invalid CV Review body!");
 
     public static BusinessException CV_ALREADY_REVIEWED = new BusinessException(ErrorCode.unprocessable_entity, "CV already reviewed!");
     public static BusinessException JOB_APPLICATION_FORM_ALREADY_REVIEWED = new BusinessException(ErrorCode.unprocessable_entity, "Job application form already reviewed!");

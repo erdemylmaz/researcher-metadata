@@ -6,8 +6,8 @@ import com.researchecosystems.researchermetadata.entity.JobApplicationCVReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
-import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationCVStatus;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
+import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
@@ -81,7 +81,7 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
 
         JobApplicationCVReview jobApplicationCVReview = new JobApplicationCVReview();
         jobApplicationCVReview.setFile(fileInfo);
-        jobApplicationCVReview.setStatus(JobApplicationCVStatus.WAITING_FOR_ACCEPTANCE);
+        jobApplicationCVReview.setStatus(ReviewStatus.WAITING_FOR_ACCEPTANCE);
         jobApplicationCVReviewRepository.save(jobApplicationCVReview);
 
         return cvMapper
