@@ -1,6 +1,6 @@
 package com.researchecosystems.researchermetadata.entity;
 
-import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationFormStatus;
+import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,7 +19,7 @@ public class JobApplicationFormReview extends BaseEntity {
     @JoinColumn(name = "job_application_form_id", nullable = false)
     private JobApplicationForm jobApplicationForm;
 
-    private JobApplicationFormStatus status;
+    private ReviewStatus status;
     private String message;
 
     private long statusChangeEpoch;

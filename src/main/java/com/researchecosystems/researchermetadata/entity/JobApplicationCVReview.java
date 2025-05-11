@@ -1,6 +1,6 @@
 package com.researchecosystems.researchermetadata.entity;
 
-import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationCVStatus;
+import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -19,7 +19,7 @@ public class JobApplicationCVReview extends BaseEntity {
     @JoinColumn(name = "file_id", nullable = false)
     private FileInfo file;
 
-    private JobApplicationCVStatus status;
+    private ReviewStatus status;
     private String message;
 
     private long statusChangeEpoch;
