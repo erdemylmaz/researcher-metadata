@@ -1,12 +1,14 @@
 package com.researchecosystems.researchermetadata.model.enums;
 
+import com.researchecosystems.researchermetadata.model.enums.job_application.EducationLevel;
+
 import java.util.List;
 
 public enum MetadataRegistryType {
     STRING,
     POSITIVE_INTEGER,
     INTEGER,
-    EDUCATION;
+    EDUCATION_LEVEL;
 
     public boolean isValidValue(String value) {
         switch (this) {
@@ -25,14 +27,14 @@ public enum MetadataRegistryType {
                 } catch (NumberFormatException e) {
                     return false;
                 }
-            case EDUCATION:
-                List<String> possibleEducationValues = List.of(
-                        "Bachelor",
-                        "Master",
-                        "PhD"
+            case EDUCATION_LEVEL:
+                List<EducationLevel> possibleEducationValues = List.of(
+                        EducationLevel.values()
                 );
 
-                return possibleEducationValues.contains(value);
+                return possibleEducationValues.contains(
+                        EducationLevel.valueOf(value)
+                );
             default:
                 return false;
         }

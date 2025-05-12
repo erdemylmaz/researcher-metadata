@@ -41,6 +41,7 @@ public class CVService {
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
     private final JobApplicationCVReviewRepository jobApplicationCVReviewRepository;
     private final UserRepository userRepository;
+    private final UserService userService;
 
     public FileResponse upload(MultipartFile file, User user) {
         JobApplicationState userState = jobApplicationStateFactory.createState(user);
@@ -221,6 +222,7 @@ public class CVService {
                 cvOwner.setJobApplicationStateName(
                         JobApplicationStateName.COMPLETED
                 );
+                userService.convertJobApplicantIntoResearcher(cvOwner);
                 break;
             case REJECTED:
                 if (cvOwner.getJobApplicationStateName().equals(

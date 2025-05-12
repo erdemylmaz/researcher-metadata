@@ -25,7 +25,7 @@ INSERT INTO file_info (id, created_date, modified_date, name, title, path, size,
 -- Metadata Registries
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d3f7', now(), now(), 'name', 'STRING');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('4eaa3f10-76c7-4047-a592-4b53ff5b438f', now(), now(), 'citation_count', 'POSITIVE_INTEGER');
-INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('b38640c9-87f6-4b18-811b-4ee5ae0dbc6c', now(), now(), 'education', 'EDUCATION');
+INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('b38640c9-87f6-4b18-811b-4ee5ae0dbc6c', now(), now(), 'education', 'EDUCATION_LEVEL');
 -- Metadata Value
 ---- Researcher 1
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('7d0b5213-3919-49bd-80a3-b19d85dcf44e', now(), now(), 'erdem', '4b51191c-e23a-43e6-84e3-effb7bbf0d63', '8af4a214-a5d1-495f-9136-c7608b44d3f7');

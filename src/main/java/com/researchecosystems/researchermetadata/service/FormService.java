@@ -144,7 +144,7 @@ public class FormService {
                         form.getId()
                 )
                 .orElseThrow(
-                        () -> BusinessExceptions.JOB_APPLICATION_FORM_LOG_NOT_FOUND
+                        () -> BusinessExceptions.JOB_APPLICATION_FORM_REVIEW_NOT_FOUND
                 );
 
         if (!review.getStatus().equals(ReviewStatus.WAITING_FOR_ACCEPTANCE)) {
