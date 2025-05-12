@@ -1,12 +1,18 @@
 package com.researchecosystems.researchermetadata.service;
 
+import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
+import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
+import com.researchecosystems.researchermetadata.model.request.AddMetadataValueRequest;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
+import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
+import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.mapper.UserMapper;
 import lombok.AllArgsConstructor;
@@ -18,6 +24,9 @@ public class UserService {
     private final AuthenticationService authenticationService;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final JobApplicationFormRepository jobApplicationFormRepository;
+    private final MetadataValueService metadataValueService;
+    private final MetadataRegistryRepository metadataRegistryRepository;
 
     public UserResponse getUser(String userId) {
         User currentUser = authenticationService
@@ -79,5 +88,72 @@ public class UserService {
 
         return userMapper
                 .toResponse(currentUser);
+    }
+
+    public void convertJobApplicantIntoResearcher(User jobApplicant) {
+        JobApplicationForm latestSentForm = jobApplicationFormRepository
+                .findAllByOwnerIdOrderByCreatedDateDesc(
+                        jobApplicant.getId()
+                )
+                .get(0);
+        if (latestSentForm == null) {
+            throw BusinessExceptions.JOB_APPLICATION_FORM_NOT_FOUND;
+        }
+
+        MetadataRegistry nameRegistry = metadataRegistryRepository
+                .findByName("name")
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+        MetadataRegistry externalAPIRegistry = metadataRegistryRepository
+                .findByName("external_api_id")
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+        MetadataRegistry educationLevelRegistry = metadataRegistryRepository
+                .findByName("education_level")
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+        MetadataRegistry associatedSchoolNameRegistry = metadataRegistryRepository
+                .findByName("associated_school_name")
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+
+        metadataValueService.add(
+                new AddMetadataValueRequest(
+                        jobApplicant.getId(),
+                        nameRegistry.getId(),
+                        latestSentForm.getName()
+                )
+        );
+        metadataValueService.add(
+                new AddMetadataValueRequest(
+                        jobApplicant.getId(),
+                        externalAPIRegistry.getId(),
+                        latestSentForm.getExternalAPIID()
+                )
+        );
+        if (latestSentForm.getEducationLevel() != null) {
+            metadataValueService.add(
+                    new AddMetadataValueRequest(
+                            jobApplicant.getId(),
+                            educationLevelRegistry.getId(),
+                            latestSentForm.getEducationLevel().toString()
+                    )
+            );
+        }
+        if (latestSentForm.getAssociatedSchoolName() != null) {
+            metadataValueService.add(
+                    new AddMetadataValueRequest(
+                            jobApplicant.getId(),
+                            associatedSchoolNameRegistry.getId(),
+                            latestSentForm.getAssociatedSchoolName()
+                    )
+            );
+        }
+
+        jobApplicant.setRole(UserRole.RESEARCHER);
     }
 }
