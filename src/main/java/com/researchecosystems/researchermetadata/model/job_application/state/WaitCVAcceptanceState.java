@@ -3,7 +3,7 @@ package com.researchecosystems.researchermetadata.model.job_application.state;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
-import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,7 +16,7 @@ public class WaitCVAcceptanceState extends JobApplicationState {
         throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
     }
 
-    public FileResponse handleSendCV(MultipartFile file) {
+    public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
         throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
     }
 }

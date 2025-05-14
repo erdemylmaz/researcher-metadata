@@ -19,14 +19,14 @@ public class CVController {
         return cvService.getAll();
     }
 
-    @GetMapping("/{fileId}")
-    public JobApplicationFileInfoResponse getByFileId(@PathVariable String fileId) {
-        return cvService.getByFileId(fileId);
+    @GetMapping("/{jobApplicationFileId}")
+    public JobApplicationFileInfoResponse getByFileId(@PathVariable String jobApplicationFileId) {
+        return cvService.getByFileId(jobApplicationFileId);
     }
 
-    @PostMapping("/{fileId}/review")
-    public JobApplicationFileInfoResponse reviewByFileId(@PathVariable String fileId,
+    @PostMapping("/{jobApplicationFileId}/review")
+    public JobApplicationFileInfoResponse reviewByFileId(@PathVariable String jobApplicationFileId,
                                                          @RequestBody ReviewRequest body) {
-        return cvService.reviewCV(fileId, body);
+        return cvService.reviewCV(jobApplicationFileId, body);
     }
 }

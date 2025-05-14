@@ -24,6 +24,8 @@ public class BusinessExceptions {
     public static BusinessException UNEXPECTED_USER_STATE = new BusinessException(ErrorCode.unprocessable_entity, "Unexpected user state!");
     public static BusinessException INVALID_REVIEW_BODY = new BusinessException(ErrorCode.unprocessable_entity, "Invalid CV Review body!");
 
+    public static BusinessException INCOMPATIBLE_USER_ROLE = new BusinessException(ErrorCode.unprocessable_entity, "Incompatible user role!");
+
     public static BusinessException CV_ALREADY_REVIEWED = new BusinessException(ErrorCode.unprocessable_entity, "CV already reviewed!");
     public static BusinessException JOB_APPLICATION_FORM_ALREADY_REVIEWED = new BusinessException(ErrorCode.unprocessable_entity, "Job application form already reviewed!");
     public static BusinessException JOB_APPLICATION_FORM_NOT_FOUND = new BusinessException(ErrorCode.not_found, "Job Application Form not found!");

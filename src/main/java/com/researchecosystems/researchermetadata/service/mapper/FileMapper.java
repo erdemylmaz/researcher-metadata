@@ -5,6 +5,7 @@ import com.researchecosystems.researchermetadata.entity.FileAssociation;
 import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.service.helper.UUIDService;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +16,7 @@ import java.time.LocalDateTime;
 
 @Service
 @RequiredArgsConstructor
-public class CVMapper {
+public class FileMapper {
     private final FileConfig fileConfig;
     private final UUIDService uuidService;
     private final UserMapper userMapper;
@@ -50,15 +51,33 @@ public class CVMapper {
     }
 
     public FileResponse toResponse(FileInfo fileInfo) {
-        FileAssociation association = fileAssociationRepository
-                .findByFileId(fileInfo.getId());
+        FileAssociation fileAssociation = fileAssociationRepository
+                .findByFileId(
+                        fileInfo.getId()
+                )
+                .orElseThrow(
+                        () -> BusinessExceptions.FILE_NOT_ASSOCIATED
+                );
+
         return new FileResponse(
                 fileInfo.getId(),
                 fileInfo.getTitle(),
                 fileInfo.getSize(),
                 userMapper
-                        .toResponse(association.getOwner()),
-                association.getType()
+                        .toResponse(
+                                fileAssociation.getOwner()
+                        ),
+                fileAssociation.getType()
+        );
+    }
+
+    public FileResponse toResponse(JobApplicationFileInfoResponse jobApplicationFileInfoResponse) {
+        return new FileResponse(
+                jobApplicationFileInfoResponse.getFileId(),
+                jobApplicationFileInfoResponse.getTitle(),
+                jobApplicationFileInfoResponse.getSize(),
+                jobApplicationFileInfoResponse.getOwner(),
+                jobApplicationFileInfoResponse.getType()
         );
     }
 

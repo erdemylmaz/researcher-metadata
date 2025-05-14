@@ -1,9 +1,10 @@
 package com.researchecosystems.researchermetadata.model.job_application;
 
+import com.researchecosystems.researchermetadata.config.JobApplicationConfig;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.model.job_application.state.*;
 import com.researchecosystems.researchermetadata.repository.*;
-import com.researchecosystems.researchermetadata.service.mapper.CVMapper;
+import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -12,14 +13,16 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class JobApplicationStateFactory {
     private final JobApplicationFormMapper jobApplicationFormMapper;
-    private final CVMapper cvMapper;
+    private final FileMapper cvMapper;
 
     private final FileRepository fileRepository;
     private final JobApplicationFormRepository jobApplicationFormRepository;
     private final UserRepository userRepository;
     private final FileAssociationRepository fileAssociationRepository;
-    private final JobApplicationCVReviewRepository jobApplicationCVReviewRepository;
+    private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
+    private final JobApplicationConfig jobApplicationConfig;
+    private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
 
     public JobApplicationState createState(User user) {
         switch (user.getJobApplicationStateName()) {
@@ -42,7 +45,8 @@ public class JobApplicationStateFactory {
                         fileRepository,
                         userRepository,
                         fileAssociationRepository,
-                        jobApplicationCVReviewRepository
+                        jobApplicationFileReviewRepository,
+                        jobApplicationFileInfoRepository
                 );
             case WAIT_CV_ACCEPTANCE:
                 return new WaitCVAcceptanceState(
@@ -50,7 +54,12 @@ public class JobApplicationStateFactory {
                 );
             case CV_REJECTION_COOLDOWN:
                 return new CVRejectionCooldownState(
-                        user
+                        user,
+                        this,
+                        jobApplicationConfig,
+                        userRepository,
+                        jobApplicationFileInfoRepository,
+                        jobApplicationFileReviewRepository
                 );
             case READY_SEND_CV_AFTER_FIRST_REJECTION:
                 return new ReadySendCVAfterFirstRejectionState(
@@ -59,13 +68,21 @@ public class JobApplicationStateFactory {
                         fileRepository,
                         userRepository,
                         fileAssociationRepository,
-                        jobApplicationCVReviewRepository
+                        jobApplicationFileReviewRepository,
+                        jobApplicationFileInfoRepository
                 );
             case WAIT_CV_ACCEPTANCE_AFTER_FIRST_REJECTION:
                 return new WaitCVAcceptanceAfterFirstRejectionState(user);
             case LONG_TERM_REJECTION_COOLDOWN:
                 return new LongTermRejectionCooldownState(
-                        user
+                        user,
+                        this,
+                        jobApplicationConfig,
+                        userRepository,
+                        jobApplicationFormRepository,
+                        jobApplicationFormReviewRepository,
+                        jobApplicationFileInfoRepository,
+                        jobApplicationFileReviewRepository
                 );
             case COMPLETED:
                 return new CompletedState(user);

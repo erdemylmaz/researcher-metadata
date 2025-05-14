@@ -12,7 +12,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
-import com.researchecosystems.researchermetadata.service.mapper.CVMapper;
+import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class FileService {
     private final AuthenticationService authenticationService;
-    private final CVMapper cvMapper;
+    private final FileMapper cvMapper;
     private final FileRepository fileRepository;
     private final CVService cvService;
     private final FileAssociationRepository fileAssociationRepository;

@@ -4,14 +4,14 @@ import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
-import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
+import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
-import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
@@ -57,7 +57,7 @@ public class ReadySendFormState extends JobApplicationState {
                 .toResponse(form);
     }
 
-    public FileResponse handleSendCV(MultipartFile file) {
+    public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
         throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
     }
 }

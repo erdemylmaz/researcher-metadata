@@ -1,14 +1,10 @@
 package com.researchecosystems.researchermetadata.service;
 
-import com.researchecosystems.researchermetadata.entity.FileAssociation;
-import com.researchecosystems.researchermetadata.entity.FileInfo;
-import com.researchecosystems.researchermetadata.entity.JobApplicationCVReview;
-import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.*;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
-import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationStateFactory;
 import com.researchecosystems.researchermetadata.model.job_application.state.JobApplicationState;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
@@ -18,10 +14,8 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
-import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
-import com.researchecosystems.researchermetadata.repository.FileRepository;
-import com.researchecosystems.researchermetadata.repository.JobApplicationCVReviewRepository;
-import com.researchecosystems.researchermetadata.repository.UserRepository;
+import com.researchecosystems.researchermetadata.repository.*;
+import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -39,14 +33,19 @@ public class CVService {
     private final FileRepository fileRepository;
     private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
-    private final JobApplicationCVReviewRepository jobApplicationCVReviewRepository;
+    private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final UserRepository userRepository;
     private final UserService userService;
+    private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
+    private final FileMapper fileMapper;
 
     public FileResponse upload(MultipartFile file, User user) {
         JobApplicationState userState = jobApplicationStateFactory.createState(user);
 
-        return userState.handleSendCV(file);
+        JobApplicationFileInfoResponse jobApplicationFileInfoResponse = userState.handleSendCV(file);
+        return fileMapper.toResponse(
+                jobApplicationFileInfoResponse
+        );
     }
 
     public List<JobApplicationFileInfoResponse> getAll() {
@@ -94,7 +93,7 @@ public class CVService {
                 .collect(Collectors.toList());
     }
 
-    public JobApplicationFileInfoResponse getByFileId(String id) {
+    public JobApplicationFileInfoResponse getByFileId(String jobApplicationFileId) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -107,24 +106,13 @@ public class CVService {
                 PermissionScope.ALL
         );
 
-        FileInfo fileInfo = fileRepository
-                .findById(id)
+        JobApplicationFileInfo jobApplicationFileInfo = jobApplicationFileInfoRepository
+                .findById(
+                        jobApplicationFileId
+                )
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
-        FileAssociation association = fileAssociationRepository
-                .findByFileId(fileInfo.getId())
-                .orElseThrow(
-                        () -> BusinessExceptions.FILE_NOT_ASSOCIATED
-                );
-        JobApplicationFileInfo jobApplicationFileInfo = new JobApplicationFileInfo(
-                fileInfo,
-                association
-        );
-
-        if (!association.getType().equals(FileType.CV)) {
-            throw BusinessExceptions.FILE_NOT_FOUND_ERROR;
-        }
 
         if (user.getRole().hasPermission(permission)) {
             return jobApplicationFileInfoMapper
@@ -141,7 +129,7 @@ public class CVService {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
-        if (!association.getOwner().getId().equals(user.getId())) {
+        if (!jobApplicationFileInfo.getFileAssociation().getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
@@ -149,7 +137,7 @@ public class CVService {
                 .toResponse(jobApplicationFileInfo);
     }
 
-    public JobApplicationFileInfoResponse reviewCV(String id, ReviewRequest body) {
+    public JobApplicationFileInfoResponse reviewCV(String jobApplicationFileInfoId, ReviewRequest body) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -166,33 +154,26 @@ public class CVService {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
-        FileInfo fileInfo = fileRepository
-                .findById(id)
+        JobApplicationFileInfo jobApplicationFileInfo = jobApplicationFileInfoRepository
+                .findById(
+                        jobApplicationFileInfoId
+                )
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
-        FileAssociation fileAssociation = fileAssociationRepository
-                .findByFileId(
-                        fileInfo.getId()
-                )
-                .orElseThrow(
-                        () -> BusinessExceptions.FILE_NOT_ASSOCIATED
+
+        JobApplicationFileReview review = jobApplicationFileReviewRepository
+                .findByJobApplicationFileInfoId(
+                        jobApplicationFileInfo.getId()
                 );
 
-        if (!fileAssociation.getType().equals(FileType.CV)) {
-            throw BusinessExceptions.FILE_NOT_FOUND_ERROR;
-        }
-
-        JobApplicationCVReview jobApplicationCVReview = jobApplicationCVReviewRepository
-                .findByFileId(fileInfo.getId());
-
-        if (!jobApplicationCVReview.getStatus().equals(
+        if (!review.getStatus().equals(
                 ReviewStatus.WAITING_FOR_ACCEPTANCE
         )) {
             throw BusinessExceptions.CV_ALREADY_REVIEWED;
         }
 
-        User cvOwner = fileAssociation.getOwner();
+        User cvOwner = jobApplicationFileInfo.getFileAssociation().getOwner();
 
         if (!(cvOwner.getJobApplicationStateName().equals(
                 JobApplicationStateName.WAIT_CV_ACCEPTANCE
@@ -212,10 +193,10 @@ public class CVService {
                 ? ReviewStatus.APPROVED
                 : ReviewStatus.REJECTED;
 
-        jobApplicationCVReview.setStatus(status);
-        jobApplicationCVReview.setMessage(body.getMessage());
-        jobApplicationCVReview.setStatusChangeEpoch(System.currentTimeMillis());
-        jobApplicationCVReviewRepository.save(jobApplicationCVReview);
+        review.setStatus(status);
+        review.setMessage(body.getMessage());
+        review.setStatusChangeEpoch(System.currentTimeMillis());
+        jobApplicationFileReviewRepository.save(review);
 
         switch (status) {
             case APPROVED:
@@ -238,12 +219,6 @@ public class CVService {
                 }
                 break;
         }
-
-        JobApplicationFileInfo jobApplicationFileInfo = new JobApplicationFileInfo(
-                fileInfo,
-                fileAssociation
-        );
-
         userRepository.save(cvOwner);
 
         return jobApplicationFileInfoMapper

@@ -14,10 +14,10 @@ import javax.persistence.*;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class JobApplicationCVReview extends BaseEntity {
+public class JobApplicationFileReview extends BaseEntity {
     @OneToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "file_id", nullable = false)
-    private FileInfo file;
+    @JoinColumn(name = "job_application_file_info_id", nullable = false)
+    private JobApplicationFileInfo jobApplicationFileInfo;
 
     private ReviewStatus status;
     private String message;

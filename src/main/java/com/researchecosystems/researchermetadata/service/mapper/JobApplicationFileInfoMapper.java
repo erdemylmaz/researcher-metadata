@@ -1,9 +1,8 @@
 package com.researchecosystems.researchermetadata.service.mapper;
 
-import com.researchecosystems.researchermetadata.entity.JobApplicationCVReview;
-import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFileInfo;
+import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
-import com.researchecosystems.researchermetadata.repository.JobApplicationCVReviewRepository;
+import com.researchecosystems.researchermetadata.repository.JobApplicationFileReviewRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -11,23 +10,23 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class JobApplicationFileInfoMapper {
 
-    private final JobApplicationCVReviewRepository jobApplicationCVReviewRepository;
     private final UserMapper userMapper;
+    private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
 
     public JobApplicationFileInfoResponse toResponse(JobApplicationFileInfo jobApplicationFileInfo) {
-        JobApplicationCVReview review = jobApplicationCVReviewRepository
-                .findByFileId(
-                        jobApplicationFileInfo.getFile().getId()
-                );
-
         return new JobApplicationFileInfoResponse(
-                jobApplicationFileInfo.getFile().getId(),
-                jobApplicationFileInfo.getFile().getTitle(),
+                jobApplicationFileInfo.getFileInfo().getId(),
+                jobApplicationFileInfo.getFileInfo().getTitle(),
+                jobApplicationFileInfo.getFileInfo().getSize(),
                 userMapper.toResponse(
-                        jobApplicationFileInfo.getAssociation().getOwner()
+                        jobApplicationFileInfo.getFileAssociation().getOwner()
                 ),
-                jobApplicationFileInfo.getAssociation().getType(),
-                review.getStatus()
+                jobApplicationFileInfo.getFileAssociation().getType(),
+                jobApplicationFileReviewRepository
+                        .findByJobApplicationFileInfoId(
+                                jobApplicationFileInfo.getId()
+                        )
+                        .getStatus()
         );
     }
 }

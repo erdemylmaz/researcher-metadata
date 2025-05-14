@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FileResponse {
-    private String id;
+    private String fileId;
     private String title;
     private long size;
     private UserResponse owner;

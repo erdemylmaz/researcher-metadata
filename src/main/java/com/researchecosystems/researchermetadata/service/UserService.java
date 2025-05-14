@@ -91,6 +91,10 @@ public class UserService {
     }
 
     public void convertJobApplicantIntoResearcher(User jobApplicant) {
+        if (!jobApplicant.getRole().equals(UserRole.JOB_APPLICANT)) {
+            throw BusinessExceptions.INCOMPATIBLE_USER_ROLE;
+        }
+
         JobApplicationForm latestSentForm = jobApplicationFormRepository
                 .findAllByOwnerIdOrderByCreatedDateDesc(
                         jobApplicant.getId()

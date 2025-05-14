@@ -1,9 +1,6 @@
 package com.researchecosystems.researchermetadata.model.job_application.state;
 
-import com.researchecosystems.researchermetadata.entity.FileAssociation;
-import com.researchecosystems.researchermetadata.entity.FileInfo;
-import com.researchecosystems.researchermetadata.entity.JobApplicationCVReview;
-import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.*;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
@@ -13,13 +10,11 @@ import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
-import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
-import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
-import com.researchecosystems.researchermetadata.repository.FileRepository;
-import com.researchecosystems.researchermetadata.repository.JobApplicationCVReviewRepository;
-import com.researchecosystems.researchermetadata.repository.UserRepository;
-import com.researchecosystems.researchermetadata.service.mapper.CVMapper;
+import com.researchecosystems.researchermetadata.repository.*;
+import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
+import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -31,17 +26,19 @@ import java.nio.file.Paths;
 @AllArgsConstructor
 public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     private final User user;
-    private final CVMapper cvMapper;
+    private final FileMapper cvMapper;
     private final FileRepository fileRepository;
     private final UserRepository userRepository;
     private final FileAssociationRepository fileAssociationRepository;
-    private final JobApplicationCVReviewRepository jobApplicationCVReviewRepository;
+    private final JobApplicationFileReviewRepository jobApplicationCVReviewRepository;
+    private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
+    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
         throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
     }
 
-    public FileResponse handleSendCV(MultipartFile file) {
+    public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
         FileInfo fileInfo = cvMapper
                 .toEntity(file);
         FileAssociation fileAssociation = new FileAssociation();
@@ -79,12 +76,19 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
         );
         userRepository.save(user);
 
-        JobApplicationCVReview jobApplicationCVReview = new JobApplicationCVReview();
-        jobApplicationCVReview.setFile(fileInfo);
-        jobApplicationCVReview.setStatus(ReviewStatus.WAITING_FOR_ACCEPTANCE);
-        jobApplicationCVReviewRepository.save(jobApplicationCVReview);
+        JobApplicationFileInfo jobApplicationFileInfo = new JobApplicationFileInfo();
+        jobApplicationFileInfo.setFileInfo(fileInfo);
+        jobApplicationFileInfo.setFileAssociation(fileAssociation);
+        jobApplicationFileInfoRepository.save(jobApplicationFileInfo);
 
-        return cvMapper
-                .toResponse(fileInfo);
+        JobApplicationFileReview review = new JobApplicationFileReview();
+        review.setJobApplicationFileInfo(jobApplicationFileInfo);
+        review.setStatus(ReviewStatus.WAITING_FOR_ACCEPTANCE);
+        jobApplicationCVReviewRepository.save(review);
+
+        return jobApplicationFileInfoMapper
+                .toResponse(
+                        jobApplicationFileInfo
+                );
     }
 }

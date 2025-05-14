@@ -13,6 +13,7 @@ import lombok.*;
 public class JobApplicationFileInfoResponse {
     private String fileId;
     private String title;
+    private long size;
     private UserResponse owner;
     private FileType type;
     private ReviewStatus status;
