@@ -31,7 +31,7 @@ public class FileService {
     private final AuthenticationService authenticationService;
     private final FileMapper cvMapper;
     private final FileRepository fileRepository;
-    private final CVService cvService;
+    private final JobApplicationFileService cvService;
     private final FileAssociationRepository fileAssociationRepository;
 
     public List<FileResponse> listAll() {

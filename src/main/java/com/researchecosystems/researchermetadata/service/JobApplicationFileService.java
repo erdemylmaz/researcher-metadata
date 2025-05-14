@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
-public class CVService {
+public class JobApplicationFileService {
     private final JobApplicationStateFactory jobApplicationStateFactory;
     private final AuthenticationService authenticationService;
     private final FileRepository fileRepository;
