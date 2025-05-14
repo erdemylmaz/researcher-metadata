@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ExternalAPIMetadataResponse {
-    private String researcherName;
+    private String researcherExternalId;
     private String citationCount;
     private boolean isPresent;
 }
