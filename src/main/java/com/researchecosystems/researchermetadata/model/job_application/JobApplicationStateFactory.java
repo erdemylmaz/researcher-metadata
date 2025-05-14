@@ -5,6 +5,7 @@ import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.model.job_application.state.*;
 import com.researchecosystems.researchermetadata.repository.*;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
+import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -13,7 +14,7 @@ import org.springframework.stereotype.Service;
 @AllArgsConstructor
 public class JobApplicationStateFactory {
     private final JobApplicationFormMapper jobApplicationFormMapper;
-    private final FileMapper cvMapper;
+    private final FileMapper fileMapper;
 
     private final FileRepository fileRepository;
     private final JobApplicationFormRepository jobApplicationFormRepository;
@@ -23,6 +24,7 @@ public class JobApplicationStateFactory {
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final JobApplicationConfig jobApplicationConfig;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
+    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationState createState(User user) {
         switch (user.getJobApplicationStateName()) {
@@ -41,12 +43,13 @@ public class JobApplicationStateFactory {
             case READY_SEND_CV:
                 return new ReadySendCVState(
                         user,
-                        cvMapper,
                         fileRepository,
                         userRepository,
                         fileAssociationRepository,
                         jobApplicationFileReviewRepository,
-                        jobApplicationFileInfoRepository
+                        jobApplicationFileInfoRepository,
+                        fileMapper,
+                        jobApplicationFileInfoMapper
                 );
             case WAIT_CV_ACCEPTANCE:
                 return new WaitCVAcceptanceState(
@@ -64,12 +67,13 @@ public class JobApplicationStateFactory {
             case READY_SEND_CV_AFTER_FIRST_REJECTION:
                 return new ReadySendCVAfterFirstRejectionState(
                         user,
-                        cvMapper,
+                        fileMapper,
                         fileRepository,
                         userRepository,
                         fileAssociationRepository,
                         jobApplicationFileReviewRepository,
-                        jobApplicationFileInfoRepository
+                        jobApplicationFileInfoRepository,
+                        jobApplicationFileInfoMapper
                 );
             case WAIT_CV_ACCEPTANCE_AFTER_FIRST_REJECTION:
                 return new WaitCVAcceptanceAfterFirstRejectionState(user);

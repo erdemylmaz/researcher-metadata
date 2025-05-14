@@ -12,21 +12,21 @@ import java.util.List;
 @RequestMapping("/cv")
 @AllArgsConstructor
 public class JobApplicationFileController {
-    private JobApplicationFileService cvService;
+    private JobApplicationFileService jobApplicationFileService;
 
     @GetMapping
     public List<JobApplicationFileInfoResponse> getAll() {
-        return cvService.getAll();
+        return jobApplicationFileService.getAll();
     }
 
     @GetMapping("/{jobApplicationFileId}")
     public JobApplicationFileInfoResponse getByFileId(@PathVariable String jobApplicationFileId) {
-        return cvService.getByFileId(jobApplicationFileId);
+        return jobApplicationFileService.getByFileId(jobApplicationFileId);
     }
 
     @PostMapping("/{jobApplicationFileId}/review")
     public JobApplicationFileInfoResponse reviewByFileId(@PathVariable String jobApplicationFileId,
                                                          @RequestBody ReviewRequest body) {
-        return cvService.reviewCV(jobApplicationFileId, body);
+        return jobApplicationFileService.reviewCV(jobApplicationFileId, body);
     }
 }

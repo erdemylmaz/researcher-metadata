@@ -26,11 +26,11 @@ import java.nio.file.Paths;
 @AllArgsConstructor
 public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     private final User user;
-    private final FileMapper cvMapper;
+    private final FileMapper fileMapper;
     private final FileRepository fileRepository;
     private final UserRepository userRepository;
     private final FileAssociationRepository fileAssociationRepository;
-    private final JobApplicationFileReviewRepository jobApplicationCVReviewRepository;
+    private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
@@ -39,7 +39,7 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        FileInfo fileInfo = cvMapper
+        FileInfo fileInfo = fileMapper
                 .toEntity(file);
         FileAssociation fileAssociation = new FileAssociation();
         fileAssociation.setFileId(fileInfo.getId());
@@ -84,7 +84,7 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
         JobApplicationFileReview review = new JobApplicationFileReview();
         review.setJobApplicationFileInfo(jobApplicationFileInfo);
         review.setStatus(ReviewStatus.WAITING_FOR_ACCEPTANCE);
-        jobApplicationCVReviewRepository.save(review);
+        jobApplicationFileReviewRepository.save(review);
 
         return jobApplicationFileInfoMapper
                 .toResponse(
