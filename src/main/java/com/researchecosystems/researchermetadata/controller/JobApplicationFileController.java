@@ -11,7 +11,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/cv")
 @AllArgsConstructor
-public class CVController {
+public class JobApplicationFileController {
     private CVService cvService;
 
     @GetMapping
