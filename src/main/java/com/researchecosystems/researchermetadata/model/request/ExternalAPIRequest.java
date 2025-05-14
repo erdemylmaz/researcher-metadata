@@ -8,5 +8,5 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ExternalAPIRequest {
-    private String researcherName;
+    private String researcherExternalId;
 }
