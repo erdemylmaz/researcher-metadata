@@ -41,7 +41,7 @@ public class JobApplicationFormMapper {
     }
 
     public JobApplicationFormResponse toResponse(JobApplicationForm form) {
-        JobApplicationFormReview log = jobApplicationFormLogRepository
+        JobApplicationFormReview review = jobApplicationFormLogRepository
                 .findByJobApplicationFormId(
                         form.getId()
                 )
@@ -57,7 +57,7 @@ public class JobApplicationFormMapper {
                 form.getAssociatedSchoolName(),
                 form.getExternalAPIID(),
                 form.getEducationLevel(),
-                log.getStatus()
+                review.getStatus()
         );
     }
 }
