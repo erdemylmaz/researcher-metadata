@@ -1,6 +1,7 @@
 package com.researchecosystems.researchermetadata.model.job_application.state;
 
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
@@ -13,10 +14,20 @@ public class WaitCVAcceptanceAfterFirstRejectionState extends JobApplicationStat
     private final User user;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
-        throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
+        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
+        exception.setMessage(
+                "You can't send FORM now. You have already completed FORM part."
+        );
+
+        throw exception;
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+        exception.setMessage(
+                "You can't send CV now. You have already unreviewed cv."
+        );
+
+        throw exception;
     }
 }

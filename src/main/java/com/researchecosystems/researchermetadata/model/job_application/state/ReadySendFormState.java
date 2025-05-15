@@ -3,6 +3,7 @@ package com.researchecosystems.researchermetadata.model.job_application.state;
 import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
@@ -58,6 +59,11 @@ public class ReadySendFormState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+        exception.setMessage(
+                "You have to complete FORM part to send CV."
+        );
+
+        throw exception;
     }
 }

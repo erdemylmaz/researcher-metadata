@@ -2,6 +2,7 @@ package com.researchecosystems.researchermetadata.model.job_application.state;
 
 import com.researchecosystems.researchermetadata.config.JobApplicationConfig;
 import com.researchecosystems.researchermetadata.entity.*;
+import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
@@ -34,8 +35,12 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
         long timeElapsedSinceRejection = System.currentTimeMillis() - lastRejectionTime;
 
         if (timeElapsedSinceRejection < jobApplicationConfig.getSecondRejectionWaitTimeMs()) {
-            // TODO: also inform remaining time
-            throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
+            long remainingTime = jobApplicationConfig.getFirstRejectionWaitTimeMs() - timeElapsedSinceRejection;
+            BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+            exception.setMessage(
+                    "You can't send form now. You have left " + remainingTime + "ms cooldown."
+            );
+            throw exception;
         }
 
         user.setJobApplicationStateName(
@@ -50,7 +55,19 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+        long lastRejectionTime = Math.max(
+                getLatestRejectedJobApplicationFormRejectionTime(),
+                getLatestRejectedJobApplicationFileRejectionTime()
+        );
+        long timeElapsedSinceRejection = System.currentTimeMillis() - lastRejectionTime;
+
+        long remainingTime = jobApplicationConfig.getFirstRejectionWaitTimeMs() - timeElapsedSinceRejection;
+        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+        exception.setMessage(
+                "You can't send cv now. You have left " + remainingTime + "ms cooldown to send FORM."
+        );
+
+        throw exception;
     }
 
     private long getLatestRejectedJobApplicationFormRejectionTime() {

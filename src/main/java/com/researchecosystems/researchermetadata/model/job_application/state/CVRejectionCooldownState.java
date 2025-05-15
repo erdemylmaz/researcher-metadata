@@ -4,6 +4,7 @@ import com.researchecosystems.researchermetadata.config.JobApplicationConfig;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileReview;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
@@ -37,8 +38,13 @@ public class CVRejectionCooldownState extends JobApplicationState {
         long timeElapsedSinceRejection = System.currentTimeMillis() - lastRejectionTime;
 
         if (timeElapsedSinceRejection < jobApplicationConfig.getFirstRejectionWaitTimeMs()) {
-            // TODO: also return remaining time.
-            throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+            long remainingTime = jobApplicationConfig.getFirstRejectionWaitTimeMs() - timeElapsedSinceRejection;
+            BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+            exception.setMessage(
+                    "You can't send cv now. You have left " + remainingTime + "ms cooldown."
+            );
+
+            throw exception;
         }
 
         user.setJobApplicationStateName(

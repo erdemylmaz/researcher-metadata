@@ -1,6 +1,7 @@
 package com.researchecosystems.researchermetadata.model.job_application.state;
 
 import com.researchecosystems.researchermetadata.entity.*;
+import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
@@ -35,7 +36,12 @@ public class ReadySendCVState extends JobApplicationState {
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
-        throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
+        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
+        exception.setMessage(
+                "You can't send form now. Because you already completed FORM part."
+        );
+
+        throw exception;
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
