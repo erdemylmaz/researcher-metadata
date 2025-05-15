@@ -1,8 +1,9 @@
 package com.researchecosystems.researchermetadata.service;
 
-import com.researchecosystems.researchermetadata.entity.*;
+import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
+import com.researchecosystems.researchermetadata.entity.JobApplicationFileReview;
+import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
-import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationStateFactory;
@@ -21,7 +22,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -65,29 +65,8 @@ public class JobApplicationFileService {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
-        List<FileAssociation> fileAssociations = fileAssociationRepository
-                .findAllByType(
-                        FileType.CV
-                );
-        List<JobApplicationFileInfo> jobApplicationFileInfos = new ArrayList<>();
-        for (FileAssociation fileAssociation : fileAssociations) {
-            FileInfo fileInfo = fileRepository
-                    .findById(
-                            fileAssociation.getFileId()
-                    )
-                    .orElseThrow(
-                            () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
-                    );
-            jobApplicationFileInfos.add(
-                    new JobApplicationFileInfo(
-                            fileInfo,
-                            fileAssociation
-                    )
-            );
-        }
-
-
-        return jobApplicationFileInfos
+        return jobApplicationFileInfoRepository
+                .findAll()
                 .stream()
                 .map(jobApplicationFileInfoMapper::toResponse)
                 .collect(Collectors.toList());
@@ -137,7 +116,7 @@ public class JobApplicationFileService {
                 .toResponse(jobApplicationFileInfo);
     }
 
-    public JobApplicationFileInfoResponse reviewCV(String jobApplicationFileInfoId, ReviewRequest body) {
+    public JobApplicationFileInfoResponse reviewJobApplicationFileById(String jobApplicationFileInfoId, ReviewRequest body) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(

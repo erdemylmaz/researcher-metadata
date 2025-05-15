@@ -15,6 +15,7 @@ public class JobApplicationFileInfoMapper {
 
     public JobApplicationFileInfoResponse toResponse(JobApplicationFileInfo jobApplicationFileInfo) {
         return new JobApplicationFileInfoResponse(
+                jobApplicationFileInfo.getId(),
                 jobApplicationFileInfo.getFileInfo().getId(),
                 jobApplicationFileInfo.getFileInfo().getTitle(),
                 jobApplicationFileInfo.getFileInfo().getSize(),

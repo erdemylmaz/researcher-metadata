@@ -11,6 +11,7 @@ import lombok.*;
 @Getter
 @Setter
 public class JobApplicationFileInfoResponse {
+    private String id;
     private String fileId;
     private String title;
     private long size;

@@ -17,6 +17,7 @@ import com.researchecosystems.researchermetadata.model.response.job_application.
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
+import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ public class FormService {
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final UserRepository userRepository;
+    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationFormResponse submitForm(JobApplicationFormRequest formRequest) {
         User user = authenticationService
@@ -53,18 +55,32 @@ public class FormService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission permission = Permission.of(
+        Permission allPermission = Permission.of(
                 PermissionAction.READ,
                 PermissionResource.FORM,
                 PermissionScope.ALL
         );
 
-        if (!user.getRole().hasPermission(permission)) {
+        if (user.getRole().hasPermission(allPermission)) {
+            return jobApplicationFormRepository
+                    .findAll()
+                    .stream()
+                    .map(jobApplicationFormMapper::toResponse)
+                    .collect(Collectors.toList());
+        }
+
+        Permission selfPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.FORM,
+                PermissionScope.SELF
+        );
+
+        if (!user.getRole().hasPermission(selfPermission)) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
         return jobApplicationFormRepository
-                .findAll()
+                .findAllByOwnerIdOrderByCreatedDateDesc(user.getId())
                 .stream()
                 .map(jobApplicationFormMapper::toResponse)
                 .collect(Collectors.toList());

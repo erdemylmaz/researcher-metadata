@@ -27,6 +27,6 @@ public class JobApplicationFileController {
     @PostMapping("/{jobApplicationFileId}/review")
     public JobApplicationFileInfoResponse reviewByFileId(@PathVariable String jobApplicationFileId,
                                                          @RequestBody ReviewRequest body) {
-        return jobApplicationFileService.reviewCV(jobApplicationFileId, body);
+        return jobApplicationFileService.reviewJobApplicationFileById(jobApplicationFileId, body);
     }
 }
