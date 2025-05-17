@@ -1,6 +1,7 @@
 package com.researchecosystems.researchermetadata.controller;
 
 import com.researchecosystems.researchermetadata.exception.BusinessException;
+import com.researchecosystems.researchermetadata.exception.CooldownErrorDTO;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.util.DateUtil;
 import org.slf4j.Logger;
@@ -34,12 +35,22 @@ public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
     ) {
         LOGGER.info("Business Error: {}", ex.getMessage());
 
-        ErrorDTO error = new ErrorDTO();
-        error.setTimestamp(DateUtil.now());
-        error.setStatus(ex.getStatusCode());
-        error.setMessage(ex.getMessage());
+        if(ex.getCooldownDuration() != -1) {
+            CooldownErrorDTO error = new CooldownErrorDTO();
+            error.setTimestamp(DateUtil.now());
+            error.setStatus(ex.getStatusCode());
+            error.setMessage(ex.getMessage());
+            error.setCooldownDuration(ex.getCooldownDuration());
 
-        return new ResponseEntity<>(error, HttpStatus.valueOf(ex.getStatusCode()));
+            return new ResponseEntity<>(error, HttpStatus.valueOf(ex.getStatusCode()));
+        } else {
+            ErrorDTO error = new ErrorDTO();
+            error.setTimestamp(DateUtil.now());
+            error.setStatus(ex.getStatusCode());
+            error.setMessage(ex.getMessage());
+
+            return new ResponseEntity<>(error, HttpStatus.valueOf(ex.getStatusCode()));
+        }
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

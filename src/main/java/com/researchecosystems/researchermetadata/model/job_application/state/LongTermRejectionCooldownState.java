@@ -36,10 +36,9 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
 
         if (timeElapsedSinceRejection < jobApplicationConfig.getSecondRejectionWaitTimeMs()) {
             long remainingTime = jobApplicationConfig.getFirstRejectionWaitTimeMs() - timeElapsedSinceRejection;
-            BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
-            exception.setMessage(
-                    "You can't send form now. You have left " + remainingTime + "ms cooldown."
-            );
+            BusinessException exception = BusinessExceptions.FORM_COOLDOWN_EXCEPTION;
+            exception.setCooldownDuration(remainingTime);
+
             throw exception;
         }
 
@@ -55,19 +54,7 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        long lastRejectionTime = Math.max(
-                getLatestRejectedJobApplicationFormRejectionTime(),
-                getLatestRejectedJobApplicationFileRejectionTime()
-        );
-        long timeElapsedSinceRejection = System.currentTimeMillis() - lastRejectionTime;
-
-        long remainingTime = jobApplicationConfig.getFirstRejectionWaitTimeMs() - timeElapsedSinceRejection;
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
-        exception.setMessage(
-                "You can't send cv now. You have left " + remainingTime + "ms cooldown to send FORM."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
     }
 
     private long getLatestRejectedJobApplicationFormRejectionTime() {

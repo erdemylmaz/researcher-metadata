@@ -39,10 +39,8 @@ public class CVRejectionCooldownState extends JobApplicationState {
 
         if (timeElapsedSinceRejection < jobApplicationConfig.getFirstRejectionWaitTimeMs()) {
             long remainingTime = jobApplicationConfig.getFirstRejectionWaitTimeMs() - timeElapsedSinceRejection;
-            BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
-            exception.setMessage(
-                    "You can't send cv now. You have left " + remainingTime + "ms cooldown."
-            );
+            BusinessException exception = BusinessExceptions.CV_COOLDOWN_EXCEPTION;
+            exception.setCooldownDuration(remainingTime);
 
             throw exception;
         }

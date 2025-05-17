@@ -21,6 +21,9 @@ public class BusinessExceptions {
     public static BusinessException METADATA_VALUE_ALREADY_EXIST_ERROR = new BusinessException(ErrorCode.unprocessable_entity, "Metadata value already exists!");
     public static BusinessException INVALID_METADATA_VALUE_FOR_REGISTRY_ERROR = new BusinessException(ErrorCode.unprocessable_entity, "Invalid metadata value for given metadata registry!");
 
+    public static BusinessException FORM_COOLDOWN_EXCEPTION = new BusinessException(ErrorCode.unprocessable_entity, "You can't send form now. You have cooldown!");
+    public static BusinessException CV_COOLDOWN_EXCEPTION = new BusinessException(ErrorCode.unprocessable_entity, "You can't send cv now. You have cooldown!");
+
     public static BusinessException UNEXPECTED_USER_STATE = new BusinessException(ErrorCode.unprocessable_entity, "Unexpected user state!");
     public static BusinessException INVALID_REVIEW_BODY = new BusinessException(ErrorCode.unprocessable_entity, "Invalid CV Review body!");
 
