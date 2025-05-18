@@ -81,7 +81,7 @@ public class FileMapper {
         );
     }
 
-    private String getFilePath(String fileName) {
+    public String getFilePath(String fileName) {
         return String.format(
                 "%s/%d/%d/%d/%s",
                 fileConfig.getRoot(),
