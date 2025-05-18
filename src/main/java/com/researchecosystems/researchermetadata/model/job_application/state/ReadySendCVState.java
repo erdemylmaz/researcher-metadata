@@ -57,11 +57,6 @@ public class ReadySendCVState extends JobApplicationState {
 
         FileInfo fileInfo = fileMapper
                 .toEntity(file);
-        FileAssociation fileAssociation = new FileAssociation();
-        fileAssociation.setFileId(fileInfo.getId());
-        fileAssociation.setType(FileType.CV);
-        fileAssociation.setOwner(user);
-        fileAssociationRepository.save(fileAssociation);
 
         try {
             Path destination = Paths.get(fileInfo.getPath());
@@ -75,7 +70,13 @@ public class ReadySendCVState extends JobApplicationState {
             throw BusinessExceptions.UPLOAD_ERROR;
         }
 
-        fileRepository.save(fileInfo);
+        fileInfo = fileRepository.save(fileInfo);
+
+        FileAssociation fileAssociation = new FileAssociation();
+        fileAssociation.setFileId(fileInfo.getId());
+        fileAssociation.setType(FileType.CV);
+        fileAssociation.setOwner(user);
+        fileAssociationRepository.save(fileAssociation);
 
         user.setJobApplicationStateName(
                 JobApplicationStateName.WAIT_CV_ACCEPTANCE
