@@ -8,8 +8,8 @@ import org.springframework.context.annotation.Configuration;
 @Getter
 public class JobApplicationConfig {
     @Value("${job-application.first-rejection-wait-time-ms}")
-    private int firstRejectionWaitTimeMs;
+    private long firstRejectionWaitTimeMs;
 
     @Value("${job-application.second-rejection-wait-time-ms}")
-    private int secondRejectionWaitTimeMs;
+    private long secondRejectionWaitTimeMs;
 }
