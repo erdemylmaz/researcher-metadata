@@ -30,8 +30,6 @@ import java.util.stream.Collectors;
 public class JobApplicationFileService {
     private final JobApplicationStateFactory jobApplicationStateFactory;
     private final AuthenticationService authenticationService;
-    private final FileRepository fileRepository;
-    private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final UserRepository userRepository;
