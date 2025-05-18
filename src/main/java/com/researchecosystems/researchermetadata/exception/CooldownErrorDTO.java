@@ -6,7 +6,6 @@ import lombok.*;
 @NoArgsConstructor
 @Getter
 @Setter
-@Builder
 public class CooldownErrorDTO extends ErrorDTO{
     private long cooldownDuration;
 }
