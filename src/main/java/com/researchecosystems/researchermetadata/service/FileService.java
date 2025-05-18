@@ -65,10 +65,17 @@ public class FileService {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
-        return fileRepository
+        return fileAssociationRepository
                 .findAllByOwnerId(user.getId())
                 .stream()
-                .map(cvMapper::toResponse)
+                .map(association -> cvMapper.toResponse(
+                                fileRepository
+                                        .findById(
+                                                association.getFileId()
+                                        )
+                                        .orElseThrow(() -> BusinessExceptions.FILE_NOT_FOUND_ERROR)
+                        )
+                )
                 .collect(Collectors.toList());
     }
 
