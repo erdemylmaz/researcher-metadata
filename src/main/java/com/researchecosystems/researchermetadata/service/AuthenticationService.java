@@ -4,6 +4,7 @@ package com.researchecosystems.researchermetadata.service;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
+import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.request.LoginRequest;
 import com.researchecosystems.researchermetadata.model.request.RegisterRequest;
 import com.researchecosystems.researchermetadata.model.response.LoginResponse;
@@ -36,7 +37,8 @@ public class AuthenticationService {
         User user = new User(
                 registerRequest.getEmail(),
                 passwordEncoder.encode(registerRequest.getPassword()),
-                UserRole.JOB_APPLICANT
+                UserRole.JOB_APPLICANT,
+                JobApplicationStateName.READY_SEND_FORM
         );
 
         User userEntity = userRepository.save(user);
