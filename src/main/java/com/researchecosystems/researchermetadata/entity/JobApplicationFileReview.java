@@ -9,7 +9,7 @@ import lombok.Setter;
 import javax.persistence.*;
 
 @Entity
-@Table(name = "job_application_cv_log")
+@Table(name = "job_application_file_review")
 @Getter
 @Setter
 @NoArgsConstructor
