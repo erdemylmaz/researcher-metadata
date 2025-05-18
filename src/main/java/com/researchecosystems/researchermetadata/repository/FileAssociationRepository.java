@@ -10,6 +10,8 @@ import java.util.Optional;
 
 @Repository
 public interface FileAssociationRepository extends JpaRepository<FileAssociation, String> {
+    List<FileAssociation> findAllByOwnerId(String ownerId);
+
     Optional<FileAssociation> findByFileId(String fileId);
 
     List<FileAssociation> findAllByType(FileType fileType);
