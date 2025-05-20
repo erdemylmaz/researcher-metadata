@@ -3,6 +3,7 @@ package com.researchecosystems.researchermetadata.controller.file;
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -30,6 +31,8 @@ public class DownloadFileTest extends BaseIntegrationTest {
     private FileRepository fileRepository;
     @Autowired
     private TokenService tokenService;
+    @Autowired
+    private FileAssociationRepository fileAssociationRepository;
 
     @Test
     public void given_AdminToken_when_DownloadFile_then_StatusCodeIs200() {
@@ -77,10 +80,18 @@ public class DownloadFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo file = fileRepository
-                .findAllByOwnerId(
-                        jobApplicantUser.getId()
-                ).get(0);
+        FileInfo file = fileRepository.findById(
+                        fileAssociationRepository
+                                .findAllByOwnerId(
+                                        jobApplicantUser.getId()
+                                )
+                                .get(0)
+                                .getFileInfo()
+                                .getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
         assertNotNull(file);
 
         String fileId = file.getId();
@@ -116,10 +127,18 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
-        FileInfo file = fileRepository
-                .findAllByOwnerId(
-                        jobApplicantUser.getId()
-                ).get(0);
+        FileInfo file = fileRepository.findById(
+                        fileAssociationRepository
+                                .findAllByOwnerId(
+                                        jobApplicantUser.getId()
+                                )
+                                .get(0)
+                                .getFileInfo()
+                                .getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
         assertNotNull(file);
 
         String fileId = file.getId();
@@ -170,10 +189,18 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
-        FileInfo file = fileRepository
-                .findAllByOwnerId(
-                        jobApplicantUser.getId()
-                ).get(0);
+        FileInfo file = fileRepository.findById(
+                        fileAssociationRepository
+                                .findAllByOwnerId(
+                                        jobApplicantUser.getId()
+                                )
+                                .get(0)
+                                .getFileInfo()
+                                .getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
         assertNotNull(file);
 
         String fileId = file.getId();

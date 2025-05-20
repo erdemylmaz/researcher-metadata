@@ -5,6 +5,7 @@ import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -30,6 +31,8 @@ public class ListFilesTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private FileRepository fileRepository;
+    @Autowired
+    private FileAssociationRepository fileAssociationRepository;
 
     @Test
     public void given_HRSpecialistToken_when_ListFiles_then_StatusCodeIs200() {
@@ -106,7 +109,7 @@ public class ListFilesTest extends BaseIntegrationTest {
 
         assertNotEquals(0, files.size());
         assertEquals(
-                fileRepository
+                fileAssociationRepository
                         .findAllByOwnerId(
                                 user.getId()
                         )
@@ -125,7 +128,7 @@ public class ListFilesTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_JobApplicantToken_when_ListFiles_then_StatusCodeIs200_and_NoCV() {
+    public void given_JobApplicantToken_when_ListFiles_then_StatusCodeIs200_and_NoFile() {
         // Given
         String email = "job_applicant002@researcher.com";
 
@@ -158,7 +161,7 @@ public class ListFilesTest extends BaseIntegrationTest {
 
         assertEquals(0, files.size());
         assertEquals(
-                fileRepository
+                fileAssociationRepository
                         .findAllByOwnerId(
                                 user.getId()
                         )
