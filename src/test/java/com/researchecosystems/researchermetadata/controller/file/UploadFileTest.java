@@ -37,17 +37,18 @@ public class UploadFileTest extends BaseIntegrationTest {
     @Autowired
     private TokenService tokenService;
 
-    @Test
-    public void given_HRSpecialistToken_when_UploadFile_then_StatusCodeIs200() {
-        given_AuthorizedEmail_when_UploadFile_then_StatusCodeIs200(
-                "hr_specialist001@researcher.com"
-        );
-    }
 
     @Test
     public void given_JobApplicantToken_when_UploadFile_then_StatusCodeIs200() {
         given_AuthorizedEmail_when_UploadFile_then_StatusCodeIs200(
-                "job_applicant001@researcher.com"
+                "job_applicant_ready_send_cv@researcher.com"
+        );
+    }
+
+    @Test
+    public void given_HRSpecialistToken_when_UploadFile_then_StatusCodeIs401() {
+        given_UnauthorizedEmail_when_UploadFile_then_StatusCodeIs401(
+                "hr_specialist001@researcher.com"
         );
     }
 

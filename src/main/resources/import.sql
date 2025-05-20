@@ -27,19 +27,23 @@ INSERT INTO file_association (id, created_date, modified_date, file_info_id, typ
 INSERT INTO file_association (id, created_date, modified_date, file_info_id, type, owner_id) VALUES ('4a33a85d-3a93-46e3-9c40-e095022921ec', now(), now(), 'e1237018-8c2b-4cf9-9cb4-77a264f76f0e', 'CV', '5eda4acb-6637-45c9-884e-789dbd6c7ee7');
 -- Metadata Registries
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d3f7', now(), now(), 'name', 'STRING');
+INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d312', now(), now(), 'external_api_id', 'STRING');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('4eaa3f10-76c7-4047-a592-4b53ff5b438f', now(), now(), 'citation_count', 'POSITIVE_INTEGER');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('b38640c9-87f6-4b18-811b-4ee5ae0dbc6c', now(), now(), 'education', 'EDUCATION_LEVEL');
 -- Metadata Value
 ---- Researcher 1
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('7d0b5213-3919-49bd-80a3-b19d85dcf44e', now(), now(), 'erdem', '4b51191c-e23a-43e6-84e3-effb7bbf0d63', '8af4a214-a5d1-495f-9136-c7608b44d3f7');
+INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('7d0b5213-3919-49bd-80a3-b19d85dcf432', now(), now(), 'erdem_id', '4b51191c-e23a-43e6-84e3-effb7bbf0d63', '8af4a214-a5d1-495f-9136-c7608b44d312');
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('1e65762e-ab8e-4164-b642-e5732abefbdb', now(), now(), '5', '4b51191c-e23a-43e6-84e3-effb7bbf0d63', '4eaa3f10-76c7-4047-a592-4b53ff5b438f');
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('570407a3-fdc2-480c-a785-f30032187a54', now(), now(), 'PhD', '4b51191c-e23a-43e6-84e3-effb7bbf0d63', 'b38640c9-87f6-4b18-811b-4ee5ae0dbc6c');
 ---- Researcher 2
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('38d7e737-dc1f-4a33-bb0c-a5889bf30d57', now(), now(), 'ergin', 'da4da21d-b7b8-40ef-82b4-7320a007e6d2', '8af4a214-a5d1-495f-9136-c7608b44d3f7');
+INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('38d7e737-dc1f-4a33-bb0c-a5889bf30d15', now(), now(), 'ergin_id', 'da4da21d-b7b8-40ef-82b4-7320a007e6d2', '8af4a214-a5d1-495f-9136-c7608b44d312');
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('a466b146-e2df-4cb3-9baf-e4997a9c5b5a', now(), now(), '10', 'da4da21d-b7b8-40ef-82b4-7320a007e6d2', '4eaa3f10-76c7-4047-a592-4b53ff5b438f');
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('943a19aa-5582-4f7e-9468-c49cf3b4a125', now(), now(), 'Bachelor', 'da4da21d-b7b8-40ef-82b4-7320a007e6d2', 'b38640c9-87f6-4b18-811b-4ee5ae0dbc6c');
 ---- Researcher 3
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('5ada2732-5fa3-4f31-82ce-48bb94a4dfaa', now(), now(), 'hakan', '4c706651-1f32-492c-a9ff-842be6343319', '8af4a214-a5d1-495f-9136-c7608b44d3f7');
+INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('5ada2732-5fa3-4f31-82ce-48bb94a4d21a', now(), now(), 'hakan_id', '4c706651-1f32-492c-a9ff-842be6343319', '8af4a214-a5d1-495f-9136-c7608b44d312');
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('1da740de-d6f0-4d64-82c2-b2e5cc759f59', now(), now(), 'Master', '4c706651-1f32-492c-a9ff-842be6343319', 'b38640c9-87f6-4b18-811b-4ee5ae0dbc6c');
 -------- researcher003 does not have any citation count
 ---- Job Application Process Mock Test Data
