@@ -12,7 +12,7 @@ import java.util.Optional;
 public interface FileAssociationRepository extends JpaRepository<FileAssociation, String> {
     List<FileAssociation> findAllByOwnerId(String ownerId);
 
-    Optional<FileAssociation> findByFileId(String fileId);
+    Optional<FileAssociation> findByFileInfoId(String fileId);
 
     List<FileAssociation> findAllByType(FileType fileType);
 }

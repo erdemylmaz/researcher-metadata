@@ -73,7 +73,7 @@ public class ReadySendCVState extends JobApplicationState {
         fileInfo = fileRepository.save(fileInfo);
 
         FileAssociation fileAssociation = new FileAssociation();
-        fileAssociation.setFileId(fileInfo.getId());
+        fileAssociation.setFileInfo(fileInfo);
         fileAssociation.setType(FileType.CV);
         fileAssociation.setOwner(user);
         fileAssociationRepository.save(fileAssociation);

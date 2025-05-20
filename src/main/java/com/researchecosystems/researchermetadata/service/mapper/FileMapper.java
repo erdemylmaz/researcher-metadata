@@ -52,7 +52,7 @@ public class FileMapper {
 
     public FileResponse toResponse(FileInfo fileInfo) {
         FileAssociation fileAssociation = fileAssociationRepository
-                .findByFileId(
+                .findByFileInfoId(
                         fileInfo.getId()
                 )
                 .orElseThrow(

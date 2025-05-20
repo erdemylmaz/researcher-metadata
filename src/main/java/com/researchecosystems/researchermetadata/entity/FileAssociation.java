@@ -15,7 +15,9 @@ import javax.persistence.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FileAssociation extends BaseEntity {
-    private String fileId;
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "file_info_id", nullable = false)
+    private FileInfo fileInfo;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

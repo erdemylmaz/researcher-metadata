@@ -47,11 +47,6 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
         FileInfo fileInfo = fileMapper
                 .toEntity(file);
-        FileAssociation fileAssociation = new FileAssociation();
-        fileAssociation.setFileId(fileInfo.getId());
-        fileAssociation.setType(FileType.CV);
-        fileAssociation.setOwner(user);
-        fileAssociationRepository.save(fileAssociation);
 
         Permission permission = Permission.of(
                 PermissionAction.CREATE,
@@ -75,7 +70,12 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
             throw BusinessExceptions.UPLOAD_ERROR;
         }
 
-        fileRepository.save(fileInfo);
+        fileInfo = fileRepository.save(fileInfo);
+        FileAssociation fileAssociation = new FileAssociation();
+        fileAssociation.setFileInfo(fileInfo);
+        fileAssociation.setType(FileType.CV);
+        fileAssociation.setOwner(user);
+        fileAssociationRepository.save(fileAssociation);
 
         user.setJobApplicationStateName(
                 JobApplicationStateName.CV_REJECTION_COOLDOWN

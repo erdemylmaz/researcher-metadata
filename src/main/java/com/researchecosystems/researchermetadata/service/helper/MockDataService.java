@@ -154,7 +154,7 @@ public class MockDataService {
         System.out.println(fileInfoToSQL(fileInfo));
 
         FileAssociation association = new FileAssociation();
-        association.setFileId(fileInfo.getId());
+        association.setFileInfo(fileInfo);
         association.setType(FileType.CV);
         association.setOwner(user);
         association = fileAssociationRepository.save(association);
@@ -192,7 +192,7 @@ public class MockDataService {
 
     private String formToSQL(JobApplicationForm form) {
         return String.format(
-                "INSERT INTO job_application_form (id, created_date, modified_date, name, associated_school_name, external_api_id, education_level, owner_id) VALUES ('%s', now(), now(), '%s', '%s', '%s', '%s', '%s');",
+                "INSERT INTO job_application_form (id, created_date, modified_date, name, associated_school_name, externalapiid, education_level, owner_id) VALUES ('%s', now(), now(), '%s', '%s', '%s', '%s', '%s');",
                 form.getId(),
                 form.getName(),
                 form.getAssociatedSchoolName(),
@@ -226,9 +226,9 @@ public class MockDataService {
 
     private String fileAssociationToSQL(FileAssociation fileAssociation) {
         return String.format(
-                "INSERT INTO file_association (id, created_date, modified_date, file_id, type, owner_id) VALUES ('%s', now(), now(), '%s', '%s', '%s');",
+                "INSERT INTO file_association (id, created_date, modified_date, file_info_id, type, owner_id) VALUES ('%s', now(), now(), '%s', '%s', '%s');",
                 fileAssociation.getId(),
-                fileAssociation.getFileId(),
+                fileAssociation.getFileInfo().getId(),
                 fileAssociation.getType(),
                 fileAssociation.getOwner().getId()
         );

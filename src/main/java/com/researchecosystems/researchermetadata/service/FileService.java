@@ -71,7 +71,7 @@ public class FileService {
                 .map(association -> cvMapper.toResponse(
                                 fileRepository
                                         .findById(
-                                                association.getFileId()
+                                                association.getFileInfo().getId()
                                         )
                                         .orElseThrow(() -> BusinessExceptions.FILE_NOT_FOUND_ERROR)
                         )
@@ -91,7 +91,7 @@ public class FileService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
         FileAssociation fileAssociation = fileAssociationRepository
-                .findByFileId(file.getId())
+                .findByFileInfoId(file.getId())
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_ASSOCIATED
                 );
@@ -150,7 +150,7 @@ public class FileService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
         FileAssociation fileAssociation = fileAssociationRepository
-                .findByFileId(file.getId())
+                .findByFileInfoId(file.getId())
                 .orElseThrow(
                         () -> BusinessExceptions.FILE_NOT_ASSOCIATED
                 );
