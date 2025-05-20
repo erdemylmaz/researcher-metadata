@@ -2,8 +2,6 @@ package com.researchecosystems.researchermetadata.model.enums;
 
 import com.researchecosystems.researchermetadata.model.enums.job_application.EducationLevel;
 
-import java.util.List;
-
 public enum MetadataRegistryType {
     STRING,
     POSITIVE_INTEGER,
@@ -28,13 +26,13 @@ public enum MetadataRegistryType {
                     return false;
                 }
             case EDUCATION_LEVEL:
-                List<EducationLevel> possibleEducationValues = List.of(
-                        EducationLevel.values()
-                );
+                for (EducationLevel educationLevel : EducationLevel.values()) {
+                    if (educationLevel.toString().equalsIgnoreCase(value)) {
+                        return true;
+                    }
+                }
 
-                return possibleEducationValues.contains(
-                        EducationLevel.valueOf(value)
-                );
+                return false;
             default:
                 return false;
         }
