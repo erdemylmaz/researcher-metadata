@@ -1,10 +1,12 @@
 package com.researchecosystems.researchermetadata.service;
 
 import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
+import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
+import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
@@ -12,6 +14,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.request.AddMetadataValueRequest;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
+import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.mapper.UserMapper;
@@ -27,6 +30,7 @@ public class UserService {
     private final JobApplicationFormRepository jobApplicationFormRepository;
     private final MetadataValueService metadataValueService;
     private final MetadataRegistryRepository metadataRegistryRepository;
+    private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
 
     public UserResponse getUser(String userId) {
         User currentUser = authenticationService
@@ -102,6 +106,16 @@ public class UserService {
                 .get(0);
         if (latestSentForm == null) {
             throw BusinessExceptions.JOB_APPLICATION_FORM_NOT_FOUND;
+        }
+        JobApplicationFormReview formReview = jobApplicationFormReviewRepository
+                .findByJobApplicationFormId(
+                        latestSentForm.getId()
+                )
+                .orElseThrow(
+                        () -> BusinessExceptions.JOB_APPLICATION_FORM_REVIEW_NOT_FOUND
+                );
+        if(!formReview.getStatus().equals(ReviewStatus.APPROVED)) {
+            throw BusinessExceptions.UNEXPECTED_USER_STATE;
         }
 
         MetadataRegistry nameRegistry = metadataRegistryRepository
