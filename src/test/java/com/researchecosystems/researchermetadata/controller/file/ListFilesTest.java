@@ -277,6 +277,10 @@ public class ListFilesTest extends BaseIntegrationTest {
                 errorDto.getMessage()
         );
         assertEquals(
+                HttpStatus.UNAUTHORIZED.value(),
+                errorDto.getStatus()
+        );
+        assertEquals(
                 BusinessExceptions.UNAUTHORIZED.getStatusCode(),
                 response.getStatusCode().value()
         );
