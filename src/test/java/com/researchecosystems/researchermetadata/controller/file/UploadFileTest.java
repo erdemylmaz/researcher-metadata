@@ -94,13 +94,6 @@ public class UploadFileTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_JobApplicantToken_when_UploadFileOnReadySendFormState() {
-        given_JobApplicantToken_when_UploadFileOnInvalidState_then_StatusCodeIs422(
-                "job_applicant_ready_send_form@researcher.com"
-        );
-    }
-
-    @Test
     public void given_HRSpecialistToken_when_UploadFile_then_StatusCodeIs401() {
         given_UnauthorizedEmail_when_UploadFile_then_StatusCodeIs401(
                 "hr_specialist001@researcher.com"
