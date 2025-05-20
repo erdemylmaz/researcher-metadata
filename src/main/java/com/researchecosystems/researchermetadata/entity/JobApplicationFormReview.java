@@ -19,6 +19,7 @@ public class JobApplicationFormReview extends BaseEntity {
     @JoinColumn(name = "job_application_form_id", nullable = false)
     private JobApplicationForm jobApplicationForm;
 
+    @Enumerated(EnumType.STRING)
     private ReviewStatus status;
     private String message;
 

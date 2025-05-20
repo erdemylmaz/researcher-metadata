@@ -19,6 +19,7 @@ public class JobApplicationFileReview extends BaseEntity {
     @JoinColumn(name = "job_application_file_info_id", nullable = false)
     private JobApplicationFileInfo jobApplicationFileInfo;
 
+    @Enumerated(EnumType.STRING)
     private ReviewStatus status;
     private String message;
 
