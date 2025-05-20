@@ -1,0 +1,3 @@
+job-application:
+  first-rejection-wait-time-ms: ${FIRST_REJECTION_WAIT_TIME_MS}
+  second-rejection-wait-time-ms: ${SECOND_REJECTION_WAIT_TIME_MS}
