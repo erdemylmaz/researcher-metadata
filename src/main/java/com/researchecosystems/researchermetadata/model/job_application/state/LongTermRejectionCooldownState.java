@@ -54,7 +54,16 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
+        BusinessException exception = BusinessExceptions.CV_COOLDOWN_EXCEPTION;
+        exception.setCooldownDuration(
+                System.currentTimeMillis() -
+                        Math.max(
+                                getLatestRejectedJobApplicationFileRejectionTime(),
+                                getLatestRejectedJobApplicationFormRejectionTime()
+                        )
+        );
+
+        throw exception;
     }
 
     private long getLatestRejectedJobApplicationFormRejectionTime() {

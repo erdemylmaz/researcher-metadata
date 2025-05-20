@@ -4,6 +4,7 @@ import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationStateFactory;
@@ -38,6 +39,10 @@ public class JobApplicationFileService {
     private final FileMapper fileMapper;
 
     public FileResponse upload(MultipartFile file, User user) {
+        if(!user.getRole().equals(UserRole.JOB_APPLICANT)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
         JobApplicationState userState = jobApplicationStateFactory.createState(user);
 
         JobApplicationFileInfoResponse jobApplicationFileInfoResponse = userState.handleSendCV(file);
