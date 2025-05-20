@@ -28,6 +28,7 @@ INSERT INTO file_association (id, created_date, modified_date, file_info_id, typ
 -- Metadata Registries
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d3f7', now(), now(), 'name', 'STRING');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d312', now(), now(), 'external_api_id', 'STRING');
+INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d344', now(), now(), 'associated_school_name', 'STRING');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('4eaa3f10-76c7-4047-a592-4b53ff5b438f', now(), now(), 'citation_count', 'POSITIVE_INTEGER');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('b38640c9-87f6-4b18-811b-4ee5ae0dbc6c', now(), now(), 'education', 'EDUCATION_LEVEL');
 -- Metadata Value
