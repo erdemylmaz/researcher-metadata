@@ -29,7 +29,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(SpringExtension.class)
-public class GetMetadataTest extends BaseIntegrationTest {
+public class GetExternalMetadataTest extends BaseIntegrationTest {
     private final static String RESPONSE_REGISTRY_NAME = "citation_count";
 
     @Autowired
