@@ -16,7 +16,9 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
-import com.researchecosystems.researchermetadata.repository.*;
+import com.researchecosystems.researchermetadata.repository.JobApplicationFileInfoRepository;
+import com.researchecosystems.researchermetadata.repository.JobApplicationFileReviewRepository;
+import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import lombok.AllArgsConstructor;
@@ -39,7 +41,7 @@ public class JobApplicationFileService {
     private final FileMapper fileMapper;
 
     public FileResponse upload(MultipartFile file, User user) {
-        if(!user.getRole().equals(UserRole.JOB_APPLICANT)) {
+        if (!user.getRole().equals(UserRole.JOB_APPLICANT)) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
@@ -167,7 +169,7 @@ public class JobApplicationFileService {
         }
 
         if (!body.isAccepted()
-                && body.getMessage().isEmpty()) {
+                && (body.getMessage() == null || body.getMessage().isEmpty())) {
             throw BusinessExceptions.INVALID_REVIEW_BODY;
         }
 
