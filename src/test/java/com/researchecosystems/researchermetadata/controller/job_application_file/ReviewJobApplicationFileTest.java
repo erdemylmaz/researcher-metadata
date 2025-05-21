@@ -86,9 +86,9 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
         JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
         assertNotNull(fileInfoResponse);
 
-        assertEquals(fileInfoResponse.getId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getOwner().getId(), user.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), user.getId());
         assertEquals(fileInfoResponse.getStatus(), ReviewStatus.REJECTED);
     }
 

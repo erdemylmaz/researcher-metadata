@@ -80,9 +80,9 @@ public class GetJobApplicationFileTest extends BaseIntegrationTest {
         JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
         assertNotNull(fileInfoResponse);
 
-        assertEquals(fileInfoResponse.getId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getOwner().getId(), user.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), user.getId());
         assertEquals(fileInfoResponse.getStatus(), review.getStatus());
     }
 
@@ -126,8 +126,8 @@ public class GetJobApplicationFileTest extends BaseIntegrationTest {
         JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
         assertNotNull(fileInfoResponse);
 
-        assertEquals(fileInfoResponse.getId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileId(), fileInfo.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), fileInfo.getFileAssociation().getOwner().getId());
         assertEquals(fileInfoResponse.getStatus(), review.getStatus());
     }
 
