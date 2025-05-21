@@ -61,6 +61,11 @@ public enum UserRole {
                             PermissionAction.ALL,
                             PermissionResource.FORM,
                             PermissionScope.ALL
+                    ),
+                    Permission.of(
+                            PermissionAction.CREATE,
+                            PermissionResource.METADATA_VALUE,
+                            PermissionScope.ALL
                     )
             ))
     ),
