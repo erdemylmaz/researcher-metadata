@@ -1,17 +1,14 @@
 package com.researchecosystems.researchermetadata.controller.job_application_file;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
-import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
-import com.researchecosystems.researchermetadata.entity.JobApplicationFileReview;
-import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.*;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
-import com.researchecosystems.researchermetadata.repository.JobApplicationFileReviewRepository;
-import com.researchecosystems.researchermetadata.repository.UserRepository;
+import com.researchecosystems.researchermetadata.repository.*;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
@@ -35,6 +32,14 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
+    @Autowired
+    private JobApplicationFormRepository jobApplicationFormRepository;
+    @Autowired
+    private JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
+    @Autowired
+    private MetadataRegistryRepository metadataRegistryRepository;
+    @Autowired
+    private MetadataValueRepository metadataValueRepository;
 
     @Test
     public void given_HRToken_when_RejectJobApplicationFile_then_StatusCodeIs200() {
@@ -131,13 +136,91 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
         JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
         assertNotNull(fileInfoResponse);
 
-        assertEquals(fileInfoResponse.getId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getOwner().getId(), user.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), user.getId());
         assertEquals(fileInfoResponse.getStatus(), ReviewStatus.APPROVED);
-        assertEquals(fileInfoResponse.getOwner().getRole(), UserRole.RESEARCHER);
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getRole(), UserRole.RESEARCHER);
 
+        JobApplicationForm latestSentForm = jobApplicationFormRepository
+                .findAllByOwnerIdOrderByCreatedDateDesc(
+                        user.getId()
+                )
+                .get(0);
+        assertNotNull(latestSentForm);
+        JobApplicationFormReview latestReview = jobApplicationFormReviewRepository
+                .findByJobApplicationFormId(
+                        latestSentForm.getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+        assertEquals(latestReview.getStatus(), ReviewStatus.APPROVED);
 
+        MetadataRegistry nameRegistry = metadataRegistryRepository
+                .findByName("name")
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+        MetadataRegistry externalAPIRegistry = metadataRegistryRepository
+                .findByName("external_api_id")
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+        MetadataRegistry educationLevelRegistry = metadataRegistryRepository
+                .findByName("education_level")
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+        MetadataRegistry associatedSchoolNameRegistry = metadataRegistryRepository
+                .findByName("associated_school_name")
+                .orElseThrow(
+                        () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
+                );
+
+        MetadataValue nameValue = metadataValueRepository
+                .findByOwnerIdAndRegistryId(
+                        user.getId(),
+                        nameRegistry.getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+        assertEquals(latestSentForm.getName(), nameValue.getValue());
+
+        MetadataValue externalAPIValue = metadataValueRepository
+                .findByOwnerIdAndRegistryId(
+                        user.getId(),
+                        externalAPIRegistry.getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+        assertEquals(latestSentForm.getExternalAPIID(), externalAPIValue.getId());
+
+        if (latestSentForm.getEducationLevel() != null) {
+            MetadataValue educationLevelValue = metadataValueRepository
+                    .findByOwnerIdAndRegistryId(
+                            user.getId(),
+                            educationLevelRegistry.getId()
+                    )
+                    .orElseThrow(
+                            () -> new RuntimeException("Invalid Test Data Provided")
+                    );
+            assertEquals(latestSentForm.getEducationLevel().toString().toLowerCase(), educationLevelValue.getValue().toLowerCase());
+        }
+
+        if (!latestSentForm.getAssociatedSchoolName().isEmpty()) {
+            MetadataValue associatedSchoolNameValue = metadataValueRepository
+                    .findByOwnerIdAndRegistryId(
+                            user.getId(),
+                            associatedSchoolNameRegistry.getId()
+                    )
+                    .orElseThrow(
+                            () -> new RuntimeException("Invalid Test Data Provided")
+                    );
+            assertEquals(latestSentForm.getAssociatedSchoolName(), associatedSchoolNameValue.getValue());
+        }
     }
 
     @Test
