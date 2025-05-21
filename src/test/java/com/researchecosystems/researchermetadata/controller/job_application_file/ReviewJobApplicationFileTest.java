@@ -136,6 +136,8 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
         assertEquals(fileInfoResponse.getOwner().getId(), user.getId());
         assertEquals(fileInfoResponse.getStatus(), ReviewStatus.APPROVED);
         assertEquals(fileInfoResponse.getOwner().getRole(), UserRole.RESEARCHER);
+
+
     }
 
     @Test
