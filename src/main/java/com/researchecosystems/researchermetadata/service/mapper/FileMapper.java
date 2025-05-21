@@ -72,13 +72,7 @@ public class FileMapper {
     }
 
     public FileResponse toResponse(JobApplicationFileInfoResponse jobApplicationFileInfoResponse) {
-        return new FileResponse(
-                jobApplicationFileInfoResponse.getFileId(),
-                jobApplicationFileInfoResponse.getTitle(),
-                jobApplicationFileInfoResponse.getSize(),
-                jobApplicationFileInfoResponse.getOwner(),
-                jobApplicationFileInfoResponse.getType()
-        );
+        return jobApplicationFileInfoResponse.getFileResponse();
     }
 
     public String getFilePath(String fileName) {
