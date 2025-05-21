@@ -84,13 +84,14 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
                         () -> BusinessExceptions.JOB_APPLICATION_FORM_REVIEW_NOT_FOUND
                 );
 
-        if (!review.getStatus().equals(
+        if (review != null
+                && review.getStatus().equals(
                 ReviewStatus.REJECTED
         )) {
-            throw BusinessExceptions.UNEXPECTED_USER_STATE;
+            return review.getStatusChangeEpoch();
         }
 
-        return review.getStatusChangeEpoch();
+        return -1;
     }
 
     private long getLatestRejectedJobApplicationFileRejectionTime() {
@@ -108,12 +109,13 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
                         latestSentFile.getFileInfo().getId()
                 );
 
-        if (!review.getStatus().equals(
+        if (review != null
+                && review.getStatus().equals(
                 ReviewStatus.REJECTED
         )) {
-            throw BusinessExceptions.UNEXPECTED_USER_STATE;
+            return review.getStatusChangeEpoch();
         }
 
-        return review.getStatusChangeEpoch();
+        return -1;
     }
 }
