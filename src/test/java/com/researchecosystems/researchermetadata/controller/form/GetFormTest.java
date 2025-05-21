@@ -1,13 +1,11 @@
 package com.researchecosystems.researchermetadata.controller.form;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
-import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
-import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
@@ -42,9 +40,52 @@ public class GetFormTest extends BaseIntegrationTest {
 
     @Test
     public void given_HRToken_when_GetForm_then_StatusCodeIs200() {
-        given_AuthorizedToken_when_GetOtherForm_then_StatusCodeIs401(
-                "hr_specialist001@researcher.com"
+        // Given
+        String email = "hr_specialist001@researcher.com";
+
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        JobApplicationForm form = jobApplicationFormRepository
+                .findAll()
+                .get(0);
+        JobApplicationFormReview review = jobApplicationFormReviewRepository
+                .findByJobApplicationFormId(
+                        form.getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+        assertNotNull(form);
+        assertNotNull(review);
+
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+
+        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+        final ResponseEntity<JobApplicationFormResponse> response = getRestTemplate().exchange(
+                baseUrl + "/form/" + form.getId(),
+                HttpMethod.GET,
+                request,
+                new ParameterizedTypeReference<>() {
+                }
         );
+
+        // Then
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        JobApplicationFormResponse formResponse = response.getBody();
+        assertNotNull(formResponse);
+
+        assertEquals(formResponse.getOwner().getId(), form.getOwner().getId());
+        assertEquals(formResponse.getStatus(), review.getStatus());
+        assertEquals(formResponse.getId(), form.getId());
     }
 
     @Test
