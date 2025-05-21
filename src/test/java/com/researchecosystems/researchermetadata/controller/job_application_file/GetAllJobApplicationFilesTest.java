@@ -33,42 +33,15 @@ public class GetAllJobApplicationFilesTest extends BaseIntegrationTest {
 
     @Test
     public void given_HRToken_when_GetAllJobApplicationFiles_then_StatusCodeIs200() {
-        // Given
-        String email = "hr_specialist001@researcher.com";
-
-        User user = userRepository
-                .findByEmail(email)
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
-
-        String userToken = tokenService.getTokenFor(user);
-
-        // When
-        HttpHeaders requestHeaders = new HttpHeaders();
-        requestHeaders.add("Authorization", "Bearer " + userToken);
-
-        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<JobApplicationFileInfoResponse>> response = getRestTemplate().exchange(
-                baseUrl + "/cv",
-                HttpMethod.GET,
-                request,
-                new ParameterizedTypeReference<>() {
-                }
+        given_FullAuthorizedToken_when_GetAllJobApplicationFiles_then_StatusCodeIs200(
+                "hr_specialist001@researcher.com"
         );
+    }
 
-        // Then
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        List<JobApplicationFileInfoResponse> files = response.getBody();
-        assertNotNull(files);
-
-        assertNotEquals(0, files.size());
-        assertEquals(
-                jobApplicationFileInfoRepository
-                        .findAll()
-                        .size(),
-                files.size()
+    @Test
+    public void given_AdminToken_when_GetAllJobApplicationFiles_then_StatusCodeIs401() {
+        given_FullAuthorizedToken_when_GetAllJobApplicationFiles_then_StatusCodeIs200(
+                "admin001@researcher.com"
         );
     }
 
@@ -130,13 +103,6 @@ public class GetAllJobApplicationFilesTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_AdminToken_when_GetAllJobApplicationFiles_then_StatusCodeIs401() {
-        given_UnauthorizedToken_when_GetAllJobApplicationFiles_then_StatusCodeIs401(
-                "admin001@researcher.com"
-        );
-    }
-
-    @Test
     public void given_NoToken_when_GetAllJobApplicationFiles_then_StatusCodeIs403() {
         // Given
 
@@ -152,6 +118,44 @@ public class GetAllJobApplicationFilesTest extends BaseIntegrationTest {
 
         // Then
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
+    private void given_FullAuthorizedToken_when_GetAllJobApplicationFiles_then_StatusCodeIs200(String email) {
+        // Given
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+
+        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+        final ResponseEntity<List<JobApplicationFileInfoResponse>> response = getRestTemplate().exchange(
+                baseUrl + "/cv",
+                HttpMethod.GET,
+                request,
+                new ParameterizedTypeReference<>() {
+                }
+        );
+
+        // Then
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        List<JobApplicationFileInfoResponse> files = response.getBody();
+        assertNotNull(files);
+
+        assertNotEquals(0, files.size());
+        assertEquals(
+                jobApplicationFileInfoRepository
+                        .findAll()
+                        .size(),
+                files.size()
+        );
     }
 
     private void given_UnauthorizedToken_when_GetAllJobApplicationFiles_then_StatusCodeIs401(String email) {
