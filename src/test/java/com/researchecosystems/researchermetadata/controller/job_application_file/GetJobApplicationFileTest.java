@@ -55,10 +55,10 @@ public class GetJobApplicationFileTest extends BaseIntegrationTest {
                         user.getId()
                 );
         assertFalse(userFiles.isEmpty());
-        JobApplicationFileInfo fileInfo = userFiles.get(0);
+        JobApplicationFileInfo jobApplicationFileInfo = userFiles.get(0);
         JobApplicationFileReview review = jobApplicationFileReviewRepository
                 .findByJobApplicationFileInfoId(
-                        fileInfo.getId()
+                        jobApplicationFileInfo.getId()
                 );
 
         // When
@@ -67,7 +67,7 @@ public class GetJobApplicationFileTest extends BaseIntegrationTest {
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
         final ResponseEntity<JobApplicationFileInfoResponse> response = getRestTemplate().exchange(
-                baseUrl + "/cv/" + fileInfo.getId(),
+                baseUrl + "/cv/" + jobApplicationFileInfo.getId(),
                 HttpMethod.GET,
                 request,
                 new ParameterizedTypeReference<>() {
@@ -80,55 +80,23 @@ public class GetJobApplicationFileTest extends BaseIntegrationTest {
         JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
         assertNotNull(fileInfoResponse);
 
-        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), user.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), jobApplicationFileInfo.getFileInfo().getId());
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), jobApplicationFileInfo.getFileAssociation().getOwner().getId());
         assertEquals(fileInfoResponse.getStatus(), review.getStatus());
     }
 
     @Test
     public void given_HRToken_when_GetJobApplicationFile_then_StatusCodeIs200() {
-        // Given
-        String email = "hr_specialist001@researcher.com";
-
-        User user = userRepository
-                .findByEmail(email)
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
-
-        String userToken = tokenService.getTokenFor(user);
-
-        List<JobApplicationFileInfo> fileInfos = jobApplicationFileInfoRepository.findAll();
-        assertFalse(fileInfos.isEmpty());
-        JobApplicationFileInfo fileInfo = fileInfos.get(0);
-        JobApplicationFileReview review = jobApplicationFileReviewRepository
-                .findByJobApplicationFileInfoId(
-                        fileInfo.getId()
-                );
-
-        // When
-        HttpHeaders requestHeaders = new HttpHeaders();
-        requestHeaders.add("Authorization", "Bearer " + userToken);
-
-        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<JobApplicationFileInfoResponse> response = getRestTemplate().exchange(
-                baseUrl + "/cv/" + fileInfo.getId(),
-                HttpMethod.GET,
-                request,
-                new ParameterizedTypeReference<>() {
-                }
+        given_AuthorizedToken_when_GetJobApplicationFile_then_StatusCodeIs200(
+                "hr_specialist001@researcher.com"
         );
+    }
 
-        // Then
-        assertEquals(HttpStatus.OK, response.getStatusCode());
-
-        JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
-        assertNotNull(fileInfoResponse);
-
-        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), fileInfo.getFileAssociation().getOwner().getId());
-        assertEquals(fileInfoResponse.getStatus(), review.getStatus());
+    @Test
+    public void given_AdminToken_when_GetJobApplicationFile_then_StatusCodeIs200() {
+        given_AuthorizedToken_when_GetJobApplicationFile_then_StatusCodeIs200(
+                "admin001@researcher.com"
+        );
     }
 
     @Test
@@ -196,12 +164,6 @@ public class GetJobApplicationFileTest extends BaseIntegrationTest {
         );
     }
 
-    @Test
-    public void given_AdminToken_when_GetJobApplicationFile_then_StatusCodeIs401() {
-        given_UnauthorizedToken_when_GetJobApplicationFile_then_StatusCodeIs401(
-                "admin001@researcher.com"
-        );
-    }
 
     @Test
     public void given_ResearcherToken_when_GetJobApplicationFile_then_StatusCodeIs401() {
@@ -219,7 +181,7 @@ public class GetJobApplicationFileTest extends BaseIntegrationTest {
 
         // When
         final HttpEntity<JsonNode> request = new HttpEntity<>(null);
-        final ResponseEntity<JobApplicationFileInfoResponse> response = getRestTemplate().exchange(
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
                 baseUrl + "/cv/" + fileInfo.getId(),
                 HttpMethod.GET,
                 request,
@@ -229,6 +191,48 @@ public class GetJobApplicationFileTest extends BaseIntegrationTest {
 
         // Then
         assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
+    }
+
+    private void given_AuthorizedToken_when_GetJobApplicationFile_then_StatusCodeIs200(String email) {
+        // Given
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        List<JobApplicationFileInfo> fileInfos = jobApplicationFileInfoRepository.findAll();
+        assertFalse(fileInfos.isEmpty());
+        JobApplicationFileInfo jobApplicationFileInfo = fileInfos.get(0);
+        JobApplicationFileReview review = jobApplicationFileReviewRepository
+                .findByJobApplicationFileInfoId(
+                        jobApplicationFileInfo.getId()
+                );
+
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+
+        final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
+        final ResponseEntity<JobApplicationFileInfoResponse> response = getRestTemplate().exchange(
+                baseUrl + "/cv/" + jobApplicationFileInfo.getId(),
+                HttpMethod.GET,
+                request,
+                new ParameterizedTypeReference<>() {
+                }
+        );
+
+        // Then
+        assertEquals(HttpStatus.OK, response.getStatusCode());
+
+        JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
+        assertNotNull(fileInfoResponse);
+
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), jobApplicationFileInfo.getFileInfo().getId());
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), jobApplicationFileInfo.getFileAssociation().getOwner().getId());
+        assertEquals(fileInfoResponse.getStatus(), review.getStatus());
     }
 
     private void given_UnauthorizedToken_when_GetJobApplicationFile_then_StatusCodeIs401(String email) {
