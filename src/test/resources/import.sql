@@ -30,7 +30,7 @@ INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALU
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d312', now(), now(), 'external_api_id', 'STRING');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d344', now(), now(), 'associated_school_name', 'STRING');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('4eaa3f10-76c7-4047-a592-4b53ff5b438f', now(), now(), 'citation_count', 'POSITIVE_INTEGER');
-INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('b38640c9-87f6-4b18-811b-4ee5ae0dbc6c', now(), now(), 'education', 'EDUCATION_LEVEL');
+INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('b38640c9-87f6-4b18-811b-4ee5ae0dbc6c', now(), now(), 'education_level', 'EDUCATION_LEVEL');
 -- Metadata Value
 ---- Researcher 1
 INSERT INTO metadata_value (id, created_date, modified_date, value, owner_id, registry_id) VALUES ('7d0b5213-3919-49bd-80a3-b19d85dcf44e', now(), now(), 'erdem', '4b51191c-e23a-43e6-84e3-effb7bbf0d63', '8af4a214-a5d1-495f-9136-c7608b44d3f7');
