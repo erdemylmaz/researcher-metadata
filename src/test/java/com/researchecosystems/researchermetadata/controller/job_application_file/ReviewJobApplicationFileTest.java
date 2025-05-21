@@ -44,7 +44,7 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
     @Test
     public void given_HRToken_when_RejectJobApplicationFile_then_StatusCodeIs200() {
         // Given
-        String email = "job_applicant_wait_cv_acceptance@researcher.com";
+        String email = "hr_specialist001@researcher.com";
 
         User user = userRepository
                 .findByEmail(email)
@@ -61,7 +61,7 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
                 .collect(Collectors.toList());
         assertFalse(waitingFiles.isEmpty());
         JobApplicationFileReview review = waitingFiles.get(0);
-        JobApplicationFileInfo fileInfo = review.getJobApplicationFileInfo();
+        JobApplicationFileInfo jobApplicationFileInfo = review.getJobApplicationFileInfo();
 
         ReviewRequest body = new ReviewRequest();
         body.setAccepted(false);
@@ -73,7 +73,7 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
 
         final HttpEntity<ReviewRequest> request = new HttpEntity<>(body, requestHeaders);
         final ResponseEntity<JobApplicationFileInfoResponse> response = getRestTemplate().exchange(
-                baseUrl + "/cv/" + fileInfo.getId() + "/review",
+                baseUrl + "/cv/" + jobApplicationFileInfo.getId() + "/review",
                 HttpMethod.POST,
                 request,
                 new ParameterizedTypeReference<>() {
@@ -86,16 +86,15 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
         JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
         assertNotNull(fileInfoResponse);
 
-        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), user.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), jobApplicationFileInfo.getFileInfo().getId());
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), jobApplicationFileInfo.getFileAssociation().getOwner().getId());
         assertEquals(fileInfoResponse.getStatus(), ReviewStatus.REJECTED);
     }
 
     @Test
     public void given_HRToken_when_AcceptJobApplicationFile_then_StatusCodeIs200() {
         // Given
-        String email = "job_applicant_wait_cv_acceptance@researcher.com";
+        String email = "hr_specialist001@researcher.com";
 
         User user = userRepository
                 .findByEmail(email)
@@ -112,7 +111,8 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
                 .collect(Collectors.toList());
         assertFalse(waitingFiles.isEmpty());
         JobApplicationFileReview review = waitingFiles.get(0);
-        JobApplicationFileInfo fileInfo = review.getJobApplicationFileInfo();
+        JobApplicationFileInfo jobApplicationFileInfo = review.getJobApplicationFileInfo();
+        User fileOwner = jobApplicationFileInfo.getFileAssociation().getOwner();
 
         ReviewRequest body = new ReviewRequest();
         body.setAccepted(true);
@@ -123,7 +123,7 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
 
         final HttpEntity<ReviewRequest> request = new HttpEntity<>(body, requestHeaders);
         final ResponseEntity<JobApplicationFileInfoResponse> response = getRestTemplate().exchange(
-                baseUrl + "/cv/" + fileInfo.getId() + "/review",
+                baseUrl + "/cv/" + jobApplicationFileInfo.getId() + "/review",
                 HttpMethod.POST,
                 request,
                 new ParameterizedTypeReference<>() {
@@ -136,15 +136,14 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
         JobApplicationFileInfoResponse fileInfoResponse = response.getBody();
         assertNotNull(fileInfoResponse);
 
-        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileResponse().getFileId(), fileInfo.getId());
-        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), user.getId());
+        assertEquals(fileInfoResponse.getFileResponse().getFileId(), jobApplicationFileInfo.getFileInfo().getId());
+        assertEquals(fileInfoResponse.getFileResponse().getOwner().getId(), fileOwner.getId());
         assertEquals(fileInfoResponse.getStatus(), ReviewStatus.APPROVED);
         assertEquals(fileInfoResponse.getFileResponse().getOwner().getRole(), UserRole.RESEARCHER);
 
         JobApplicationForm latestSentForm = jobApplicationFormRepository
                 .findAllByOwnerIdOrderByCreatedDateDesc(
-                        user.getId()
+                        fileOwner.getId()
                 )
                 .get(0);
         assertNotNull(latestSentForm);
@@ -180,7 +179,7 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
 
         MetadataValue nameValue = metadataValueRepository
                 .findByOwnerIdAndRegistryId(
-                        user.getId(),
+                        fileOwner.getId(),
                         nameRegistry.getId()
                 )
                 .orElseThrow(
@@ -190,18 +189,18 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
 
         MetadataValue externalAPIValue = metadataValueRepository
                 .findByOwnerIdAndRegistryId(
-                        user.getId(),
+                        fileOwner.getId(),
                         externalAPIRegistry.getId()
                 )
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
-        assertEquals(latestSentForm.getExternalAPIID(), externalAPIValue.getId());
+        assertEquals(latestSentForm.getExternalAPIID(), externalAPIValue.getValue());
 
         if (latestSentForm.getEducationLevel() != null) {
             MetadataValue educationLevelValue = metadataValueRepository
                     .findByOwnerIdAndRegistryId(
-                            user.getId(),
+                            fileOwner.getId(),
                             educationLevelRegistry.getId()
                     )
                     .orElseThrow(
@@ -213,7 +212,7 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
         if (!latestSentForm.getAssociatedSchoolName().isEmpty()) {
             MetadataValue associatedSchoolNameValue = metadataValueRepository
                     .findByOwnerIdAndRegistryId(
-                            user.getId(),
+                            fileOwner.getId(),
                             associatedSchoolNameRegistry.getId()
                     )
                     .orElseThrow(
@@ -226,7 +225,7 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
     @Test
     public void given_HRToken_when_RejectJobApplicationFileWithInvalidBody_then_StatusCodeIs422() {
         // Given
-        String email = "job_applicant_wait_cv_acceptance@researcher.com";
+        String email = "hr_specialist001@researcher.com";
 
         User user = userRepository
                 .findByEmail(email)
