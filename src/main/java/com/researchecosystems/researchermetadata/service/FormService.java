@@ -176,7 +176,7 @@ public class FormService {
 
 
         if (!body.isAccepted()
-                && body.getMessage().isEmpty()) {
+                && (body.getMessage() == null || body.getMessage().isEmpty())) {
             throw BusinessExceptions.INVALID_REVIEW_BODY;
         }
 
