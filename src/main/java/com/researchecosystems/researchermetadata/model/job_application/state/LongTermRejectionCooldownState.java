@@ -106,7 +106,7 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
         JobApplicationFileInfo latestSentFile = userJobApplicationFiles.get(0);
         JobApplicationFileReview review = jobApplicationFileReviewRepository
                 .findByJobApplicationFileInfoId(
-                        latestSentFile.getFileInfo().getId()
+                        latestSentFile.getId()
                 );
 
         if (review != null
