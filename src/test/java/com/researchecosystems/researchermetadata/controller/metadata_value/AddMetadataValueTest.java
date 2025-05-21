@@ -50,8 +50,8 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
     }
 
     @Test
-    public void given_HRSpecialistToken_when_AddMetadataValue_then_StatusCodeIs401() {
-        given_UnauthorizedToken_when_AddMetadataValue_then_StatusCodeIs401(
+    public void given_HRSpecialistToken_when_AddMetadataValue_then_StatusCodeIs200() {
+        given_AuthorizedToken_when_AddMetadataValue_then_StatusCodeIs200(
                 "hr_specialist001@researcher.com"
         );
     }
@@ -102,7 +102,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
     public void given_NoToken_when_AddMetadataValue_then_StatusCodeIs403() {
         // Given
         MetadataRegistry metadataRegistry = metadataRegistryRepository
-                .findByName("education")
+                .findByName("education_level")
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
@@ -145,7 +145,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataRegistry metadataRegistry = metadataRegistryRepository
-                .findByName("education")
+                .findByName("education_level")
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
@@ -193,7 +193,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataRegistry metadataRegistry = metadataRegistryRepository
-                .findByName("education")
+                .findByName("education_level")
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
@@ -246,7 +246,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataRegistry metadataRegistry = metadataRegistryRepository
-                .findByName("education")
+                .findByName("education_level")
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
@@ -396,7 +396,7 @@ public class AddMetadataValueTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataRegistry metadataRegistry = metadataRegistryRepository
-                .findByName("education")
+                .findByName("education_level")
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
