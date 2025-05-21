@@ -60,18 +60,34 @@ public class JobApplicationFileService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission permission = Permission.of(
+        Permission allPermission = Permission.of(
                 PermissionAction.READ,
                 PermissionResource.CV,
                 PermissionScope.ALL
         );
 
-        if (!user.getRole().hasPermission(permission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
+        if (user.getRole().hasPermission(allPermission)) {
+            return jobApplicationFileInfoRepository
+                    .findAll()
+                    .stream()
+                    .map(jobApplicationFileInfoMapper::toResponse)
+                    .collect(Collectors.toList());
+        }
+
+        Permission selfPermission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.CV,
+                PermissionScope.SELF
+        );
+
+        if(!user.getRole().hasPermission(selfPermission)) {
+           throw BusinessExceptions.UNAUTHORIZED;
         }
 
         return jobApplicationFileInfoRepository
-                .findAll()
+                .findAllByFileAssociation_OwnerIdOrderByFileInfoCreatedDateDesc(
+                        user.getId()
+                )
                 .stream()
                 .map(jobApplicationFileInfoMapper::toResponse)
                 .collect(Collectors.toList());
