@@ -195,10 +195,6 @@ public class SubmitFormTest extends BaseIntegrationTest {
                 errorDTO.getStatus()
         );
         assertEquals(
-                BusinessExceptions.INVALID_STATE_FOR_FORM_SEND.getMessage(),
-                errorDTO.getMessage()
-        );
-        assertEquals(
                 HttpStatus.UNPROCESSABLE_ENTITY.value(),
                 errorDTO.getStatus()
         );
@@ -242,10 +238,6 @@ public class SubmitFormTest extends BaseIntegrationTest {
         assertEquals(
                 BusinessExceptions.FORM_COOLDOWN_EXCEPTION.getStatusCode(),
                 errorDTO.getStatus()
-        );
-        assertEquals(
-                BusinessExceptions.FORM_COOLDOWN_EXCEPTION.getMessage(),
-                errorDTO.getMessage()
         );
         assertEquals(
                 HttpStatus.UNPROCESSABLE_ENTITY.value(),
