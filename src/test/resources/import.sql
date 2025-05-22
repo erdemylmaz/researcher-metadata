@@ -24,7 +24,7 @@ INSERT INTO file_info (id, created_date, modified_date, name, title, path, size)
 INSERT INTO file_info (id, created_date, modified_date, name, title, path, size) VALUES ('4a33a85d-3a93-46e3-9c40-e095022921ec', now(), now(), 'job_applicant001_resume.txt', 'job_applicant001_resume.txt', 'uploads/files/test/job_applicant001_resume.txt', 3535);
 -- File Association
 INSERT INTO file_association (id, created_date, modified_date, file_info_id, type, owner_id) VALUES ('e1237018-8c2b-4cf9-9cb4-77a264f76fab', now(), now(), 'e1237018-8c2b-4cf9-9cb4-77a264f76f0e', 'CV', '3ea6f600-8178-4df8-a3d7-f0e86d0f18b1');
-INSERT INTO file_association (id, created_date, modified_date, file_info_id, type, owner_id) VALUES ('4a33a85d-3a93-46e3-9c40-e095022921ec', now(), now(), 'e1237018-8c2b-4cf9-9cb4-77a264f76f0e', 'CV', '5eda4acb-6637-45c9-884e-789dbd6c7ee7');
+INSERT INTO file_association (id, created_date, modified_date, file_info_id, type, owner_id) VALUES ('4a33a85d-3a93-46e3-9c40-e095022921ab', now(), now(), '4a33a85d-3a93-46e3-9c40-e095022921ec', 'CV', '5eda4acb-6637-45c9-884e-789dbd6c7ee7');
 -- Metadata Registries
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d3f7', now(), now(), 'name', 'STRING');
 INSERT INTO metadata_registry (id, created_date, modified_date, name, type) VALUES ('8af4a214-a5d1-495f-9136-c7608b44d312', now(), now(), 'external_api_id', 'STRING');
