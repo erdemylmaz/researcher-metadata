@@ -20,6 +20,8 @@ import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
+import java.util.stream.Collectors;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
@@ -110,6 +112,9 @@ public class DeleteMetadataRegistryTest extends BaseIntegrationTest {
 
         MetadataRegistry metadataRegistry = metadataRegistryRepository
                 .findAll()
+                .stream()
+                .filter((r) -> !r.getName().equals("external_api_id"))
+                .collect(Collectors.toList())
                 .get(0);
 
         // When
