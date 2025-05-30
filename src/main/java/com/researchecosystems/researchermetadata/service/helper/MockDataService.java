@@ -204,12 +204,11 @@ public class MockDataService {
 
     private String formReviewToSQL(JobApplicationFormReview review) {
         return String.format(
-                "INSERT INTO job_application_form_review (id, created_date, modified_date, job_application_form_id, status, message, status_change_epoch) VALUES ('%s', now(), now(), '%s', '%s', '%s', %d);",
+                "INSERT INTO job_application_form_review (id, created_date, modified_date, job_application_form_id, status, message, status_change_epoch) VALUES ('%s', now(), now(), '%s', '%s', '%s', now());",
                 review.getId(),
                 review.getJobApplicationForm().getId(),
                 review.getStatus(),
-                review.getMessage(),
-                review.getStatusChangeEpoch()
+                review.getMessage()
         );
     }
 
@@ -245,12 +244,11 @@ public class MockDataService {
 
     private String fileReviewToSQL(JobApplicationFileReview review) {
         return String.format(
-                "INSERT INTO job_application_file_review (id, created_date, modified_date, job_application_file_info_id, status, message, status_change_epoch) VALUES ('%s', now(), now(), '%s', '%s', '%s', %d);",
+                "INSERT INTO job_application_file_review (id, created_date, modified_date, job_application_file_info_id, status, message, status_change_epoch) VALUES ('%s', now(), now(), '%s', '%s', '%s', now());",
                 review.getId(),
                 review.getJobApplicationFileInfo().getId(),
                 review.getStatus(),
-                review.getMessage(),
-                review.getStatusChangeEpoch()
+                review.getMessage()
         );
     }
 }
