@@ -31,6 +31,7 @@ build_image:
   only:
     - main
     - master
+    - ci-cd
 
 run_tests:
   image: openjdk:17-jdk-slim # Use Java image for running tests
@@ -71,3 +72,4 @@ deploy_to_remote:
   only:
     - main
     - master
+    - ci-cd
