@@ -42,7 +42,6 @@ run_tests:
     DOCKER_TLS_CERTDIR: ""
   stage: test
   script:
-    - printenv
     - ./mvnw test # Run your Spring Boot tests (adjust for Gradle if needed)
   artifacts:
     reports:
