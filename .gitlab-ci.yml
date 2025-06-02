@@ -26,7 +26,7 @@ build_image:
     - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG . # Build the image
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_TAG # Push the image to GitLab Container Registry
   tags:
-    - docker # Use a GitLab Runner with Docker capabilities (if you have specific tags)
+    - gitlab-org-docker # Use a GitLab Runner with Docker capabilities (if you have specific tags)
   # Only run on pushes to master/main branch (or whatever your main branch is)
   only:
     - main
