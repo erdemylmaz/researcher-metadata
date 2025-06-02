@@ -11,4 +11,4 @@ RUN ./mvnw clean install -DskipTests
 
 EXPOSE 8085
 
-CMD ["java", "-jar", "target/researcher-metadata-0.0.1-SNAPSHOT.jar"]
+CMD bash -c "python3 ~/external-api/app.py && java -jar target/researcher-metadata-0.0.1-SNAPSHOT.jar"
