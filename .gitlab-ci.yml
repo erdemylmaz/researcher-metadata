@@ -35,6 +35,11 @@ build_image:
 
 run_tests:
   image: openjdk:17-jdk-slim # Use Java image for running tests
+  services:
+    - docker:dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
   stage: test
   script:
     - ./mvnw test # Run your Spring Boot tests (adjust for Gradle if needed)
