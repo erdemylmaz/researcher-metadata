@@ -65,7 +65,7 @@ deploy_to_remote:
     # Copy docker-compose.yml to remote machine
     - scp -o StrictHostKeyChecking=no .dev/docker-compose.yml ubuntu@$EC2_HOST:/home/ubuntu/docker-compose.yml # Adjust path if needed
     # Run docker-compose on remote machine
-    - ssh ubuntu@$EC2_HOST "docker-compose -f /home/ubuntu/docker-compose.yml pull && docker-compose -f /home/ubuntu/docker-compose.yml up -d --force-recreate" # Adjust path if needed
+    - ssh ubuntu@$EC2_HOST "docker compose -f /home/ubuntu/docker-compose.yml pull && docker compose -f /home/ubuntu/docker-compose.yml up -d --force-recreate" # Adjust path if needed
   tags:
     - shell # Or any runner tag that can execute SSH commands
   only:
