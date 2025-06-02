@@ -45,6 +45,7 @@ run_tests:
   only:
     - main
     - master
+    - impl/ci-cd
 
 deploy_to_remote:
   image: alpine/helm # alpine image is small and contains envsubst and openssh-client
