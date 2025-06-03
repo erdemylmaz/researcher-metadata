@@ -16,7 +16,7 @@ CMD bash -c "mkdir uploads && \
         mkdir uploads/files/test && \
         touch uploads/files/test/resume.txt && \
         touch uploads/files/test/hr_specialist001_resume.txt && \
-        touch uploads/files/test/job_applicant001_resumt.txt && \
+        touch uploads/files/test/job_applicant001_resume.txt && \
         echo 'resume' > uploads/files/test/resume.txt && \
         echo 'hr specialist 001 resume' > uploads/files/test/hr_specialist001_resume.txt && \
         echo 'job applicant 001 resume' > uploads/files/test/job_applicant001_resume.txt && \
