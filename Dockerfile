@@ -20,5 +20,4 @@ CMD bash -c "mkdir uploads && \
         echo 'resume' > uploads/files/test/resume.txt && \
         echo 'hr specialist 001 resume' > uploads/files/test/hr_specialist001_resume.txt && \
         echo 'job applicant 001 resume' > uploads/files/test/job_applicant001_resume.txt && \
-        python3 ~/external-api/app.py && \
         java -jar target/researcher-metadata-0.0.1-SNAPSHOT.jar"
