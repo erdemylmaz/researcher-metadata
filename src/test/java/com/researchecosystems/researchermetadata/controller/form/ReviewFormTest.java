@@ -10,6 +10,7 @@ import com.researchecosystems.researchermetadata.model.enums.job_application.Job
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
+import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -37,6 +38,8 @@ public class ReviewFormTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
+    @Autowired
+    private JobApplicationFormRepository jobApplicationFormRepository;
 
     @Test
     public void given_HRToken_when_ApproveForm_then_StatusCodeIs200() {
@@ -95,6 +98,11 @@ public class ReviewFormTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
         assertEquals(formOwner.getJobApplicationStateName(), JobApplicationStateName.READY_SEND_CV);
+
+        jobApplicationFormRepository.save(form);
+        jobApplicationFormReviewRepository.save(review);
+        formOwner.setJobApplicationStateName(JobApplicationStateName.WAIT_FORM_ACCEPTANCE);
+        userRepository.save(formOwner);
     }
 
     @Test
@@ -155,6 +163,11 @@ public class ReviewFormTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
         assertEquals(formOwner.getJobApplicationStateName(), JobApplicationStateName.LONG_TERM_REJECTION_COOLDOWN);
+
+        jobApplicationFormRepository.save(form);
+        jobApplicationFormReviewRepository.save(review);
+        formOwner.setJobApplicationStateName(JobApplicationStateName.WAIT_FORM_ACCEPTANCE);
+        userRepository.save(formOwner);
     }
 
     @Test
