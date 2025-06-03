@@ -163,6 +163,11 @@ public class ReviewFormTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
         assertEquals(formOwner.getJobApplicationStateName(), JobApplicationStateName.LONG_TERM_REJECTION_COOLDOWN);
+
+        jobApplicationFormRepository.save(form);
+        jobApplicationFormReviewRepository.save(review);
+        formOwner.setJobApplicationStateName(JobApplicationStateName.WAIT_FORM_ACCEPTANCE);
+        userRepository.save(formOwner);
     }
 
     @Test
