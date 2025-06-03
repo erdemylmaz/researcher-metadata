@@ -79,7 +79,6 @@ deploy_to_remote:
     - ssh $EC2_USER@$EC2_HOST "echo '$CI_REGISTRY_PASSWORD' | docker login -u '$CI_REGISTRY_USER' --password-stdin '$CI_REGISTRY'"
     - ssh $EC2_USER@$EC2_HOST "docker compose -f /home/$EC2_USER/docker-compose.yml pull && docker compose -f /home/$EC2_USER/docker-compose.yml up -d --force-recreate"
     - ssh $EC2_USER@$EC2_HOST "docker logout '$CI_REGISTRY'"
-    - ssh $EC2_USER@$EC2_HOST "docker compose -f /home/$EC2_USER/docker-compose.yml pull && docker compose -f /home/$EC2_USER/docker-compose.yml up -d --force-recreate"
   only:
     - main
     - master
