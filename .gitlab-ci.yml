@@ -38,6 +38,11 @@ run_tests:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   stage: test
+  before_script:
+    - mkdir -p uploads/files/test
+    - echo 'resume' > uploads/files/test/resume.txt
+    - echo 'hr specialist 001 resume' > uploads/files/test/hr_specialist001_resume.txt
+    - echo 'job applicant 001 resume' > uploads/files/test/job_applicant001_resume.txt
   script:
     - ./mvnw test
   artifacts:
