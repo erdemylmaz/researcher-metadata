@@ -55,7 +55,9 @@ run_tests:
     - impl/ci-cd
 
 deploy_to_remote:
-  image: alpine/helm
+  image:
+    name: alpine/helm
+    entrypoint: [ "/bin/sh", "-c" ]
   stage: deploy
   before_script:
     - apk add --no-cache openssh-client
