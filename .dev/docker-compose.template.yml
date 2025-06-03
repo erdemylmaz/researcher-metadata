@@ -2,7 +2,7 @@ version: '3.8'
 
 services:
   app:
-    image: ${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG} # This will be the image pushed to GitLab Container Registry
+    image: "${CI_REGISTRY_IMAGE}:${CI_COMMIT_TAG}"
     container_name: spring-boot-app
     ports:
       - "8085:8085"
