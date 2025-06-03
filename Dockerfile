@@ -11,4 +11,10 @@ RUN ./mvnw clean install -DskipTests
 
 EXPOSE 8085
 
-CMD bash -c "python3 ~/external-api/app.py && java -jar target/researcher-metadata-0.0.1-SNAPSHOT.jar"
+CMD bash -c "mkdir uploads && mkdir uploads/files && \
+        mkdir uploads/files/test && \
+        touch uploads/files/test/resume.txt && \
+        touch uploads/files/test/hr_specialist001_resume.txt && \
+        touch uploads/files/test/job_applicant001_resumt.txt && \
+        python3 ~/external-api/app.py && \
+        java -jar target/researcher-metadata-0.0.1-SNAPSHOT.jar"
