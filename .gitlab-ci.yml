@@ -72,8 +72,6 @@ deploy_to_remote:
     - cd ..
     - scp -o StrictHostKeyChecking=no .dev/docker-compose.yml $EC2_USER@$EC2_HOST:/home/$EC2_USER/docker-compose.yml
     - ssh $EC2_USER@$EC2_HOST "docker compose -f /home/$EC2_USER/docker-compose.yml pull && docker compose -f /home/$EC2_USER/docker-compose.yml up -d --force-recreate"
-  tags:
-    - shell
   only:
     - main
     - master
