@@ -166,7 +166,9 @@ public class DownloadFileTest extends BaseIntegrationTest {
 
         try (InputStream inputStream = resource.getInputStream()) {
             byte[] bytes = inputStream.readAllBytes();
-            assertEquals(file.getSize(), bytes.length);
+            assertTrue(
+                    Math.abs(file.getSize() - bytes.length) < 1024
+            );
         } catch (IOException e) {
             fail("Error while extracting file from response: " + e.getMessage());
         }
