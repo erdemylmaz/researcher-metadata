@@ -20,8 +20,8 @@ INSERT INTO users (id, created_date, modified_date, email, password_encoded, rol
 INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('9fe91e41-cd6d-407b-ab8c-755bf8e8eece', now(), now(), 'admin002@researcher.com', '$2a$10$nvsIA4CGhjNmcLUknAl05OXzHLEplQpFtFqF8Qi5WaCDRVf/Nu0s6', 'ADMIN');
 INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('dfd044d3-07de-4a75-b689-6198ebd25bf3', now(), now(), 'admin003@researcher.com', '$2a$10$p1PzlIAIuc0fG5qj1QvInubkKbuYivKbZ2NQMIdhdfGtXeU8zt7y2', 'ADMIN');
 -- File Info
-INSERT INTO file_info (id, created_date, modified_date, name, title, path, size) VALUES ('e1237018-8c2b-4cf9-9cb4-77a264f76f0e', now(), now(), 'hr_specialist001_resume.txt', 'hr_specialist001_resume.txt', 'uploads/files/test/hr_specialist001_resume.txt', 3535);
-INSERT INTO file_info (id, created_date, modified_date, name, title, path, size) VALUES ('4a33a85d-3a93-46e3-9c40-e095022921ec', now(), now(), 'job_applicant001_resume.txt', 'job_applicant001_resume.txt', 'uploads/files/test/job_applicant001_resume.txt', 3535);
+INSERT INTO file_info (id, created_date, modified_date, name, title, path, size) VALUES ('e1237018-8c2b-4cf9-9cb4-77a264f76f0e', now(), now(), 'hr_specialist001_resume.txt', 'hr_specialist001_resume.txt', 'uploads/files/test/hr_specialist001_resume.txt', 24);
+INSERT INTO file_info (id, created_date, modified_date, name, title, path, size) VALUES ('4a33a85d-3a93-46e3-9c40-e095022921ec', now(), now(), 'job_applicant001_resume.txt', 'job_applicant001_resume.txt', 'uploads/files/test/job_applicant001_resume.txt', 24);
 -- File Association
 INSERT INTO file_association (id, created_date, modified_date, file_info_id, type, owner_id) VALUES ('e1237018-8c2b-4cf9-9cb4-77a264f76fab', now(), now(), 'e1237018-8c2b-4cf9-9cb4-77a264f76f0e', 'CV', '3ea6f600-8178-4df8-a3d7-f0e86d0f18b1');
 INSERT INTO file_association (id, created_date, modified_date, file_info_id, type, owner_id) VALUES ('4a33a85d-3a93-46e3-9c40-e095022921ab', now(), now(), '4a33a85d-3a93-46e3-9c40-e095022921ec', 'CV', '5eda4acb-6637-45c9-884e-789dbd6c7ee7');
