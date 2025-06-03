@@ -1,40 +1,37 @@
 variables:
-  # Define common variables
   MAVEN_CLI_OPTS: "-s .m2/settings.xml --batch-mode"
   MAVEN_OPTS: "-Dmaven.repo.local=.m2/repository"
 
 cache:
   paths:
-    - .m2/repository/ # Cache Maven dependencies
+    - .m2/repository/
 stages:
   - build
   - test
   - deploy
 
-# Shared setup for Docker in CI/CD
 .docker_build_template: &docker_build_definition
-  image: docker:latest # Use Docker image for Docker commands
+  image: docker:latest
   services:
-    - docker:dind # Enable Docker in Docker
+    - docker:dind
   before_script:
-    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY # Log in to GitLab Container Registry
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
 
 build_image:
-  <<: *docker_build_definition # Inherit Docker setup
+  <<: *docker_build_definition
   stage: build
   script:
-    - docker build -t $CI_REGISTRY_IMAGE:CI_COMMIT_REF_SLUG . # Build the image
-    - docker push $CI_REGISTRY_IMAGE:CI_COMMIT_REF_SLUG # Push the image to GitLab Container Registry
+    - docker build -t $CI_REGISTRY_IMAGE:CI_COMMIT_REF_SLUG .
+    - docker push $CI_REGISTRY_IMAGE:CI_COMMIT_REF_SLUG
   tags:
-    - gitlab-org-docker # Use a GitLab Runner with Docker capabilities (if you have specific tags)
-  # Only run on pushes to master/main branch (or whatever your main branch is)
+    - gitlab-org-docker
   only:
     - main
     - master
     - impl/ci-cd
 
 run_tests:
-  image: openjdk:17-jdk-slim # Use Java image for running tests
+  image: openjdk:17-jdk-slim
   services:
     - docker:dind
   variables:
@@ -42,39 +39,36 @@ run_tests:
     DOCKER_TLS_CERTDIR: ""
   stage: test
   script:
-    - ./mvnw test # Run your Spring Boot tests (adjust for Gradle if needed)
+    - ./mvnw test
   artifacts:
     reports:
       junit:
-        - target/surefire-reports/TEST-*.xml # Collect test reports
+        - target/surefire-reports/TEST-*.xml
   only:
     - main
     - master
     - impl/ci-cd
 
 deploy_to_remote:
-  image: alpine/helm # alpine image is small and contains envsubst and openssh-client
+  image: alpine/helm
   stage: deploy
   before_script:
-    - apk add --no-cache openssh-client # Install SSH client
-    - eval $(ssh-agent -s) # Start SSH agent
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - # Add private key from variable
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh
     - chmod 700 ~/.ssh
-    - ssh-keyscan $EC2_HOST >> ~/.ssh/known_hosts # Add host to known_hosts to avoid prompts
+    - ssh-keyscan $EC2_HOST >> ~/.ssh/known_hosts
     - chmod 644 ~/.ssh/known_hosts
-    - set -x # Enable verbose output for debugging
+    - set -x
   script:
-    # Create docker-compose.yml from template with environment variables
     - cd .dev
     - envsubst < docker-compose.template.yml > docker-compose.yml
     - cd ..
-    # Copy docker-compose.yml to remote machine
-    - scp -o StrictHostKeyChecking=no .dev/docker-compose.yml $EC2_USER@$EC2_HOST:/home/$EC2_USER/docker-compose.yml # Adjust path if needed
-    # Run docker-compose on remote machine
-    - ssh $EC2_USER@$EC2_HOST "docker compose -f /home/$EC2_USER/docker-compose.yml pull && docker compose -f /home/$EC2_USER/docker-compose.yml up -d --force-recreate" # Adjust path if needed
+    - scp -o StrictHostKeyChecking=no .dev/docker-compose.yml $EC2_USER@$EC2_HOST:/home/$EC2_USER/docker-compose.yml
+    - ssh $EC2_USER@$EC2_HOST "docker compose -f /home/$EC2_USER/docker-compose.yml pull && docker compose -f /home/$EC2_USER/docker-compose.yml up -d --force-recreate"
   tags:
-    - shell # Or any runner tag that can execute SSH commands
+    - shell
   only:
     - main
     - master
