@@ -55,7 +55,6 @@ run_tests:
     - ssh $EC2_USER@$EC2_HOST "nohup python3 ~/external-api/app.py > flask.log 2>&1 &"
   script:
     - ./mvnw test
-    - ssh $EC2_USER@$EC2_HOST "pkill -f 'python3 ~/external-api/app.py' || true"
   artifacts:
     reports:
       junit:
@@ -83,7 +82,6 @@ deploy_to_remote:
     - chmod 644 ~/.ssh/known_hosts
     - set -x
   script:
-    - ssh $EC2_USER@$EC2_HOST "nohup python3 ~/external-api/app.py > flask.log 2>&1 &"
     - cd .dev
     - envsubst < docker-compose.template.yml > docker-compose.yml
     - cd ..
