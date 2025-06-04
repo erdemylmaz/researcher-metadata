@@ -43,6 +43,16 @@ run_tests:
     - echo 'resume' > uploads/files/test/resume.txt
     - echo 'hr specialist 001 resume' > uploads/files/test/hr_specialist001_resume.txt
     - echo 'job applicant 001 resume' > uploads/files/test/job_applicant001_resume.txt
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > /tmp/ssh_key
+    - chmod 600 /tmp/ssh_key
+    - ssh-add /tmp/ssh_key
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $EC2_HOST >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+    - ssh $EC2_USER@$EC2_HOST "python3 ~/external-api/app.py &"
   script:
     - ./mvnw test
   artifacts:
