@@ -55,7 +55,7 @@ run_tests:
     - ssh $EC2_USER@$EC2_HOST "nohup python3 ~/external-api/app.py > flask.log 2>&1 &"
   script:
     - ./mvnw test
-    - ssh $EC2_USER@$EC2_HOST "pkill -f 'python3 ~/external-api/app.py'"
+    - ssh $EC2_USER@$EC2_HOST "pkill -f 'python3 ~/external-api/app.py' || true"
   artifacts:
     reports:
       junit:
