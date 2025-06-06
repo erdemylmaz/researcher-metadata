@@ -1,10 +1,12 @@
 package com.researchecosystems.researchermetadata.controller.metadata_registry;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
+import com.researchecosystems.researchermetadata.config.PaginationConfig;
 import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
+import com.researchecosystems.researchermetadata.model.response.PageResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -13,6 +15,10 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
@@ -32,6 +38,8 @@ public class GetAllMetadataRegistryTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
+    @Autowired
+    private PaginationConfig paginationConfig;
 
     @Test
     public void given_EditorToken_when_GetAllMetadataRegistry_then_StatusCodeIs200() {
@@ -96,12 +104,24 @@ public class GetAllMetadataRegistryTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
+        Sort.Direction direction = paginationConfig
+                .getDefaultSortDirection().equalsIgnoreCase("desc")
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(
+                paginationConfig.getDefaultPageNumber(),
+                paginationConfig.getDefaultPageSize(),
+                Sort.by(direction, paginationConfig.getDefaultSortBy()));
+
+        Page<MetadataRegistry> metadataRegistryPage = metadataRegistryRepository
+                .findAll(pageable);
+
         // When
         HttpHeaders requestHeaders = new HttpHeaders();
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<MetadataRegistry>> response = getRestTemplate().exchange(
+        final ResponseEntity<PageResponse<MetadataRegistry>> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-registry",
                 HttpMethod.GET,
                 request,
@@ -112,12 +132,12 @@ public class GetAllMetadataRegistryTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        List<MetadataRegistry> registries = response.getBody();
+        PageResponse<MetadataRegistry> registries = response.getBody();
         assertNotNull(registries);
 
         assertEquals(
-                metadataRegistryRepository.findAll().size(),
-                registries.size()
+                metadataRegistryPage.getTotalElements(),
+                registries.getTotalElements()
         );
     }
 

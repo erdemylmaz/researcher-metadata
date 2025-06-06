@@ -1,0 +1,5 @@
+pagination:
+  default-page-size: ${DEFAULT_PAGE_SIZE}
+  default-page-number: ${DEFAULT_PAGE_NUMBER}
+  default-sort-by: ${DEFAULT_SORT_BY}
+  default-sort-direction: ${DEFAULT_SORT_DIRECTION}

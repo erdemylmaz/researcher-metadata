@@ -1,12 +1,14 @@
 package com.researchecosystems.researchermetadata.controller.form;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
+import com.researchecosystems.researchermetadata.config.PaginationConfig;
 import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.model.response.PageResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
@@ -16,6 +18,10 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
@@ -34,6 +40,8 @@ public class GetAllFormsTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private JobApplicationFormRepository jobApplicationFormRepository;
+    @Autowired
+    private PaginationConfig paginationConfig;
 
     @Test
     public void given_JobApplicantToken_when_GetAllForms_then_StatusCodeIs200() {
@@ -98,12 +106,21 @@ public class GetAllFormsTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
+        Sort.Direction direction = paginationConfig
+                .getDefaultSortDirection().equalsIgnoreCase("desc")
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(
+                paginationConfig.getDefaultPageNumber(),
+                paginationConfig.getDefaultPageSize(),
+                Sort.by(direction, paginationConfig.getDefaultSortBy()));
+
         // When
         HttpHeaders requestHeaders = new HttpHeaders();
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<JobApplicationFormResponse>> response = getRestTemplate().exchange(
+        final ResponseEntity<PageResponse<JobApplicationFormResponse>> response = getRestTemplate().exchange(
                 baseUrl + "/form",
                 HttpMethod.GET,
                 request,
@@ -114,23 +131,22 @@ public class GetAllFormsTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        List<JobApplicationFormResponse> files = response.getBody();
+        PageResponse<JobApplicationFormResponse> files = response.getBody();
         assertNotNull(files);
 
         if (user.getRole().equals(UserRole.JOB_APPLICANT)) {
-            List<JobApplicationForm> userForms = jobApplicationFormRepository
-                    .findAllByOwnerIdOrderByCreatedDateDesc(user.getId());
+            Page<JobApplicationForm> userFormsPage = jobApplicationFormRepository.findAllByOwnerIdOrderByCreatedDateDesc(user.getId(), pageable);
 
-            assertEquals(files.size(), userForms.size());
-            for(JobApplicationFormResponse responseFile: files) {
+            assertEquals(files.getTotalElements(), userFormsPage.getTotalElements());
+            for(JobApplicationFormResponse responseFile: files.getContent()) {
                 assertEquals(responseFile.getOwner().getId(), user.getId());
             }
         } else {
+            Page<JobApplicationForm> formsPage = jobApplicationFormRepository.findAll(pageable);
+
             assertEquals(
-                    jobApplicationFormRepository
-                            .findAll()
-                            .size(),
-                    files.size()
+                    formsPage.getTotalElements(),
+                    files.getTotalElements()
             );
         }
     }

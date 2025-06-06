@@ -25,10 +25,10 @@ public class FileController {
 
     @GetMapping("")
     public Page<FileResponse> listAll(
-            @RequestParam(defaultValue = "${pagination.default-page-number}") int page,
-            @RequestParam(defaultValue = "${pagination.default-page-size}") int size,
-            @RequestParam(defaultValue = "${pagination.default-sort-by}") String sortBy,
-            @RequestParam(defaultValue = "${pagination.default-sort-direction}") String sortDir
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "id") String sortBy,
+            @RequestParam(defaultValue = "desc") String sortDir
     ) {
         Sort.Direction direction = sortDir.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
         Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
