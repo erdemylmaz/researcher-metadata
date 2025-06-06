@@ -16,6 +16,9 @@ import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -34,7 +37,7 @@ public class FileService {
     private final JobApplicationFileService cvService;
     private final FileAssociationRepository fileAssociationRepository;
 
-    public List<FileResponse> listAll() {
+    public Page<FileResponse> listAll(Pageable pageable) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -48,11 +51,13 @@ public class FileService {
         );
 
         if (user.getRole().hasPermission(allPermission)) {
-            return fileRepository
-                    .findAll()
+            Page<FileInfo> filePage = fileRepository.findAll(pageable);
+            List<FileResponse> fileResponses = filePage
+                    .getContent()
                     .stream()
                     .map(cvMapper::toResponse)
                     .collect(Collectors.toList());
+            return new PageImpl<>(fileResponses, pageable, filePage.getTotalElements());
         }
 
         Permission selfPermission = Permission.of(
@@ -65,8 +70,9 @@ public class FileService {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
-        return fileAssociationRepository
-                .findAllByOwnerId(user.getId())
+        Page<FileAssociation> associationsPage = fileAssociationRepository.findAllByOwnerId(user.getId(), pageable);
+        List<FileResponse> fileResponses = associationsPage
+                .getContent()
                 .stream()
                 .map(association -> cvMapper.toResponse(
                                 fileRepository
@@ -77,6 +83,7 @@ public class FileService {
                         )
                 )
                 .collect(Collectors.toList());
+        return new PageImpl<>(fileResponses, pageable, associationsPage.getTotalElements());
     }
 
     public FileResponse getFile(String fileId) {

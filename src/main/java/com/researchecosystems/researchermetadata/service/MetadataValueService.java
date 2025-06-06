@@ -15,6 +15,9 @@ import com.researchecosystems.researchermetadata.repository.MetadataValueReposit
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.mapper.MetadataValueMapper;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -158,7 +161,7 @@ public class MetadataValueService {
         );
     }
 
-    public List<MetadataValueResponse> getResearcherMetadata(String researcherId) {
+    public Page<MetadataValueResponse> getResearcherMetadata(String researcherId, Pageable pageable) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -175,12 +178,14 @@ public class MetadataValueService {
             if (!userRepository.findById(researcherId).isPresent()) {
                 throw BusinessExceptions.USER_NOT_FOUND;
             }
-
-            return metadataValueRepository
-                    .findAllByOwnerId(researcherId)
+            Page<MetadataValue> metadataValuePage = metadataValueRepository.findAllByOwnerId(researcherId, pageable);
+            List<MetadataValueResponse> metadataValueResponses = metadataValuePage
+                    .getContent()
                     .stream()
                     .map(metadataValueMapper::toResponse)
                     .collect(Collectors.toList());
+
+            return new PageImpl<>(metadataValueResponses, pageable, metadataValuePage.getTotalElements());
         }
 
         Permission selfPermission = Permission.of(
@@ -201,14 +206,17 @@ public class MetadataValueService {
             throw BusinessExceptions.USER_NOT_FOUND;
         }
 
-        return metadataValueRepository
-                .findAllByOwnerId(user.getId())
+        Page<MetadataValue> metadataValuePage = metadataValueRepository.findAllByOwnerId(user.getId(), pageable);
+        List<MetadataValueResponse> metadataValueResponses = metadataValuePage
+                .getContent()
                 .stream()
                 .map(metadataValueMapper::toResponse)
                 .collect(Collectors.toList());
+
+        return new PageImpl<>(metadataValueResponses, pageable, metadataValuePage.getTotalElements());
     }
 
-    public List<MetadataValueResponse> getResearcherMetadataFilteredByRegistryId(String registryId) {
+    public Page<MetadataValueResponse> getResearcherMetadataFilteredByRegistryId(String registryId, Pageable pageable) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -231,10 +239,13 @@ public class MetadataValueService {
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
                 );
 
-        return metadataValueRepository
-                .findAllByRegistryId(registry.getId())
+        Page<MetadataValue> metadataValuePage = metadataValueRepository.findAllByRegistryId(registry.getId(), pageable);
+        List<MetadataValueResponse> metadataValueResponses = metadataValuePage
+                .getContent()
                 .stream()
                 .map(metadataValueMapper::toResponse)
                 .collect(Collectors.toList());
+
+        return new PageImpl<>(metadataValueResponses, pageable, metadataValuePage.getTotalElements());
     }
 }

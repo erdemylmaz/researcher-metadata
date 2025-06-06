@@ -10,4 +10,5 @@ spring:
       swagger,
       file,
       external_api,
-      job_application
+      job_application,
+      pagination
