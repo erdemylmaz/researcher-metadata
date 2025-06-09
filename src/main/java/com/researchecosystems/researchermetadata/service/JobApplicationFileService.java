@@ -21,6 +21,7 @@ import com.researchecosystems.researchermetadata.repository.JobApplicationFileIn
 import com.researchecosystems.researchermetadata.repository.JobApplicationFileReviewRepository;
 import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
+import com.researchecosystems.researchermetadata.service.helper.PermissionService;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import lombok.AllArgsConstructor;
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,6 +44,7 @@ public class JobApplicationFileService {
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
     private final FileMapper fileMapper;
     private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
+    private final PermissionService permissionService;
 
     public FileResponse upload(MultipartFile file, User user) {
         if (!user.getRole().equals(UserRole.JOB_APPLICANT)) {
@@ -63,28 +66,22 @@ public class JobApplicationFileService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.CV,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if(!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             return jobApplicationFileInfoRepository
                     .findAll()
                     .stream()
                     .map(jobApplicationFileInfoMapper::toResponse)
                     .collect(Collectors.toList());
-        }
-
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.CV,
-                PermissionScope.SELF
-        );
-
-        if(!user.getRole().hasPermission(selfPermission)) {
-           throw BusinessExceptions.UNAUTHORIZED;
         }
 
         return jobApplicationFileInfoRepository
@@ -103,12 +100,6 @@ public class JobApplicationFileService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission permission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.CV,
-                PermissionScope.ALL
-        );
-
         JobApplicationFileInfo jobApplicationFileInfo = jobApplicationFileInfoRepository
                 .findById(
                         jobApplicationFileId
@@ -117,19 +108,19 @@ public class JobApplicationFileService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
 
-        if (user.getRole().hasPermission(permission)) {
-            return jobApplicationFileInfoMapper
-                    .toResponse(jobApplicationFileInfo);
-        }
-
-        Permission selfPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.CV,
-                PermissionScope.SELF
+                user
         );
 
-        if (!user.getRole().hasPermission(selfPermission)) {
+        if(!grantedAccessScope.isPresent()) {
             throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
+            return jobApplicationFileInfoMapper
+                    .toResponse(jobApplicationFileInfo);
         }
 
         if (!jobApplicationFileInfo.getFileAssociation().getOwner().getId().equals(user.getId())) {

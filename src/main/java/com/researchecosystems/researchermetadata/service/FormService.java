@@ -18,13 +18,13 @@ import com.researchecosystems.researchermetadata.model.response.job_application.
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
 import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
-import com.researchecosystems.researchermetadata.repository.UserRepository;
-import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
+import com.researchecosystems.researchermetadata.service.helper.PermissionService;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,6 +36,7 @@ public class FormService {
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
+    private final PermissionService permissionService;
 
     public JobApplicationFormResponse submitForm(JobApplicationFormRequest formRequest) {
         User user = authenticationService
@@ -56,28 +57,22 @@ public class FormService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.FORM,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if (!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             return jobApplicationFormRepository
                     .findAll()
                     .stream()
                     .map(jobApplicationFormMapper::toResponse)
                     .collect(Collectors.toList());
-        }
-
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.FORM,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
         }
 
         return jobApplicationFormRepository
@@ -94,13 +89,17 @@ public class FormService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.FORM,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if (!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             return jobApplicationFormMapper
                     .toResponse(
                             jobApplicationFormRepository
@@ -109,16 +108,6 @@ public class FormService {
                                             () -> BusinessExceptions.JOB_APPLICATION_FORM_NOT_FOUND
                                     )
                     );
-        }
-
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.FORM,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
         }
 
         JobApplicationForm form = jobApplicationFormRepository
