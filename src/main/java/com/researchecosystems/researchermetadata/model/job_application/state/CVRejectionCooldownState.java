@@ -5,6 +5,7 @@ import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.exception.CooldownExceptions;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationStateFactory;
@@ -36,10 +37,8 @@ public class CVRejectionCooldownState extends JobApplicationState {
 
         if (timeElapsedSinceRejection < jobApplicationConfig.getFirstRejectionWaitTimeMs()) {
             long remainingTime = jobApplicationConfig.getFirstRejectionWaitTimeMs() - timeElapsedSinceRejection;
-            BusinessException exception = BusinessExceptions.CV_COOLDOWN_EXCEPTION;
-            exception.setCooldownDuration(remainingTime);
 
-            throw exception;
+            throw CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(remainingTime);
         }
 
         userJobApplicationInfo.setJobApplicationStateName(

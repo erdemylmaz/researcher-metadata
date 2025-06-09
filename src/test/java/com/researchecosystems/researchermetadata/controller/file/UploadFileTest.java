@@ -4,6 +4,7 @@ import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.CooldownErrorDTO;
+import com.researchecosystems.researchermetadata.exception.CooldownExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
@@ -383,11 +384,11 @@ public class UploadFileTest extends BaseIntegrationTest {
             assertNotNull(errorDto);
 
             assertEquals(
-                    BusinessExceptions.CV_COOLDOWN_EXCEPTION.getMessage(),
+                    CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(System.currentTimeMillis()).getMessage(),
                     errorDto.getMessage()
             );
             assertEquals(
-                    BusinessExceptions.CV_COOLDOWN_EXCEPTION.getStatusCode(),
+                    CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(System.currentTimeMillis()).getStatusCode(),
                     response.getStatusCode().value()
             );
             assertTrue(errorDto.getCooldownDuration() > 0);

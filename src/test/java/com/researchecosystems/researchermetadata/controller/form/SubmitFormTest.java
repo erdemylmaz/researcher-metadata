@@ -5,6 +5,7 @@ import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.CooldownErrorDTO;
+import com.researchecosystems.researchermetadata.exception.CooldownExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.enums.job_application.EducationLevel;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
@@ -242,7 +243,7 @@ public class SubmitFormTest extends BaseIntegrationTest {
         assertNotNull(errorDTO);
 
         assertEquals(
-                BusinessExceptions.FORM_COOLDOWN_EXCEPTION.getStatusCode(),
+                CooldownExceptions.FORM_COOLDOWN_EXCEPTION.apply(System.currentTimeMillis()).getStatusCode(),
                 errorDTO.getStatus()
         );
         assertEquals(
