@@ -27,8 +27,9 @@ import java.nio.file.Paths;
 @AllArgsConstructor
 public class ReadySendCVState extends JobApplicationState {
     private final User user;
+    private final UserJobApplicationInfo userJobApplicationInfo;
     private final FileRepository fileRepository;
-    private final UserRepository userRepository;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
     private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
@@ -73,10 +74,10 @@ public class ReadySendCVState extends JobApplicationState {
         fileAssociation.setOwner(user);
         fileAssociationRepository.save(fileAssociation);
 
-        user.setJobApplicationStateName(
+        userJobApplicationInfo.setJobApplicationStateName(
                 JobApplicationStateName.WAIT_CV_ACCEPTANCE
         );
-        userRepository.save(user);
+        userJobApplicationInfoRepository.save(userJobApplicationInfo);
 
         JobApplicationFileInfo jobApplicationFileInfo = new JobApplicationFileInfo();
         jobApplicationFileInfo.setFileInfo(fileInfo);

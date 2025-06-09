@@ -2,6 +2,7 @@ package com.researchecosystems.researchermetadata.controller.form;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.CooldownErrorDTO;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
@@ -10,6 +11,7 @@ import com.researchecosystems.researchermetadata.model.enums.job_application.Job
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.job_application.JobApplicationFormRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
+import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,8 @@ public class SubmitFormTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private TokenService tokenService;
+    @Autowired
+    private UserJobApplicationInfoRepository userJobApplicationInfoRepository;
 
     @Test
     public void given_JobApplicantToken_when_SubmitFormOnReadySendFormState_then_StatusCodeIs200() {
@@ -152,7 +156,9 @@ public class SubmitFormTest extends BaseIntegrationTest {
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
-        assertEquals(formOwner.getJobApplicationStateName(), JobApplicationStateName.WAIT_FORM_ACCEPTANCE);
+        UserJobApplicationInfo formOwnerJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(formOwner.getId());
+        assertEquals(formOwnerJobApplicationInfo.getJobApplicationStateName(), JobApplicationStateName.READY_SEND_CV);
     }
 
     private void given_AuthorizedToken_when_SubmitFormOnInvalidState_then_StatusCodeIs422(String email) {

@@ -26,6 +26,7 @@ public class MockDataService {
     private final UserRepository userRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
 
     @PostConstruct
     public void init() {
@@ -60,8 +61,14 @@ public class MockDataService {
         String passwordEncoded = passwordEncoder.encode(password);
 
         user.setPasswordEncoded(passwordEncoded);
-        user.setJobApplicationStateName(stateName);
         user = userRepository.save(user);
+        UserJobApplicationInfo userJobApplicationInfo = new UserJobApplicationInfo(
+                user,
+                stateName,
+                0,
+                "",
+                ""
+        );
         System.out.println(userToSQL(user));
 
         JobApplicationForm mockForm;
@@ -180,13 +187,15 @@ public class MockDataService {
     }
 
     private String userToSQL(User user) {
+        UserJobApplicationInfo userJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(user.getId());
         return String.format(
                 "INSERT INTO users (id, created_date, modified_date, email, password_encoded, role, job_application_state_name) VALUES ('%s', now(), now(), '%s', '%s', '%s', '%s');",
                 user.getId(),
                 user.getEmail(),
                 user.getPasswordEncoded(),
                 user.getRole(),
-                user.getJobApplicationStateName()
+                userJobApplicationInfo.getJobApplicationStateName()
         );
     }
 

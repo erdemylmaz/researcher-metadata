@@ -19,9 +19,10 @@ import java.util.List;
 @AllArgsConstructor
 public class LongTermRejectionCooldownState extends JobApplicationState {
     private final User user;
+    private final UserJobApplicationInfo userJobApplicationInfo;
     private final JobApplicationStateFactory jobApplicationStateFactory;
     private final JobApplicationConfig jobApplicationConfig;
-    private final UserRepository userRepository;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
     private final JobApplicationFormRepository jobApplicationFormRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
@@ -42,12 +43,13 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
             throw exception;
         }
 
-        user.setJobApplicationStateName(
+        userJobApplicationInfo.setJobApplicationStateName(
                 JobApplicationStateName.READY_SEND_FORM
         );
+        userJobApplicationInfoRepository.save(userJobApplicationInfo);
         JobApplicationState newState = jobApplicationStateFactory
                 .createState(
-                        userRepository.save(user)
+                        user
                 );
 
         return newState.handleSendForm(request);

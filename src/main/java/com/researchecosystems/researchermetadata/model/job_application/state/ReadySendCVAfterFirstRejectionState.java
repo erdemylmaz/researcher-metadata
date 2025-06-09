@@ -27,21 +27,17 @@ import java.nio.file.Paths;
 @AllArgsConstructor
 public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     private final User user;
+    private final UserJobApplicationInfo userJobApplicationInfo;
     private final FileMapper fileMapper;
     private final FileRepository fileRepository;
-    private final UserRepository userRepository;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
     private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_FORM_SEND_COMPLETED_FORM_STAGE;
-        exception.setMessage(
-                "You can't send form now. Because you already completed FORM stage."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND_COMPLETED_FORM_STAGE;
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
@@ -77,10 +73,10 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
         fileAssociation.setOwner(user);
         fileAssociationRepository.save(fileAssociation);
 
-        user.setJobApplicationStateName(
+        userJobApplicationInfo.setJobApplicationStateName(
                 JobApplicationStateName.CV_REJECTION_COOLDOWN
         );
-        userRepository.save(user);
+        userJobApplicationInfoRepository.save(userJobApplicationInfo);
 
         JobApplicationFileInfo jobApplicationFileInfo = new JobApplicationFileInfo();
         jobApplicationFileInfo.setFileInfo(fileInfo);

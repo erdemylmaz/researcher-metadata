@@ -3,6 +3,7 @@ package com.researchecosystems.researchermetadata.service;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileReview;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
@@ -18,6 +19,7 @@ import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFileInfoRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFileReviewRepository;
+import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
@@ -39,6 +41,7 @@ public class JobApplicationFileService {
     private final UserService userService;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
     private final FileMapper fileMapper;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
 
     public FileResponse upload(MultipartFile file, User user) {
         if (!user.getRole().equals(UserRole.JOB_APPLICANT)) {
@@ -174,10 +177,12 @@ public class JobApplicationFileService {
         }
 
         User cvOwner = jobApplicationFileInfo.getFileAssociation().getOwner();
+        UserJobApplicationInfo cvOwnerJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(cvOwner.getId());
 
-        if (!(cvOwner.getJobApplicationStateName().equals(
+        if (!(cvOwnerJobApplicationInfo.getJobApplicationStateName().equals(
                 JobApplicationStateName.WAIT_CV_ACCEPTANCE
-        ) || cvOwner.getJobApplicationStateName().equals(
+        ) || cvOwnerJobApplicationInfo.getJobApplicationStateName().equals(
                 JobApplicationStateName.WAIT_CV_ACCEPTANCE_AFTER_FIRST_REJECTION
         )
         )) {
@@ -200,26 +205,30 @@ public class JobApplicationFileService {
 
         switch (status) {
             case APPROVED:
-                cvOwner.setJobApplicationStateName(
+                cvOwnerJobApplicationInfo.setJobApplicationStateName(
                         JobApplicationStateName.COMPLETED
                 );
                 userService.convertJobApplicantIntoResearcher(cvOwner);
                 break;
             case REJECTED:
-                if (cvOwner.getJobApplicationStateName().equals(
+                if (cvOwnerJobApplicationInfo.getJobApplicationStateName().equals(
                         JobApplicationStateName.WAIT_CV_ACCEPTANCE
                 )) {
-                    cvOwner.setJobApplicationStateName(
+                    cvOwnerJobApplicationInfo.setJobApplicationStateName(
                             JobApplicationStateName.CV_REJECTION_COOLDOWN
                     );
                 } else {
-                    cvOwner.setJobApplicationStateName(
+                    cvOwnerJobApplicationInfo.setJobApplicationStateName(
                             JobApplicationStateName.LONG_TERM_REJECTION_COOLDOWN
                     );
                 }
+                cvOwnerJobApplicationInfo.setLastRejectionTime(System.currentTimeMillis());
+                cvOwnerJobApplicationInfo.setLastRejectionType("JobApplicationFile");
+                cvOwnerJobApplicationInfo.setRejectionReason(body.getMessage());
                 break;
         }
         userRepository.save(cvOwner);
+        userJobApplicationInfoRepository.save(cvOwnerJobApplicationInfo);
 
         return jobApplicationFileInfoMapper
                 .toResponse(jobApplicationFileInfo);

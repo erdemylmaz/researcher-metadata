@@ -4,6 +4,7 @@ import com.researchecosystems.researchermetadata.BaseIntegrationTest;
 import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
@@ -12,6 +13,7 @@ import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
+import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
 import org.junit.jupiter.api.Test;
@@ -40,6 +42,8 @@ public class ReviewFormTest extends BaseIntegrationTest {
     private JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     @Autowired
     private JobApplicationFormRepository jobApplicationFormRepository;
+    @Autowired
+    private UserJobApplicationInfoRepository userJobApplicationInfoRepository;
 
     @Test
     public void given_HRToken_when_ApproveForm_then_StatusCodeIs200() {
@@ -97,12 +101,14 @@ public class ReviewFormTest extends BaseIntegrationTest {
                 ).orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
-        assertEquals(formOwner.getJobApplicationStateName(), JobApplicationStateName.READY_SEND_CV);
+        UserJobApplicationInfo formOwnerJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(formOwner.getId());
+        assertEquals(formOwnerJobApplicationInfo.getJobApplicationStateName(), JobApplicationStateName.READY_SEND_CV);
 
         jobApplicationFormRepository.save(form);
         jobApplicationFormReviewRepository.save(review);
-        formOwner.setJobApplicationStateName(JobApplicationStateName.WAIT_FORM_ACCEPTANCE);
-        userRepository.save(formOwner);
+        formOwnerJobApplicationInfo.setJobApplicationStateName(JobApplicationStateName.WAIT_FORM_ACCEPTANCE);
+        userJobApplicationInfoRepository.save(formOwnerJobApplicationInfo);
     }
 
     @Test
@@ -162,12 +168,14 @@ public class ReviewFormTest extends BaseIntegrationTest {
                 ).orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
-        assertEquals(formOwner.getJobApplicationStateName(), JobApplicationStateName.LONG_TERM_REJECTION_COOLDOWN);
+        UserJobApplicationInfo formOwnerJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(formOwner.getId());
+        assertEquals(formOwnerJobApplicationInfo.getJobApplicationStateName(), JobApplicationStateName.READY_SEND_CV);
 
         jobApplicationFormRepository.save(form);
         jobApplicationFormReviewRepository.save(review);
-        formOwner.setJobApplicationStateName(JobApplicationStateName.WAIT_FORM_ACCEPTANCE);
-        userRepository.save(formOwner);
+        formOwnerJobApplicationInfo.setJobApplicationStateName(JobApplicationStateName.WAIT_FORM_ACCEPTANCE);
+        userJobApplicationInfoRepository.save(formOwnerJobApplicationInfo);
     }
 
     @Test

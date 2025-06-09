@@ -4,6 +4,7 @@ import com.researchecosystems.researchermetadata.config.JobApplicationConfig;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileReview;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
@@ -14,6 +15,7 @@ import com.researchecosystems.researchermetadata.model.response.job_application.
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFileInfoRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFileReviewRepository;
+import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
@@ -23,9 +25,10 @@ import java.util.List;
 @AllArgsConstructor
 public class CVRejectionCooldownState extends JobApplicationState {
     private final User user;
+    private final UserJobApplicationInfo userJobApplicationInfo;
     private final JobApplicationStateFactory jobApplicationStateFactory;
     private final JobApplicationConfig jobApplicationConfig;
-    private final UserRepository userRepository;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
 
@@ -45,12 +48,13 @@ public class CVRejectionCooldownState extends JobApplicationState {
             throw exception;
         }
 
-        user.setJobApplicationStateName(
+        userJobApplicationInfo.setJobApplicationStateName(
                 JobApplicationStateName.READY_SEND_CV_AFTER_FIRST_REJECTION
         );
+        userJobApplicationInfoRepository.save(userJobApplicationInfo);
         JobApplicationState newState = jobApplicationStateFactory
                 .createState(
-                        userRepository.save(user)
+                        user
                 );
 
         return newState.handleSendCV(file);
