@@ -9,4 +9,6 @@ import java.util.Optional;
 @Repository
 public interface MetadataRegistryRepository extends JpaRepository<MetadataRegistry, String> {
     Optional<MetadataRegistry> findByName(String name);
+
+    MetadataRegistry findFirstByNameNot(String name);
 }
