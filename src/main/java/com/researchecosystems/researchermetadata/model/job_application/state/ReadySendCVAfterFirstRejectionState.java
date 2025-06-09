@@ -13,6 +13,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.*;
+import com.researchecosystems.researchermetadata.service.JobApplicationFileService;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import lombok.AllArgsConstructor;
@@ -33,6 +34,7 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
+    private final JobApplicationFileService jobApplicationFileService;
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
@@ -40,9 +42,6 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        FileInfo fileInfo = fileMapper
-                .toEntity(file);
-
         Permission permission = Permission.of(
                 PermissionAction.CREATE,
                 PermissionResource.CV,
@@ -53,39 +52,21 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
-        try {
-            Path destination = Paths.get(fileInfo.getPath());
-            Files.createDirectories(destination.getParent());
-
-            Files.copy(
-                    file.getInputStream(),
-                    destination
-            );
-        } catch (IOException e) {
-            throw BusinessExceptions.UPLOAD_ERROR;
-        }
-
+        FileInfo fileInfo = fileMapper
+                .toEntity(file);
         fileInfo = fileRepository.save(fileInfo);
-        FileAssociation fileAssociation = new FileAssociation();
-        fileAssociation.setFileInfo(fileInfo);
-        fileAssociation.setType(FileType.CV);
-        fileAssociation.setOwner(user);
-        fileAssociationRepository.save(fileAssociation);
+
+        jobApplicationFileService.saveFileToSystem(file, fileInfo.getPath());
+
+        JobApplicationFileInfo jobApplicationFileInfo = jobApplicationFileService.createJobApplicationFileInfo(
+                user,
+                fileInfo
+        );
 
         userJobApplicationInfo.setJobApplicationStateName(
                 JobApplicationStateName.CV_REJECTION_COOLDOWN
         );
         userJobApplicationInfoRepository.save(userJobApplicationInfo);
-
-        JobApplicationFileInfo jobApplicationFileInfo = new JobApplicationFileInfo();
-        jobApplicationFileInfo.setFileInfo(fileInfo);
-        jobApplicationFileInfo.setFileAssociation(fileAssociation);
-        jobApplicationFileInfoRepository.save(jobApplicationFileInfo);
-
-        JobApplicationFileReview review = new JobApplicationFileReview();
-        review.setJobApplicationFileInfo(jobApplicationFileInfo);
-        review.setStatus(ReviewStatus.WAITING_FOR_ACCEPTANCE);
-        jobApplicationFileReviewRepository.save(review);
 
         return jobApplicationFileInfoMapper
                 .toResponse(
