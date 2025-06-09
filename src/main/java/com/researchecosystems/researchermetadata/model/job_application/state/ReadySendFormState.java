@@ -59,11 +59,6 @@ public class ReadySendFormState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
-        exception.setMessage(
-                "You have to complete FORM part to send CV."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND_INCOMPLETE_FORM_STAGE;
     }
 }

@@ -36,9 +36,9 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
+        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_FORM_SEND_COMPLETED_FORM_STAGE;
         exception.setMessage(
-                "You can't send form now. Because you already completed FORM part."
+                "You can't send form now. Because you already completed FORM stage."
         );
 
         throw exception;

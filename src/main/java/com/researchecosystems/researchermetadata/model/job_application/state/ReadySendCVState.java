@@ -36,12 +36,7 @@ public class ReadySendCVState extends JobApplicationState {
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
-        exception.setMessage(
-                "You can't send form now. Because you already completed FORM part."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND_COMPLETED_FORM_STAGE;
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {

@@ -14,20 +14,10 @@ public class WaitFormAcceptanceState extends JobApplicationState {
     private final User user;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest form) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
-        exception.setMessage(
-                "You can't send FORM now. You already have unreviewed FORM."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND_ALREADY_HAS_UNREVIEWED;
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile fileInfo) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
-        exception.setMessage(
-                "You can't send CV now. You have to complete FORM part first."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND_INCOMPLETE_FORM_STAGE;
     }
 }

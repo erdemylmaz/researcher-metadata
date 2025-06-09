@@ -14,20 +14,10 @@ public class CompletedState extends JobApplicationState {
     private final User user;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_FORM_SEND;
-        exception.setMessage(
-                "You can't send form because you are already completed job application process."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND_COMPLETED_PROCESS;
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
-        exception.setMessage(
-                "You can't send cv because you are already completed job application process."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND_COMPLETED_PROCESS;
     }
 }
