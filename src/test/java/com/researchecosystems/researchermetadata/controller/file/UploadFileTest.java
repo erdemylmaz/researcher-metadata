@@ -128,38 +128,26 @@ public class UploadFileTest extends BaseIntegrationTest {
     @Test
     public void given_NoToken_when_UploadFile_then_StatusCodeIs403() {
         // Given
+        Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
 
-        try {
-            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-            // When
-            HttpHeaders requestHeaders = new HttpHeaders();
-            requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+        MultiValueMap<String, Object> body = getMockFileBody(filePath);
 
-            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
 
-            body.add("file", new ByteArrayResource(Files.readAllBytes(filePath)) {
-                @Override
-                public String getFilename() {
-                    return "resume.txt";
+        final ResponseEntity<FileResponse> response = getRestTemplate().exchange(
+                baseUrl + "/file/upload?type=" + FileType.CV,
+                HttpMethod.POST,
+                requestEntity,
+                new ParameterizedTypeReference<>() {
                 }
-            });
+        );
 
-            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
-
-            final ResponseEntity<FileResponse> response = getRestTemplate().exchange(
-                    baseUrl + "/file/upload?type=" + FileType.CV,
-                    HttpMethod.POST,
-                    requestEntity,
-                    new ParameterizedTypeReference<>() {
-                    }
-            );
-
-            // Then
-            assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
-        } catch (IOException e) {
-            throw new RuntimeException("Error while giving resume.txt: " + e);
-        }
+        // Then
+        assertEquals(HttpStatus.FORBIDDEN, response.getStatusCode());
     }
 
     private void given_AuthorizedEmail_when_UploadFile_then_StatusCodeIs200(String email) {
@@ -181,16 +169,7 @@ public class UploadFileTest extends BaseIntegrationTest {
                     Files.readAllBytes(filePath)
             );
 
-            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
-
-            ByteArrayResource fileResource = new ByteArrayResource(file.getBytes()) {
-                @Override
-                public String getFilename() {
-                    return file.getOriginalFilename();
-                }
-            };
-
-            body.add("file", fileResource);
+            MultiValueMap<String, Object> body = getMockFileBody(filePath);
 
             // When
             HttpHeaders requestHeaders = new HttpHeaders();
@@ -231,51 +210,41 @@ public class UploadFileTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
-        try {
-            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
+        Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
 
-            // When
-            HttpHeaders requestHeaders = new HttpHeaders();
-            requestHeaders.add("Authorization", "Bearer " + userToken);
-            requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+        requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        MultiValueMap<String, Object> body = getMockFileBody(filePath);
 
-            body.add("file", new ByteArrayResource(Files.readAllBytes(filePath)) {
-                @Override
-                public String getFilename() {
-                    return "resume.txt";
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
+
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
+                baseUrl + "/file/upload?type=" + FileType.CV,
+                HttpMethod.POST,
+                requestEntity,
+                new ParameterizedTypeReference<>() {
                 }
-            });
-
-            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
-
-            final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
-                    baseUrl + "/file/upload?type=" + FileType.CV,
-                    HttpMethod.POST,
-                    requestEntity,
-                    new ParameterizedTypeReference<>() {
-                    }
-            );
+        );
 
 
-            // Then
-            assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
+        // Then
+        assertEquals(HttpStatus.UNAUTHORIZED, response.getStatusCode());
 
 
-            ErrorDTO errorDto = response.getBody();
-            assertNotNull(errorDto);
+        ErrorDTO errorDto = response.getBody();
+        assertNotNull(errorDto);
 
-            assertEquals(
-                    BusinessExceptions.UNAUTHORIZED.getMessage(),
-                    errorDto.getMessage()
-            );
-            assertEquals(
-                    BusinessExceptions.UNAUTHORIZED.getStatusCode(),
-                    response.getStatusCode().value()
-            );
-        } catch (IOException e) {
-        }
+        assertEquals(
+                BusinessExceptions.UNAUTHORIZED.getMessage(),
+                errorDto.getMessage()
+        );
+        assertEquals(
+                BusinessExceptions.UNAUTHORIZED.getStatusCode(),
+                response.getStatusCode().value()
+        );
     }
 
     private void given_JobApplicantToken_when_UploadFileOnValidState_then_StatusCodeIs200(String email) {
@@ -294,51 +263,41 @@ public class UploadFileTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
-        try {
-            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
+        Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
 
-            // When
-            HttpHeaders requestHeaders = new HttpHeaders();
-            requestHeaders.add("Authorization", "Bearer " + userToken);
-            requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+        requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
 
-            MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
+        MultiValueMap<String, Object> body = getMockFileBody(filePath);
 
-            body.add("file", new ByteArrayResource(Files.readAllBytes(filePath)) {
-                @Override
-                public String getFilename() {
-                    return "resume.txt";
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
+
+        final ResponseEntity<CooldownErrorDTO> response = getRestTemplate().exchange(
+                baseUrl + "/file/upload?type=" + FileType.CV,
+                HttpMethod.POST,
+                requestEntity,
+                new ParameterizedTypeReference<>() {
                 }
-            });
-
-            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
-
-            final ResponseEntity<CooldownErrorDTO> response = getRestTemplate().exchange(
-                    baseUrl + "/file/upload?type=" + FileType.CV,
-                    HttpMethod.POST,
-                    requestEntity,
-                    new ParameterizedTypeReference<>() {
-                    }
-            );
+        );
 
 
-            // Then
-            assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
+        // Then
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
 
 
-            ErrorDTO errorDto = response.getBody();
-            assertNotNull(errorDto);
+        ErrorDTO errorDto = response.getBody();
+        assertNotNull(errorDto);
 
-            assertEquals(
-                    BusinessExceptions.INVALID_STATE_FOR_CV_SEND.getMessage(),
-                    errorDto.getMessage()
-            );
-            assertEquals(
-                    BusinessExceptions.INVALID_STATE_FOR_CV_SEND.getStatusCode(),
-                    response.getStatusCode().value()
-            );
-        } catch (IOException e) {
-        }
+        assertEquals(
+                BusinessExceptions.INVALID_STATE_FOR_CV_SEND.getMessage(),
+                errorDto.getMessage()
+        );
+        assertEquals(
+                BusinessExceptions.INVALID_STATE_FOR_CV_SEND.getStatusCode(),
+                response.getStatusCode().value()
+        );
     }
 
     private void given_JobApplicantToken_when_UploadFileOnCooldownState_then_StatusCodeIs422(String email) {
@@ -351,14 +310,46 @@ public class UploadFileTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
+        Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
+
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+        requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        MultiValueMap<String, Object> body = getMockFileBody(filePath);
+
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
+
+        final ResponseEntity<CooldownErrorDTO> response = getRestTemplate().exchange(
+                baseUrl + "/file/upload?type=" + FileType.CV,
+                HttpMethod.POST,
+                requestEntity,
+                new ParameterizedTypeReference<>() {
+                }
+        );
+
+
+        // Then
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
+
+
+        CooldownErrorDTO errorDto = response.getBody();
+        assertNotNull(errorDto);
+
+        assertEquals(
+                CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(System.currentTimeMillis()).getMessage(),
+                errorDto.getMessage()
+        );
+        assertEquals(
+                CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(System.currentTimeMillis()).getStatusCode(),
+                response.getStatusCode().value()
+        );
+        assertTrue(errorDto.getCooldownDuration() > 0);
+    }
+
+    private MultiValueMap<String, Object> getMockFileBody(Path filePath) {
         try {
-            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
-
-            // When
-            HttpHeaders requestHeaders = new HttpHeaders();
-            requestHeaders.add("Authorization", "Bearer " + userToken);
-            requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
-
             MultiValueMap<String, Object> body = new LinkedMultiValueMap<>();
 
             body.add("file", new ByteArrayResource(Files.readAllBytes(filePath)) {
@@ -368,34 +359,9 @@ public class UploadFileTest extends BaseIntegrationTest {
                 }
             });
 
-            HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
-
-            final ResponseEntity<CooldownErrorDTO> response = getRestTemplate().exchange(
-                    baseUrl + "/file/upload?type=" + FileType.CV,
-                    HttpMethod.POST,
-                    requestEntity,
-                    new ParameterizedTypeReference<>() {
-                    }
-            );
-
-
-            // Then
-            assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
-
-
-            CooldownErrorDTO errorDto = response.getBody();
-            assertNotNull(errorDto);
-
-            assertEquals(
-                    CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(System.currentTimeMillis()).getMessage(),
-                    errorDto.getMessage()
-            );
-            assertEquals(
-                    CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(System.currentTimeMillis()).getStatusCode(),
-                    response.getStatusCode().value()
-            );
-            assertTrue(errorDto.getCooldownDuration() > 0);
+            return body;
         } catch (IOException e) {
+            throw new RuntimeException("Error while creating mock file body.");
         }
     }
 }

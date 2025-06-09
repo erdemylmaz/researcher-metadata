@@ -25,8 +25,6 @@ import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
 
-import java.util.stream.Collectors;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -59,11 +57,7 @@ public class ReviewFormTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         JobApplicationFormReview review = jobApplicationFormReviewRepository
-                .findAll()
-                .stream()
-                .filter((f) -> f.getStatus().equals(ReviewStatus.WAITING_FOR_ACCEPTANCE))
-                .collect(Collectors.toList())
-                .get(0);
+                .findFirstByStatusOrderByCreatedDateDesc(ReviewStatus.WAITING_FOR_ACCEPTANCE);
         JobApplicationForm form = review.getJobApplicationForm();
         assertNotNull(form);
         assertNotNull(review);
@@ -125,11 +119,7 @@ public class ReviewFormTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         JobApplicationFormReview review = jobApplicationFormReviewRepository
-                .findAll()
-                .stream()
-                .filter((f) -> f.getStatus().equals(ReviewStatus.WAITING_FOR_ACCEPTANCE))
-                .collect(Collectors.toList())
-                .get(0);
+                .findFirstByStatusOrderByCreatedDateDesc(ReviewStatus.WAITING_FOR_ACCEPTANCE);
         JobApplicationForm form = review.getJobApplicationForm();
         assertNotNull(form);
         assertNotNull(review);
@@ -192,11 +182,7 @@ public class ReviewFormTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         JobApplicationFormReview review = jobApplicationFormReviewRepository
-                .findAll()
-                .stream()
-                .filter((f) -> f.getStatus().equals(ReviewStatus.WAITING_FOR_ACCEPTANCE))
-                .collect(Collectors.toList())
-                .get(0);
+                .findFirstByStatusOrderByCreatedDateDesc(ReviewStatus.WAITING_FOR_ACCEPTANCE);
         JobApplicationForm form = review.getJobApplicationForm();
         assertNotNull(form);
         assertNotNull(review);
@@ -270,11 +256,7 @@ public class ReviewFormTest extends BaseIntegrationTest {
     public void given_NoToken_when_ReviewForm_then_StatusCodeIs403() {
         // Given
         JobApplicationFormReview review = jobApplicationFormReviewRepository
-                .findAll()
-                .stream()
-                .filter((f) -> f.getStatus().equals(ReviewStatus.WAITING_FOR_ACCEPTANCE))
-                .collect(Collectors.toList())
-                .get(0);
+                .findFirstByStatusOrderByCreatedDateDesc(ReviewStatus.WAITING_FOR_ACCEPTANCE);
         JobApplicationForm form = review.getJobApplicationForm();
         assertNotNull(form);
         assertNotNull(review);
@@ -308,11 +290,7 @@ public class ReviewFormTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         JobApplicationFormReview review = jobApplicationFormReviewRepository
-                .findAll()
-                .stream()
-                .filter((f) -> f.getStatus().equals(ReviewStatus.WAITING_FOR_ACCEPTANCE))
-                .collect(Collectors.toList())
-                .get(0);
+                .findFirstByStatusOrderByCreatedDateDesc(ReviewStatus.WAITING_FOR_ACCEPTANCE);
         JobApplicationForm form = review.getJobApplicationForm();
         assertNotNull(form);
         assertNotNull(review);
