@@ -8,7 +8,6 @@ import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
-import com.researchecosystems.researchermetadata.model.request.AddMetadataValueRequest;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.*;
 import com.researchecosystems.researchermetadata.service.mapper.MetadataValueMapper;
@@ -23,7 +22,6 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final JobApplicationFormRepository jobApplicationFormRepository;
-    private final MetadataValueService metadataValueService;
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final MetadataValueMapper metadataValueMapper;
@@ -111,7 +109,7 @@ public class UserService {
                 .orElseThrow(
                         () -> BusinessExceptions.JOB_APPLICATION_FORM_REVIEW_NOT_FOUND
                 );
-        if(!formReview.getStatus().equals(ReviewStatus.APPROVED)) {
+        if (!formReview.getStatus().equals(ReviewStatus.APPROVED)) {
             throw BusinessExceptions.UNEXPECTED_USER_STATE;
         }
 
