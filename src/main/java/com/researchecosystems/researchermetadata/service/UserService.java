@@ -150,7 +150,7 @@ public class UserService {
                 new AddMetadataValueRequest(
                         jobApplicant.getId(),
                         externalAPIRegistry.getId(),
-                        latestSentForm.getExternalAPIID()
+                        latestSentForm.getExternalApiId()
                 )
         );
         if (latestSentForm.getEducationLevel() != null) {

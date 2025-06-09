@@ -195,7 +195,7 @@ public class ReviewJobApplicationFileTest extends BaseIntegrationTest {
                 .orElseThrow(
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
-        assertEquals(latestSentForm.getExternalAPIID(), externalAPIValue.getValue());
+        assertEquals(latestSentForm.getExternalApiId(), externalAPIValue.getValue());
 
         if (latestSentForm.getEducationLevel() != null) {
             MetadataValue educationLevelValue = metadataValueRepository

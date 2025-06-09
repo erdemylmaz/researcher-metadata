@@ -93,7 +93,7 @@ public class SubmitFormTest extends BaseIntegrationTest {
         body.setName("RANDOM NAME");
         body.setAssociatedSchoolName("RANDOM SCHOOL NAME");
         body.setEducationLevel(EducationLevel.NOT_DECLARED);
-        body.setExternalAPIID("random_api_id");
+        body.setExternalApiId("random_api_id");
 
         // When
         final HttpEntity<JobApplicationFormRequest> request = new HttpEntity<>(body);
@@ -123,7 +123,7 @@ public class SubmitFormTest extends BaseIntegrationTest {
         body.setName("RANDOM NAME");
         body.setAssociatedSchoolName("RANDOM SCHOOL NAME");
         body.setEducationLevel(EducationLevel.NOT_DECLARED);
-        body.setExternalAPIID("random_api_id");
+        body.setExternalApiId("random_api_id");
 
         // When
         HttpHeaders requestHeaders = new HttpHeaders();
@@ -169,7 +169,7 @@ public class SubmitFormTest extends BaseIntegrationTest {
         body.setName("RANDOM NAME");
         body.setAssociatedSchoolName("RANDOM SCHOOL NAME");
         body.setEducationLevel(EducationLevel.NOT_DECLARED);
-        body.setExternalAPIID("random_api_id");
+        body.setExternalApiId("random_api_id");
 
         // When
         HttpHeaders requestHeaders = new HttpHeaders();
@@ -214,7 +214,7 @@ public class SubmitFormTest extends BaseIntegrationTest {
         body.setName("RANDOM NAME");
         body.setAssociatedSchoolName("RANDOM SCHOOL NAME");
         body.setEducationLevel(EducationLevel.NOT_DECLARED);
-        body.setExternalAPIID("random_api_id");
+        body.setExternalApiId("random_api_id");
 
         // When
         HttpHeaders requestHeaders = new HttpHeaders();

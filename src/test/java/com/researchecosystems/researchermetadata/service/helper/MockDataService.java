@@ -116,7 +116,7 @@ public class MockDataService {
         form.setEducationLevel(
                 EducationLevel.values()[randomEducationLevelIndex]
         );
-        form.setExternalAPIID(user.getEmail());
+        form.setExternalApiId(user.getEmail());
         form.setAssociatedSchoolName("RANDOM_SCHOOL_NAME");
         form.setOwner(user);
         form = jobApplicationFormRepository.save(form);

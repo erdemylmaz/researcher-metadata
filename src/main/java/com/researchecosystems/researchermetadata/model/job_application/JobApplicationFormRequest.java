@@ -11,6 +11,6 @@ import lombok.*;
 public class JobApplicationFormRequest {
     private String name;
     private String associatedSchoolName;
-    private String externalAPIID;
+    private String externalApiId;
     private EducationLevel educationLevel;
 }
