@@ -94,18 +94,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = fileRepository.findById(
-                        fileAssociationRepository
-                                .findAllByOwnerId(
-                                        user.getId()
-                                )
-                                .get(0)
-                                .getFileInfo()
-                                .getId()
-                )
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
+        FileInfo fileInfo = getFileInfoByOwnerId(user.getId());
         assertNotNull(fileInfo);
 
         // When
@@ -137,18 +126,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = fileRepository.findById(
-                        fileAssociationRepository
-                                .findAllByOwnerId(
-                                        otherUser.getId()
-                                )
-                                .get(0)
-                                .getFileInfo()
-                                .getId()
-                )
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
+        FileInfo fileInfo = getFileInfoByOwnerId(otherUser.getId());
         assertNotNull(fileInfo);
 
         String userToken = tokenService.getTokenFor(user);
@@ -186,18 +164,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = fileRepository.findById(
-                        fileAssociationRepository
-                                .findAllByOwnerId(
-                                        user.getId()
-                                )
-                                .get(0)
-                                .getFileInfo()
-                                .getId()
-                )
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
+        FileInfo fileInfo = getFileInfoByOwnerId(user.getId());
         assertNotNull(fileInfo);
 
         String userToken = tokenService.getTokenFor(user);
@@ -242,18 +209,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = fileRepository.findById(
-                        fileAssociationRepository
-                                .findAllByOwnerId(
-                                        otherUser.getId()
-                                )
-                                .get(0)
-                                .getFileInfo()
-                                .getId()
-                )
-                .orElseThrow(
-                        () -> new RuntimeException("Invalid Test Data Provided")
-                );
+        FileInfo fileInfo = getFileInfoByOwnerId(otherUser.getId());
         assertNotNull(fileInfo);
 
         String userToken = tokenService.getTokenFor(user);
@@ -285,5 +241,20 @@ public class GetFileTest extends BaseIntegrationTest {
                 BusinessExceptions.UNAUTHORIZED.getStatusCode(),
                 response.getStatusCode().value()
         );
+    }
+
+    private FileInfo getFileInfoByOwnerId(String ownerId) {
+        return fileRepository.findById(
+                        fileAssociationRepository
+                                .findAllByOwnerId(
+                                        ownerId
+                                )
+                                .get(0)
+                                .getFileInfo()
+                                .getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
     }
 }
