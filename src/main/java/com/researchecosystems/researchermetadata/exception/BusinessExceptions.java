@@ -40,5 +40,4 @@ public class BusinessExceptions {
     public static BusinessException INVALID_STATE_FOR_FORM_SEND_COMPLETED_PROCESS = new BusinessException(ErrorCode.unprocessable_entity, "You can't send form because you are already completed job application process.");
     public static BusinessException INVALID_STATE_FOR_FORM_SEND_COMPLETED_FORM_STAGE = new BusinessException(ErrorCode.unprocessable_entity, "You can't send form now. Because you already completed FORM stage.");
     public static BusinessException INVALID_STATE_FOR_FORM_SEND_ALREADY_HAS_UNREVIEWED = new BusinessException(ErrorCode.unprocessable_entity, "You can't send FORM now. You already have unreviewed FORM.");
-    public static BusinessException INVALID_JOB_APPLICATION_FORM_DATA = new BusinessException(ErrorCode.unprocessable_entity, "Invalid form data.");
 }

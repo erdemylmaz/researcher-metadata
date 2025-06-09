@@ -19,11 +19,7 @@ public class JobApplicationFormMapper {
 
     public JobApplicationForm toEntity(JobApplicationFormRequest request, User owner) {
         JobApplicationForm form = new JobApplicationForm();
-        if (request == null
-                || request.getName() == null
-                || request.getExternalApiId() == null) {
-            throw BusinessExceptions.INVALID_JOB_APPLICATION_FORM_DATA;
-        }
+
         EducationLevel educationLevel = form.getEducationLevel() != null
                 ? form.getEducationLevel()
                 : EducationLevel.NOT_DECLARED;

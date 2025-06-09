@@ -4,7 +4,6 @@ import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
-import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
@@ -18,7 +17,6 @@ import com.researchecosystems.researchermetadata.model.response.job_application.
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
 import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
-import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;

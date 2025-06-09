@@ -1,7 +1,6 @@
 package com.researchecosystems.researchermetadata.model.job_application.state;
 
 import com.researchecosystems.researchermetadata.entity.*;
-import com.researchecosystems.researchermetadata.exception.BusinessException;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
