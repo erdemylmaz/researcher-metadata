@@ -30,7 +30,6 @@ public class MockDataService {
 
     @PostConstruct
     public void init() {
-//        generateMockData();
     }
 
     public void generateMockData() {

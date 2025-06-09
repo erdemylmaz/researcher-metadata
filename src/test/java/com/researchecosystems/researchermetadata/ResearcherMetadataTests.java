@@ -11,20 +11,6 @@ import org.springframework.test.context.junit4.SpringRunner;
 @SpringBootTest
 class ResearcherMetadataTests {
 
-//    @Container
-//    public static PostgreSQLContainer postgreSQLContainer = (PostgreSQLContainer) (new PostgreSQLContainer("postgres:11.1")
-//            .withDatabaseName("db")
-//            .withUsername("sa")
-//            .withPassword("sa"))
-//            .withReuse(true);
-//
-//    static {
-//        postgreSQLContainer.start();
-//        System.setProperty("spring.datasource.url", postgreSQLContainer.getJdbcUrl());
-//        System.setProperty("spring.datasource.username", postgreSQLContainer.getUsername());
-//        System.setProperty("spring.datasource.password", postgreSQLContainer.getPassword());
-//    }
-
     @Test
     void contextLoads() {
     }
