@@ -35,8 +35,6 @@ public class FormService {
     private final JobApplicationFormRepository jobApplicationFormRepository;
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
-    private final UserRepository userRepository;
-    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
     private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
 
     public JobApplicationFormResponse submitForm(JobApplicationFormRequest formRequest) {
