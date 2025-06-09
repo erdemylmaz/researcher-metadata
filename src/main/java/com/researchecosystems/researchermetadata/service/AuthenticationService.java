@@ -2,6 +2,7 @@ package com.researchecosystems.researchermetadata.service;
 
 
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
@@ -37,11 +38,12 @@ public class AuthenticationService {
         User user = new User(
                 registerRequest.getEmail(),
                 passwordEncoder.encode(registerRequest.getPassword()),
-                UserRole.JOB_APPLICANT,
-                JobApplicationStateName.READY_SEND_FORM
+                UserRole.JOB_APPLICANT
         );
-
         User userEntity = userRepository.save(user);
+        UserJobApplicationInfo userJobApplicationInfo = new UserJobApplicationInfo();
+        userJobApplicationInfo.setUser(userEntity);
+        userJobApplicationInfo.setJobApplicationStateName(JobApplicationStateName.READY_SEND_FORM);
 
         return registerMapper
                 .toResponse(userEntity);

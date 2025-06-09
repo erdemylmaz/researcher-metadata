@@ -95,11 +95,7 @@ public class JobApplicationStateFactory {
                         userJobApplicationInfo,
                         this,
                         jobApplicationConfig,
-                        userJobApplicationInfoRepository,
-                        jobApplicationFormRepository,
-                        jobApplicationFormReviewRepository,
-                        jobApplicationFileInfoRepository,
-                        jobApplicationFileReviewRepository
+                        userJobApplicationInfoRepository
                 );
             case COMPLETED:
                 return new CompletedState(
