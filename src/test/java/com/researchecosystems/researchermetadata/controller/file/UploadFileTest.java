@@ -1,6 +1,7 @@
 package com.researchecosystems.researchermetadata.controller.file;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
+import com.researchecosystems.researchermetadata.config.FileConfig;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.CooldownErrorDTO;
@@ -37,6 +38,8 @@ public class UploadFileTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private TokenService tokenService;
+    @Autowired
+    private FileConfig fileConfig;
 
     @Test
     public void given_JobApplicantToken_when_UploadFileOnReadySendCVState_then_StatusCodeIs200() {
@@ -127,7 +130,7 @@ public class UploadFileTest extends BaseIntegrationTest {
         // Given
 
         try {
-            Path filePath = Paths.get("uploads/files/test/resume.txt");
+            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
 
             // When
             HttpHeaders requestHeaders = new HttpHeaders();
@@ -170,7 +173,7 @@ public class UploadFileTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         try {
-            Path filePath = Paths.get("uploads/files/test/resume.txt");
+            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
             MultipartFile file = new MockMultipartFile(
                     "file",
                     "resume.txt",
@@ -229,7 +232,7 @@ public class UploadFileTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         try {
-            Path filePath = Paths.get("uploads/files/test/resume.txt");
+            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
 
             // When
             HttpHeaders requestHeaders = new HttpHeaders();
@@ -292,7 +295,7 @@ public class UploadFileTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         try {
-            Path filePath = Paths.get("uploads/files/test/resume.txt");
+            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
 
             // When
             HttpHeaders requestHeaders = new HttpHeaders();
@@ -349,7 +352,7 @@ public class UploadFileTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         try {
-            Path filePath = Paths.get("uploads/files/test/resume.txt");
+            Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
 
             // When
             HttpHeaders requestHeaders = new HttpHeaders();
