@@ -176,22 +176,15 @@ public class FormService {
             throw BusinessExceptions.UNEXPECTED_USER_STATE;
         }
 
-
         if (!body.isAccepted()
                 && (body.getMessage() == null || body.getMessage().isEmpty())) {
             throw BusinessExceptions.INVALID_REVIEW_BODY;
         }
 
-        ReviewStatus status = body.isAccepted()
-                ? ReviewStatus.APPROVED
-                : ReviewStatus.REJECTED;
-
-        review.setStatus(status);
-        review.setMessage(body.getMessage());
-        review.setStatusChangeEpoch(System.currentTimeMillis());
+        updateFormReviewWithBody(review, body);
         jobApplicationFormReviewRepository.save(review);
 
-        switch (status) {
+        switch (review.getStatus()) {
             case APPROVED:
                 formOwnerJobApplicationInfo.setJobApplicationStateName(JobApplicationStateName.READY_SEND_CV);
                 break;
@@ -206,5 +199,15 @@ public class FormService {
         userJobApplicationInfoRepository.save(formOwnerJobApplicationInfo);
 
         return jobApplicationFormMapper.toResponse(form);
+    }
+
+    private void updateFormReviewWithBody(JobApplicationFormReview review, ReviewRequest body) {
+        ReviewStatus status = body.isAccepted()
+                ? ReviewStatus.APPROVED
+                : ReviewStatus.REJECTED;
+
+        review.setStatus(status);
+        review.setMessage(body.getMessage());
+        review.setStatusChangeEpoch(System.currentTimeMillis());
     }
 }

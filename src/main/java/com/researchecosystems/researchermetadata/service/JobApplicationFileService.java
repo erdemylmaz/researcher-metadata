@@ -192,16 +192,10 @@ public class JobApplicationFileService {
             throw BusinessExceptions.INVALID_REVIEW_BODY;
         }
 
-        ReviewStatus status = body.isAccepted()
-                ? ReviewStatus.APPROVED
-                : ReviewStatus.REJECTED;
-
-        review.setStatus(status);
-        review.setMessage(body.getMessage());
-        review.setStatusChangeEpoch(System.currentTimeMillis());
+        updateFileReviewWithBody(review, body);
         jobApplicationFileReviewRepository.save(review);
 
-        switch (status) {
+        switch (review.getStatus()) {
             case APPROVED:
                 cvOwnerJobApplicationInfo.setJobApplicationStateName(
                         JobApplicationStateName.COMPLETED
@@ -230,5 +224,15 @@ public class JobApplicationFileService {
 
         return jobApplicationFileInfoMapper
                 .toResponse(jobApplicationFileInfo);
+    }
+
+    private void updateFileReviewWithBody(JobApplicationFileReview review, ReviewRequest body) {
+        ReviewStatus status = body.isAccepted()
+                ? ReviewStatus.APPROVED
+                : ReviewStatus.REJECTED;
+
+        review.setStatus(status);
+        review.setMessage(body.getMessage());
+        review.setStatusChangeEpoch(System.currentTimeMillis());
     }
 }
