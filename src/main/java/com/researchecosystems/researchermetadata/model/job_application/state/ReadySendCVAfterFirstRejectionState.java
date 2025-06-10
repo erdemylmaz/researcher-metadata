@@ -15,7 +15,7 @@ import com.researchecosystems.researchermetadata.model.response.job_application.
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
-import com.researchecosystems.researchermetadata.service.JobApplicationFileService;
+import com.researchecosystems.researchermetadata.service.helper.JobApplicationFileCreatorService;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import lombok.AllArgsConstructor;
@@ -28,7 +28,7 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
     private final FileMapper fileMapper;
     private final FileRepository fileRepository;
     private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
-    private final JobApplicationFileService jobApplicationFileService;
+    private final JobApplicationFileCreatorService jobApplicationFileCreatorService;
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
@@ -50,9 +50,9 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
                 .toEntity(file);
         fileInfo = fileRepository.save(fileInfo);
 
-        jobApplicationFileService.saveFileToSystem(file, fileInfo.getPath());
+        jobApplicationFileCreatorService.saveFileToSystem(file, fileInfo.getPath());
 
-        JobApplicationFileInfo jobApplicationFileInfo = jobApplicationFileService.createJobApplicationFileInfo(
+        JobApplicationFileInfo jobApplicationFileInfo = jobApplicationFileCreatorService.createJobApplicationFileInfo(
                 user,
                 fileInfo
         );

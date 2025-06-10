@@ -5,7 +5,7 @@ import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.model.job_application.state.*;
 import com.researchecosystems.researchermetadata.repository.*;
-import com.researchecosystems.researchermetadata.service.JobApplicationFileService;
+import com.researchecosystems.researchermetadata.service.helper.JobApplicationFileCreatorService;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
@@ -15,19 +15,17 @@ import org.springframework.stereotype.Service;
 @Service
 @AllArgsConstructor
 public class JobApplicationStateFactory {
+    private final JobApplicationConfig jobApplicationConfig;
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final FileMapper fileMapper;
-
+    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
     private final FileRepository fileRepository;
     private final JobApplicationFormRepository jobApplicationFormRepository;
-    private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
-    private final JobApplicationConfig jobApplicationConfig;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
-    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
-    private final JobApplicationFileService jobApplicationFileService;
+    private final JobApplicationFileCreatorService jobApplicationFileCreatorService;
 
     public JobApplicationState createState(User user) {
         UserJobApplicationInfo userJobApplicationInfo = userJobApplicationInfoRepository
@@ -53,7 +51,7 @@ public class JobApplicationStateFactory {
                         userJobApplicationInfo,
                         fileRepository,
                         userJobApplicationInfoRepository,
-                        jobApplicationFileService,
+                        jobApplicationFileCreatorService,
                         fileMapper,
                         jobApplicationFileInfoMapper
                 );
@@ -79,7 +77,7 @@ public class JobApplicationStateFactory {
                         fileMapper,
                         fileRepository,
                         userJobApplicationInfoRepository,
-                        jobApplicationFileService,
+                        jobApplicationFileCreatorService,
                         jobApplicationFileInfoMapper
                 );
             case WAIT_CV_ACCEPTANCE_AFTER_FIRST_REJECTION:

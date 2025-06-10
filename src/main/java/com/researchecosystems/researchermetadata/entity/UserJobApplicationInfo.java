@@ -23,7 +23,12 @@ public class UserJobApplicationInfo extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private JobApplicationStateName jobApplicationStateName;
 
+    @Column(nullable = true)
     private long lastRejectionTime;
+
+    @Column(nullable = true)
     private String rejectionReason;
+
+    @Column(nullable = true)
     private String lastRejectionType;
 }
