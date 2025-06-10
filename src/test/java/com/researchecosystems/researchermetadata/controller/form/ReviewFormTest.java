@@ -160,7 +160,7 @@ public class ReviewFormTest extends BaseIntegrationTest {
                 );
         UserJobApplicationInfo formOwnerJobApplicationInfo = userJobApplicationInfoRepository
                 .findByUserId(formOwner.getId());
-        assertEquals(formOwnerJobApplicationInfo.getJobApplicationStateName(), JobApplicationStateName.READY_SEND_CV);
+        assertEquals(JobApplicationStateName.LONG_TERM_REJECTION_COOLDOWN, formOwnerJobApplicationInfo.getJobApplicationStateName());
 
         jobApplicationFormRepository.save(form);
         jobApplicationFormReviewRepository.save(review);

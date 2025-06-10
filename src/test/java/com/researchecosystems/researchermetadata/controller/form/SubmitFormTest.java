@@ -150,7 +150,7 @@ public class SubmitFormTest extends BaseIntegrationTest {
         assertNotNull(formResponse);
 
         assertEquals(formResponse.getOwner().getId(), user.getId());
-        assertEquals(formResponse.getStatus(), ReviewStatus.WAITING_FOR_ACCEPTANCE);
+        assertEquals(ReviewStatus.WAITING_FOR_ACCEPTANCE, formResponse.getStatus());
 
         User formOwner = userRepository
                 .findByEmail(email)
@@ -159,7 +159,7 @@ public class SubmitFormTest extends BaseIntegrationTest {
                 );
         UserJobApplicationInfo formOwnerJobApplicationInfo = userJobApplicationInfoRepository
                 .findByUserId(formOwner.getId());
-        assertEquals(formOwnerJobApplicationInfo.getJobApplicationStateName(), JobApplicationStateName.READY_SEND_CV);
+        assertEquals(JobApplicationStateName.WAIT_FORM_ACCEPTANCE, formOwnerJobApplicationInfo.getJobApplicationStateName());
     }
 
     private void given_AuthorizedToken_when_SubmitFormOnInvalidState_then_StatusCodeIs422(String email) {

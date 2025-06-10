@@ -43,7 +43,11 @@ public class LongTermRejectionCooldownState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        long remainingTime = jobApplicationConfig.getSecondRejectionWaitTimeMs() - userJobApplicationInfo.getLastRejectionTime();
+        long remainingTime = jobApplicationConfig.getSecondRejectionWaitTimeMs() -
+                (
+                        System.currentTimeMillis() -
+                        userJobApplicationInfo.getLastRejectionTime()
+                );
 
         throw CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(remainingTime);
     }

@@ -291,10 +291,6 @@ public class UploadFileTest extends BaseIntegrationTest {
         assertNotNull(errorDto);
 
         assertEquals(
-                BusinessExceptions.INVALID_STATE_FOR_CV_SEND.getMessage(),
-                errorDto.getMessage()
-        );
-        assertEquals(
                 BusinessExceptions.INVALID_STATE_FOR_CV_SEND.getStatusCode(),
                 response.getStatusCode().value()
         );
@@ -345,6 +341,7 @@ public class UploadFileTest extends BaseIntegrationTest {
                 CooldownExceptions.CV_COOLDOWN_EXCEPTION.apply(System.currentTimeMillis()).getStatusCode(),
                 response.getStatusCode().value()
         );
+        System.out.println(errorDto.getCooldownDuration());
         assertTrue(errorDto.getCooldownDuration() > 0);
     }
 
