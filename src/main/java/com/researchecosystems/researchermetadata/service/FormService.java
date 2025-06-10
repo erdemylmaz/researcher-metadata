@@ -3,6 +3,7 @@ package com.researchecosystems.researchermetadata.service;
 import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
@@ -16,8 +17,8 @@ import com.researchecosystems.researchermetadata.model.request.ReviewRequest;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
-import com.researchecosystems.researchermetadata.repository.UserRepository;
-import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
+import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
+import com.researchecosystems.researchermetadata.service.helper.PermissionService;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -26,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,8 +38,8 @@ public class FormService {
     private final JobApplicationFormRepository jobApplicationFormRepository;
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
-    private final UserRepository userRepository;
-    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
+    private final PermissionService permissionService;
 
     public JobApplicationFormResponse submitForm(JobApplicationFormRequest formRequest) {
         User user = authenticationService
@@ -58,13 +60,17 @@ public class FormService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.FORM,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if (!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             Page<JobApplicationForm> formPage = jobApplicationFormRepository.findAll(pageable);
             List<JobApplicationFormResponse> formResponses = formPage
                     .getContent()
@@ -73,16 +79,6 @@ public class FormService {
                     .collect(Collectors.toList());
 
             return new PageImpl<>(formResponses, pageable, formPage.getTotalElements());
-        }
-
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.FORM,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
         }
 
         Page<JobApplicationForm> formPage = jobApplicationFormRepository.findAllByOwnerIdOrderByCreatedDateDesc(user.getId(), pageable);
@@ -102,13 +98,17 @@ public class FormService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.FORM,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if (!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             return jobApplicationFormMapper
                     .toResponse(
                             jobApplicationFormRepository
@@ -117,16 +117,6 @@ public class FormService {
                                             () -> BusinessExceptions.JOB_APPLICATION_FORM_NOT_FOUND
                                     )
                     );
-        }
-
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.FORM,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
         }
 
         JobApplicationForm form = jobApplicationFormRepository
@@ -175,9 +165,12 @@ public class FormService {
         if (!review.getStatus().equals(ReviewStatus.WAITING_FOR_ACCEPTANCE)) {
             throw BusinessExceptions.JOB_APPLICATION_FORM_ALREADY_REVIEWED;
         }
-        User formOwner = form.getOwner();
 
-        if (!formOwner.getJobApplicationStateName().equals(
+        User formOwner = form.getOwner();
+        UserJobApplicationInfo formOwnerJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(formOwner.getId());
+
+        if (!formOwnerJobApplicationInfo.getJobApplicationStateName().equals(
                 JobApplicationStateName.WAIT_FORM_ACCEPTANCE
         )) {
             throw BusinessExceptions.UNEXPECTED_USER_STATE;
@@ -200,14 +193,17 @@ public class FormService {
 
         switch (status) {
             case APPROVED:
-                formOwner.setJobApplicationStateName(JobApplicationStateName.READY_SEND_CV);
+                formOwnerJobApplicationInfo.setJobApplicationStateName(JobApplicationStateName.READY_SEND_CV);
                 break;
             case REJECTED:
-                formOwner.setJobApplicationStateName(JobApplicationStateName.LONG_TERM_REJECTION_COOLDOWN);
+                formOwnerJobApplicationInfo.setJobApplicationStateName(JobApplicationStateName.LONG_TERM_REJECTION_COOLDOWN);
+                formOwnerJobApplicationInfo.setLastRejectionTime(System.currentTimeMillis());
+                formOwnerJobApplicationInfo.setLastRejectionType("Form");
+                formOwnerJobApplicationInfo.setRejectionReason(body.getMessage());
                 break;
         }
 
-        userRepository.save(formOwner);
+        userJobApplicationInfoRepository.save(formOwnerJobApplicationInfo);
 
         return jobApplicationFormMapper.toResponse(form);
     }

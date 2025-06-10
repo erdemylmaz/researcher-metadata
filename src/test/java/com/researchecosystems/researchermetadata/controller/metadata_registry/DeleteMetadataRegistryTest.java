@@ -111,11 +111,7 @@ public class DeleteMetadataRegistryTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataRegistry metadataRegistry = metadataRegistryRepository
-                .findAll()
-                .stream()
-                .filter((r) -> !r.getName().equals("external_api_id"))
-                .collect(Collectors.toList())
-                .get(0);
+                .findFirstByNameNot("external_api_id");
 
         // When
         HttpHeaders requestHeaders = new HttpHeaders();
@@ -204,8 +200,7 @@ public class DeleteMetadataRegistryTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataRegistry metadataRegistry = metadataRegistryRepository
-                .findAll()
-                .get(0);
+                .findFirstByNameNot("external_api_id");
 
         // When
         HttpHeaders requestHeaders = new HttpHeaders();

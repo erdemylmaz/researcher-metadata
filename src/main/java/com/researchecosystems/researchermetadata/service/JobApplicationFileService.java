@@ -3,6 +3,7 @@ package com.researchecosystems.researchermetadata.service;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFileReview;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
@@ -18,7 +19,9 @@ import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFileInfoRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFileReviewRepository;
+import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
+import com.researchecosystems.researchermetadata.service.helper.PermissionService;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import lombok.AllArgsConstructor;
@@ -29,6 +32,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -42,6 +46,8 @@ public class JobApplicationFileService {
     private final UserService userService;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
     private final FileMapper fileMapper;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
+    private final PermissionService permissionService;
 
     public FileResponse upload(MultipartFile file, User user) {
         if (!user.getRole().equals(UserRole.JOB_APPLICANT)) {
@@ -63,13 +69,17 @@ public class JobApplicationFileService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.CV,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if (!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             Page<JobApplicationFileInfo> fileInfoPage = jobApplicationFileInfoRepository.findAll(pageable);
             List<JobApplicationFileInfoResponse> fileInfoResponses = fileInfoPage
                     .getContent()
@@ -78,16 +88,6 @@ public class JobApplicationFileService {
                     .collect(Collectors.toList());
 
             return new PageImpl<>(fileInfoResponses, pageable, fileInfoPage.getTotalElements());
-        }
-
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.CV,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
         }
 
         Page<JobApplicationFileInfo> fileInfoPage = jobApplicationFileInfoRepository.findAllByFileAssociation_OwnerIdOrderByFileInfoCreatedDateDesc(user.getId(), pageable);
@@ -107,12 +107,6 @@ public class JobApplicationFileService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission permission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.CV,
-                PermissionScope.ALL
-        );
-
         JobApplicationFileInfo jobApplicationFileInfo = jobApplicationFileInfoRepository
                 .findById(
                         jobApplicationFileId
@@ -121,19 +115,19 @@ public class JobApplicationFileService {
                         () -> BusinessExceptions.FILE_NOT_FOUND_ERROR
                 );
 
-        if (user.getRole().hasPermission(permission)) {
-            return jobApplicationFileInfoMapper
-                    .toResponse(jobApplicationFileInfo);
-        }
-
-        Permission selfPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.CV,
-                PermissionScope.SELF
+                user
         );
 
-        if (!user.getRole().hasPermission(selfPermission)) {
+        if (!grantedAccessScope.isPresent()) {
             throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
+            return jobApplicationFileInfoMapper
+                    .toResponse(jobApplicationFileInfo);
         }
 
         if (!jobApplicationFileInfo.getFileAssociation().getOwner().getId().equals(user.getId())) {
@@ -181,10 +175,12 @@ public class JobApplicationFileService {
         }
 
         User cvOwner = jobApplicationFileInfo.getFileAssociation().getOwner();
+        UserJobApplicationInfo cvOwnerJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(cvOwner.getId());
 
-        if (!(cvOwner.getJobApplicationStateName().equals(
+        if (!(cvOwnerJobApplicationInfo.getJobApplicationStateName().equals(
                 JobApplicationStateName.WAIT_CV_ACCEPTANCE
-        ) || cvOwner.getJobApplicationStateName().equals(
+        ) || cvOwnerJobApplicationInfo.getJobApplicationStateName().equals(
                 JobApplicationStateName.WAIT_CV_ACCEPTANCE_AFTER_FIRST_REJECTION
         )
         )) {
@@ -207,26 +203,30 @@ public class JobApplicationFileService {
 
         switch (status) {
             case APPROVED:
-                cvOwner.setJobApplicationStateName(
+                cvOwnerJobApplicationInfo.setJobApplicationStateName(
                         JobApplicationStateName.COMPLETED
                 );
                 userService.convertJobApplicantIntoResearcher(cvOwner);
                 break;
             case REJECTED:
-                if (cvOwner.getJobApplicationStateName().equals(
+                if (cvOwnerJobApplicationInfo.getJobApplicationStateName().equals(
                         JobApplicationStateName.WAIT_CV_ACCEPTANCE
                 )) {
-                    cvOwner.setJobApplicationStateName(
+                    cvOwnerJobApplicationInfo.setJobApplicationStateName(
                             JobApplicationStateName.CV_REJECTION_COOLDOWN
                     );
                 } else {
-                    cvOwner.setJobApplicationStateName(
+                    cvOwnerJobApplicationInfo.setJobApplicationStateName(
                             JobApplicationStateName.LONG_TERM_REJECTION_COOLDOWN
                     );
                 }
+                cvOwnerJobApplicationInfo.setLastRejectionTime(System.currentTimeMillis());
+                cvOwnerJobApplicationInfo.setLastRejectionType("JobApplicationFile");
+                cvOwnerJobApplicationInfo.setRejectionReason(body.getMessage());
                 break;
         }
         userRepository.save(cvOwner);
+        userJobApplicationInfoRepository.save(cvOwnerJobApplicationInfo);
 
         return jobApplicationFileInfoMapper
                 .toResponse(jobApplicationFileInfo);

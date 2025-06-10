@@ -17,7 +17,7 @@ import javax.persistence.*;
 public class JobApplicationForm extends BaseEntity {
     private String name;
     private String associatedSchoolName;
-    private String externalAPIID;
+    private String externalApiId;
 
     @Enumerated(EnumType.STRING)
     private EducationLevel educationLevel;

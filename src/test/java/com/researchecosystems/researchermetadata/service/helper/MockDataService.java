@@ -26,6 +26,7 @@ public class MockDataService {
     private final UserRepository userRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
 
     @PostConstruct
     public void init() {
@@ -60,9 +61,14 @@ public class MockDataService {
         String passwordEncoded = passwordEncoder.encode(password);
 
         user.setPasswordEncoded(passwordEncoded);
-        user.setJobApplicationStateName(stateName);
         user = userRepository.save(user);
         System.out.println(userToSQL(user));
+
+        UserJobApplicationInfo userJobApplicationInfo = new UserJobApplicationInfo();
+        userJobApplicationInfo.setUser(user);
+        userJobApplicationInfo.setJobApplicationStateName(stateName);
+        userJobApplicationInfo = userJobApplicationInfoRepository.save(userJobApplicationInfo);
+        System.out.println(userJobApplicationInfoToSQL(userJobApplicationInfo));
 
         JobApplicationForm mockForm;
         JobApplicationFileInfo mockFileInfo;
@@ -116,7 +122,7 @@ public class MockDataService {
         form.setEducationLevel(
                 EducationLevel.values()[randomEducationLevelIndex]
         );
-        form.setExternalAPIID(user.getEmail());
+        form.setExternalApiId(user.getEmail());
         form.setAssociatedSchoolName("RANDOM_SCHOOL_NAME");
         form.setOwner(user);
         form = jobApplicationFormRepository.save(form);
@@ -181,18 +187,26 @@ public class MockDataService {
 
     private String userToSQL(User user) {
         return String.format(
-                "INSERT INTO users (id, created_date, modified_date, email, password_encoded, role, job_application_state_name) VALUES ('%s', now(), now(), '%s', '%s', '%s', '%s');",
+                "INSERT INTO users (id, created_date, modified_date, email, password_encoded, role) VALUES ('%s', now(), now(), '%s', '%s', '%s');",
                 user.getId(),
                 user.getEmail(),
                 user.getPasswordEncoded(),
-                user.getRole(),
-                user.getJobApplicationStateName()
+                user.getRole()
+        );
+    }
+
+    private String userJobApplicationInfoToSQL(UserJobApplicationInfo userJobApplicationInfo) {
+        return String.format(
+                "INSERT INTO user_job_application_info (id, created_date, modified_date, user_id, job_application_state_name, last_rejection_time) VALUES ('%s', now(), now(), '%s', '%s', (EXTRACT(EPOCH FROM now()) * 1000)::BIGINT);",
+                userJobApplicationInfo.getId(),
+                userJobApplicationInfo.getUser().getId(),
+                userJobApplicationInfo.getJobApplicationStateName()
         );
     }
 
     private String formToSQL(JobApplicationForm form) {
         return String.format(
-                "INSERT INTO job_application_form (id, created_date, modified_date, name, associated_school_name, externalapiid, education_level, owner_id) VALUES ('%s', now(), now(), '%s', '%s', '%s', '%s', '%s');",
+                "INSERT INTO job_application_form (id, created_date, modified_date, name, associated_school_name, external_api_id, education_level, owner_id) VALUES ('%s', now(), now(), '%s', '%s', '%s', '%s', '%s');",
                 form.getId(),
                 form.getName(),
                 form.getAssociatedSchoolName(),

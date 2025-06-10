@@ -5,13 +5,13 @@ import com.researchecosystems.researchermetadata.entity.FileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.FileType;
-import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
 import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
+import com.researchecosystems.researchermetadata.service.helper.PermissionService;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
@@ -26,12 +26,14 @@ import java.net.MalformedURLException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 @AllArgsConstructor
 public class FileService {
     private final AuthenticationService authenticationService;
+    private final PermissionService permissionService;
     private final FileMapper cvMapper;
     private final FileRepository fileRepository;
     private final JobApplicationFileService cvService;
@@ -44,30 +46,25 @@ public class FileService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.CV,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if (!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             Page<FileInfo> filePage = fileRepository.findAll(pageable);
             List<FileResponse> fileResponses = filePage
                     .getContent()
                     .stream()
                     .map(cvMapper::toResponse)
                     .collect(Collectors.toList());
+
             return new PageImpl<>(fileResponses, pageable, filePage.getTotalElements());
-        }
-
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.CV,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
         }
 
         Page<FileAssociation> associationsPage = fileAssociationRepository.findAllByOwnerId(user.getId(), pageable);
@@ -103,25 +100,22 @@ public class FileService {
                         () -> BusinessExceptions.FILE_NOT_ASSOCIATED
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.CV,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if (!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             return cvMapper
                     .toResponse(file);
         }
 
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.CV,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)
-                || !fileAssociation.getOwner().getId().equals(user.getId())) {
+        if (!fileAssociation.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
@@ -162,24 +156,21 @@ public class FileService {
                         () -> BusinessExceptions.FILE_NOT_ASSOCIATED
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.CV,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if (!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             return getResource(file);
         }
 
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.CV,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)
-                || !fileAssociation.getOwner().getId().equals(user.getId())) {
+        if (!fileAssociation.getOwner().getId().equals(user.getId())) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 

@@ -3,7 +3,7 @@ package com.researchecosystems.researchermetadata.model.job_application.state;
 import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
 import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
 import com.researchecosystems.researchermetadata.entity.User;
-import com.researchecosystems.researchermetadata.exception.BusinessException;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
@@ -16,7 +16,7 @@ import com.researchecosystems.researchermetadata.model.response.job_application.
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFormResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
-import com.researchecosystems.researchermetadata.repository.UserRepository;
+import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
@@ -24,9 +24,10 @@ import org.springframework.web.multipart.MultipartFile;
 @AllArgsConstructor
 public class ReadySendFormState extends JobApplicationState {
     private final User user;
+    private final UserJobApplicationInfo userJobApplicationInfo;
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final JobApplicationFormRepository jobApplicationFormRepository;
-    private final UserRepository userRepository;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
@@ -44,10 +45,10 @@ public class ReadySendFormState extends JobApplicationState {
                 .toEntity(request, user);
         form = jobApplicationFormRepository.save(form);
 
-        user.setJobApplicationStateName(
+        userJobApplicationInfo.setJobApplicationStateName(
                 JobApplicationStateName.WAIT_FORM_ACCEPTANCE
         );
-        userRepository.save(user);
+        userJobApplicationInfoRepository.save(userJobApplicationInfo);
 
         JobApplicationFormReview review = new JobApplicationFormReview();
         review.setJobApplicationForm(form);
@@ -59,11 +60,6 @@ public class ReadySendFormState extends JobApplicationState {
     }
 
     public JobApplicationFileInfoResponse handleSendCV(MultipartFile file) {
-        BusinessException exception = BusinessExceptions.INVALID_STATE_FOR_CV_SEND;
-        exception.setMessage(
-                "You have to complete FORM part to send CV."
-        );
-
-        throw exception;
+        throw BusinessExceptions.INVALID_STATE_FOR_CV_SEND_INCOMPLETE_FORM_STAGE;
     }
 }

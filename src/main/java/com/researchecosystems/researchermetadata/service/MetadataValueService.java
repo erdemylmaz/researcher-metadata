@@ -13,6 +13,7 @@ import com.researchecosystems.researchermetadata.model.response.MetadataValueRes
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
+import com.researchecosystems.researchermetadata.service.helper.PermissionService;
 import com.researchecosystems.researchermetadata.service.mapper.MetadataValueMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -32,6 +33,7 @@ public class MetadataValueService {
     private final UserRepository userRepository;
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final MetadataValueMapper metadataValueMapper;
+    private final PermissionService permissionService;
 
     public MetadataValueResponse add(AddMetadataValueRequest request) {
         User user = authenticationService
@@ -168,13 +170,17 @@ public class MetadataValueService {
                         () -> BusinessExceptions.ACCOUNT_MISSING
                 );
 
-        Permission allPermission = Permission.of(
+        Optional<PermissionScope> grantedAccessScope = permissionService.getScopeAccess(
                 PermissionAction.READ,
                 PermissionResource.METADATA,
-                PermissionScope.ALL
+                user
         );
 
-        if (user.getRole().hasPermission(allPermission)) {
+        if(!grantedAccessScope.isPresent()) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
             if (!userRepository.findById(researcherId).isPresent()) {
                 throw BusinessExceptions.USER_NOT_FOUND;
             }
@@ -186,16 +192,6 @@ public class MetadataValueService {
                     .collect(Collectors.toList());
 
             return new PageImpl<>(metadataValueResponses, pageable, metadataValuePage.getTotalElements());
-        }
-
-        Permission selfPermission = Permission.of(
-                PermissionAction.READ,
-                PermissionResource.METADATA,
-                PermissionScope.SELF
-        );
-
-        if (!user.getRole().hasPermission(selfPermission)) {
-            throw BusinessExceptions.UNAUTHORIZED;
         }
 
         if (!user.getId().equals(researcherId)) {

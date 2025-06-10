@@ -1,9 +1,6 @@
 package com.researchecosystems.researchermetadata.service;
 
-import com.researchecosystems.researchermetadata.entity.JobApplicationForm;
-import com.researchecosystems.researchermetadata.entity.JobApplicationFormReview;
-import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
-import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.*;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
@@ -11,12 +8,9 @@ import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
-import com.researchecosystems.researchermetadata.model.request.AddMetadataValueRequest;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
-import com.researchecosystems.researchermetadata.repository.JobApplicationFormRepository;
-import com.researchecosystems.researchermetadata.repository.JobApplicationFormReviewRepository;
-import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
-import com.researchecosystems.researchermetadata.repository.UserRepository;
+import com.researchecosystems.researchermetadata.repository.*;
+import com.researchecosystems.researchermetadata.service.mapper.MetadataValueMapper;
 import com.researchecosystems.researchermetadata.service.mapper.UserMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -28,9 +22,10 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final JobApplicationFormRepository jobApplicationFormRepository;
-    private final MetadataValueService metadataValueService;
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
+    private final MetadataValueMapper metadataValueMapper;
+    private final MetadataValueRepository metadataValueRepository;
 
     public UserResponse getUser(String userId) {
         User currentUser = authenticationService
@@ -114,7 +109,7 @@ public class UserService {
                 .orElseThrow(
                         () -> BusinessExceptions.JOB_APPLICATION_FORM_REVIEW_NOT_FOUND
                 );
-        if(!formReview.getStatus().equals(ReviewStatus.APPROVED)) {
+        if (!formReview.getStatus().equals(ReviewStatus.APPROVED)) {
             throw BusinessExceptions.UNEXPECTED_USER_STATE;
         }
 
@@ -139,37 +134,39 @@ public class UserService {
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
                 );
 
-        metadataValueService.add(
-                new AddMetadataValueRequest(
-                        jobApplicant.getId(),
-                        nameRegistry.getId(),
-                        latestSentForm.getName()
-                )
-        );
-        metadataValueService.add(
-                new AddMetadataValueRequest(
-                        jobApplicant.getId(),
-                        externalAPIRegistry.getId(),
-                        latestSentForm.getExternalAPIID()
-                )
-        );
+        MetadataValue nameMetadataValue = metadataValueMapper
+                .toEntity(
+                        latestSentForm.getName(),
+                        jobApplicant,
+                        nameRegistry
+                );
+        MetadataValue externalApiIdMetadataValue = metadataValueMapper
+                .toEntity(
+                        latestSentForm.getExternalApiId(),
+                        jobApplicant,
+                        externalAPIRegistry
+                );
+
+        metadataValueRepository.save(nameMetadataValue);
+        metadataValueRepository.save(externalApiIdMetadataValue);
+
         if (latestSentForm.getEducationLevel() != null) {
-            metadataValueService.add(
-                    new AddMetadataValueRequest(
-                            jobApplicant.getId(),
-                            educationLevelRegistry.getId(),
-                            latestSentForm.getEducationLevel().toString()
-                    )
-            );
+            MetadataValue educationLevelMetadataValue = metadataValueMapper
+                    .toEntity(
+                            latestSentForm.getEducationLevel().toString(),
+                            jobApplicant,
+                            educationLevelRegistry
+                    );
+            metadataValueRepository.save(educationLevelMetadataValue);
         }
         if (latestSentForm.getAssociatedSchoolName() != null) {
-            metadataValueService.add(
-                    new AddMetadataValueRequest(
-                            jobApplicant.getId(),
-                            associatedSchoolNameRegistry.getId(),
-                            latestSentForm.getAssociatedSchoolName()
-                    )
-            );
+            MetadataValue associatedSchoolMetadataValue = metadataValueMapper
+                    .toEntity(
+                            latestSentForm.getAssociatedSchoolName(),
+                            jobApplicant,
+                            associatedSchoolNameRegistry
+                    );
+            metadataValueRepository.save(associatedSchoolMetadataValue);
         }
 
         jobApplicant.setRole(UserRole.RESEARCHER);

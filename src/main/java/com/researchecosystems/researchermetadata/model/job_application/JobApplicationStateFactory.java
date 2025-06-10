@@ -2,8 +2,10 @@ package com.researchecosystems.researchermetadata.model.job_application;
 
 import com.researchecosystems.researchermetadata.config.JobApplicationConfig;
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.model.job_application.state.*;
 import com.researchecosystems.researchermetadata.repository.*;
+import com.researchecosystems.researchermetadata.service.helper.JobApplicationFileCreatorService;
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
@@ -13,83 +15,89 @@ import org.springframework.stereotype.Service;
 @Service
 @AllArgsConstructor
 public class JobApplicationStateFactory {
+    private final JobApplicationConfig jobApplicationConfig;
     private final JobApplicationFormMapper jobApplicationFormMapper;
     private final FileMapper fileMapper;
-
+    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
     private final FileRepository fileRepository;
     private final JobApplicationFormRepository jobApplicationFormRepository;
-    private final UserRepository userRepository;
-    private final FileAssociationRepository fileAssociationRepository;
     private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
-    private final JobApplicationConfig jobApplicationConfig;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
     private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
-    private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
+    private final JobApplicationFileCreatorService jobApplicationFileCreatorService;
 
     public JobApplicationState createState(User user) {
-        switch (user.getJobApplicationStateName()) {
+        UserJobApplicationInfo userJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(user.getId());
+        switch (userJobApplicationInfo.getJobApplicationStateName()) {
             case READY_SEND_FORM:
                 return new ReadySendFormState(
                         user,
+                        userJobApplicationInfo,
                         jobApplicationFormMapper,
                         jobApplicationFormRepository,
-                        userRepository,
+                        userJobApplicationInfoRepository,
                         jobApplicationFormReviewRepository
                 );
             case WAIT_FORM_ACCEPTANCE:
                 return new WaitFormAcceptanceState(
-                        user
+                        user,
+                        userJobApplicationInfo
                 );
             case READY_SEND_CV:
                 return new ReadySendCVState(
                         user,
+                        userJobApplicationInfo,
                         fileRepository,
-                        userRepository,
-                        fileAssociationRepository,
-                        jobApplicationFileReviewRepository,
-                        jobApplicationFileInfoRepository,
+                        userJobApplicationInfoRepository,
+                        jobApplicationFileCreatorService,
                         fileMapper,
                         jobApplicationFileInfoMapper
                 );
             case WAIT_CV_ACCEPTANCE:
                 return new WaitCVAcceptanceState(
-                        user
+                        user,
+                        userJobApplicationInfo
                 );
             case CV_REJECTION_COOLDOWN:
                 return new CVRejectionCooldownState(
                         user,
+                        userJobApplicationInfo,
                         this,
                         jobApplicationConfig,
-                        userRepository,
+                        userJobApplicationInfoRepository,
                         jobApplicationFileInfoRepository,
                         jobApplicationFileReviewRepository
                 );
             case READY_SEND_CV_AFTER_FIRST_REJECTION:
                 return new ReadySendCVAfterFirstRejectionState(
                         user,
+                        userJobApplicationInfo,
                         fileMapper,
                         fileRepository,
-                        userRepository,
-                        fileAssociationRepository,
-                        jobApplicationFileReviewRepository,
-                        jobApplicationFileInfoRepository,
+                        userJobApplicationInfoRepository,
+                        jobApplicationFileCreatorService,
                         jobApplicationFileInfoMapper
                 );
             case WAIT_CV_ACCEPTANCE_AFTER_FIRST_REJECTION:
-                return new WaitCVAcceptanceAfterFirstRejectionState(user);
+                return new WaitCVAcceptanceAfterFirstRejectionState(
+                        user,
+                        userJobApplicationInfo
+                );
             case LONG_TERM_REJECTION_COOLDOWN:
                 return new LongTermRejectionCooldownState(
                         user,
+                        userJobApplicationInfo,
                         this,
                         jobApplicationConfig,
-                        userRepository,
-                        jobApplicationFormRepository,
-                        jobApplicationFormReviewRepository,
-                        jobApplicationFileInfoRepository,
-                        jobApplicationFileReviewRepository
+                        userJobApplicationInfoRepository
                 );
             case COMPLETED:
-                return new CompletedState(user);
+                return new CompletedState(
+                        user,
+                        userJobApplicationInfo
+                );
             default:
                 throw new IllegalArgumentException("UNKNOWN JOB APPLICATION STATE");
         }
