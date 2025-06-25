@@ -23,8 +23,6 @@ public class CVRejectionCooldownState extends JobApplicationState {
     private final JobApplicationStateFactory jobApplicationStateFactory;
     private final JobApplicationConfig jobApplicationConfig;
     private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
-    private final JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
-    private final JobApplicationFileReviewRepository jobApplicationFileReviewRepository;
 
     public JobApplicationFormResponse handleSendForm(JobApplicationFormRequest request) {
         throw BusinessExceptions.INVALID_STATE_FOR_FORM_SEND_COMPLETED_FORM_STAGE;
