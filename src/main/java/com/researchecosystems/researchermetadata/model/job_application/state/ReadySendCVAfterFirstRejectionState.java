@@ -58,7 +58,7 @@ public class ReadySendCVAfterFirstRejectionState extends JobApplicationState {
         );
 
         userJobApplicationInfo.setJobApplicationStateName(
-                JobApplicationStateName.CV_REJECTION_COOLDOWN
+                JobApplicationStateName.WAIT_CV_ACCEPTANCE_AFTER_FIRST_REJECTION
         );
         userJobApplicationInfoRepository.save(userJobApplicationInfo);
 

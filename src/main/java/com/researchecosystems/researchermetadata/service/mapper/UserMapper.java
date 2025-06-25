@@ -26,7 +26,7 @@ public class UserMapper {
     }
 
     public JobApplicantUserResponse toJobApplicantUserResponse(User user) {
-        if(!user.getRole().equals(UserRole.JOB_APPLICANT)) {
+        if (!user.getRole().equals(UserRole.JOB_APPLICANT)) {
             throw BusinessExceptions.INCOMPATIBLE_USER_ROLE;
         }
 

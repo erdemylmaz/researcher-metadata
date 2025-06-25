@@ -23,6 +23,7 @@ public class BusinessExceptions {
 
     public static BusinessException UNEXPECTED_USER_STATE = new BusinessException(ErrorCode.unprocessable_entity, "Unexpected user state!");
     public static BusinessException INVALID_REVIEW_BODY = new BusinessException(ErrorCode.unprocessable_entity, "Invalid CV Review body!");
+    public static BusinessException INVALID_FORM_BODY = new BusinessException(ErrorCode.unprocessable_entity, "Invalid FORM body!");
 
     public static BusinessException INCOMPATIBLE_USER_ROLE = new BusinessException(ErrorCode.unprocessable_entity, "Incompatible user role!");
 

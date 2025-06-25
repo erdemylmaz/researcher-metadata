@@ -1,8 +1,11 @@
 package com.researchecosystems.researchermetadata.service;
 
+import com.researchecosystems.researchermetadata.config.JobApplicationConfig;
 import com.researchecosystems.researchermetadata.entity.*;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
+import com.researchecosystems.researchermetadata.exception.CooldownExceptions;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
+import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.enums.job_application.ReviewStatus;
 import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
@@ -16,6 +19,8 @@ import com.researchecosystems.researchermetadata.service.mapper.UserMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 @AllArgsConstructor
 public class UserService {
@@ -27,6 +32,8 @@ public class UserService {
     private final JobApplicationFormReviewRepository jobApplicationFormReviewRepository;
     private final MetadataValueMapper metadataValueMapper;
     private final MetadataValueRepository metadataValueRepository;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
+    private final JobApplicationConfig jobApplicationConfig;
 
     public UserResponse getUser(String userId) {
         User currentUser = authenticationService
@@ -110,6 +117,9 @@ public class UserService {
         if (!currentUser.getRole().hasPermission(permission)) {
             throw BusinessExceptions.UNAUTHORIZED;
         }
+
+
+        updateJobApplicantState(currentUser);
 
         return userMapper
                 .toJobApplicantUserResponse(
@@ -198,5 +208,38 @@ public class UserService {
         }
 
         jobApplicant.setRole(UserRole.RESEARCHER);
+    }
+
+    public void updateJobApplicantState(User user) {
+        if (!user.getRole().equals(UserRole.JOB_APPLICANT)) {
+            throw BusinessExceptions.INCOMPATIBLE_USER_ROLE;
+        }
+
+        UserJobApplicationInfo userJobApplicationInfo = userJobApplicationInfoRepository
+                .findByUserId(
+                        user.getId()
+                );
+
+        long lastRejectionTime = userJobApplicationInfo.getLastRejectionTime();
+        long timeElapsedSinceRejection = System.currentTimeMillis() - lastRejectionTime;
+
+        switch (userJobApplicationInfo.getJobApplicationStateName()) {
+            case CV_REJECTION_COOLDOWN:
+                if (timeElapsedSinceRejection >= jobApplicationConfig.getFirstRejectionWaitTimeMs()) {
+                    userJobApplicationInfo.setJobApplicationStateName(
+                            JobApplicationStateName.READY_SEND_CV_AFTER_FIRST_REJECTION
+                    );
+                    userJobApplicationInfoRepository.save(userJobApplicationInfo);
+                }
+                break;
+            case LONG_TERM_REJECTION_COOLDOWN:
+                if (timeElapsedSinceRejection >= jobApplicationConfig.getSecondRejectionWaitTimeMs()) {
+                    userJobApplicationInfo.setJobApplicationStateName(
+                            JobApplicationStateName.READY_SEND_FORM
+                    );
+                    userJobApplicationInfoRepository.save(userJobApplicationInfo);
+                }
+                break;
+        }
     }
 }

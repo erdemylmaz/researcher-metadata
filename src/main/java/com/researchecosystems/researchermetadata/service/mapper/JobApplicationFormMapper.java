@@ -18,6 +18,11 @@ public class JobApplicationFormMapper {
     private final JobApplicationFormReviewRepository jobApplicationFormLogRepository;
 
     public JobApplicationForm toEntity(JobApplicationFormRequest request, User owner) {
+        if(request.getName() == null ||
+            request.getExternalApiId() == null) {
+            throw BusinessExceptions.INVALID_FORM_BODY;
+        }
+
         JobApplicationForm form = new JobApplicationForm();
 
         EducationLevel educationLevel = request.getEducationLevel() != null
