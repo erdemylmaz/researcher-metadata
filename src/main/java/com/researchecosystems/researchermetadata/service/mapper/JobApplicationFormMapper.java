@@ -20,10 +20,10 @@ public class JobApplicationFormMapper {
     public JobApplicationForm toEntity(JobApplicationFormRequest request, User owner) {
         JobApplicationForm form = new JobApplicationForm();
 
-        EducationLevel educationLevel = form.getEducationLevel() != null
+        EducationLevel educationLevel = request.getEducationLevel() != null
                 ? form.getEducationLevel()
                 : EducationLevel.NOT_DECLARED;
-        String associatedSchoolName = form.getAssociatedSchoolName() != null
+        String associatedSchoolName = request.getAssociatedSchoolName() != null
                 ? form.getAssociatedSchoolName()
                 : "No School Given.";
 
