@@ -10,6 +10,7 @@ import com.researchecosystems.researchermetadata.model.request.LoginRequest;
 import com.researchecosystems.researchermetadata.model.request.RegisterRequest;
 import com.researchecosystems.researchermetadata.model.response.LoginResponse;
 import com.researchecosystems.researchermetadata.model.response.RegisterResponse;
+import com.researchecosystems.researchermetadata.repository.UserJobApplicationInfoRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.mapper.LoginMapper;
 import com.researchecosystems.researchermetadata.service.mapper.RegisterMapper;
@@ -27,6 +28,7 @@ public class AuthenticationService {
     private final UserRepository userRepository;
     private final RegisterMapper registerMapper;
     private final LoginMapper loginMapper;
+    private final UserJobApplicationInfoRepository userJobApplicationInfoRepository;
 
     public RegisterResponse register(RegisterRequest registerRequest) {
         userRepository
@@ -44,6 +46,7 @@ public class AuthenticationService {
         UserJobApplicationInfo userJobApplicationInfo = new UserJobApplicationInfo();
         userJobApplicationInfo.setUser(userEntity);
         userJobApplicationInfo.setJobApplicationStateName(JobApplicationStateName.READY_SEND_FORM);
+        userJobApplicationInfoRepository.save(userJobApplicationInfo);
 
         return registerMapper
                 .toResponse(userEntity);
