@@ -8,6 +8,7 @@ import com.researchecosystems.researchermetadata.model.permission.Permission;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionAction;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
+import com.researchecosystems.researchermetadata.model.response.JobApplicantUserResponse;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.repository.*;
 import com.researchecosystems.researchermetadata.service.mapper.MetadataValueMapper;
@@ -87,6 +88,33 @@ public class UserService {
 
         return userMapper
                 .toResponse(currentUser);
+    }
+
+    public JobApplicantUserResponse getJobApplicantStateInfo() {
+        User currentUser = authenticationService
+                .getAuthenticatedUser()
+                .orElseThrow(
+                        () -> BusinessExceptions.ACCOUNT_MISSING
+                );
+
+        if(!currentUser.getRole().equals(UserRole.JOB_APPLICANT)) {
+            throw BusinessExceptions.INCOMPATIBLE_USER_ROLE;
+        }
+
+        Permission permission = Permission.of(
+                PermissionAction.READ,
+                PermissionResource.USER,
+                PermissionScope.SELF
+        );
+
+        if (!currentUser.getRole().hasPermission(permission)) {
+            throw BusinessExceptions.UNAUTHORIZED;
+        }
+
+        return userMapper
+                .toJobApplicantUserResponse(
+                        currentUser
+                );
     }
 
     public void convertJobApplicantIntoResearcher(User jobApplicant) {
