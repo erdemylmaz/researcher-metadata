@@ -41,7 +41,7 @@ public class FileController {
         return fileService.getFile(fileId);
     }
 
-    @PostMapping("/upload")
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public FileResponse upload(
             @NotNull @RequestParam("file") MultipartFile file,
             @NotNull @RequestParam("type") FileType type
