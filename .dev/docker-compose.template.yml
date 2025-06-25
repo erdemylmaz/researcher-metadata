@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  app:
+    image: "${CI_REGISTRY_IMAGE}:${CI_COMMIT_REF_SLUG}"
+    container_name: researcher-metadata-app
+    ports:
+      - "8085:8085"
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      SWAGGER_URL: "${SWAGGER_URL}"
+      DB_NAME: ${DB_NAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_URL: "${DB_URL}"
+      DB_USERNAME: ${DB_USERNAME}
+      EXTERNAL_API_PERIOD: ${EXTERNAL_API_PERIOD}
+      EXTERNAL_API_RESPONSE_REGISTRY_NAME: ${EXTERNAL_API_RESPONSE_REGISTRY_NAME}
+      EXTERNAL_API_URL: "${EXTERNAL_API_URL}"
+      FILE_UPLOAD_ROOT_PATH: ${FILE_UPLOAD_ROOT_PATH}
+      TEST_FILE_ROOT_PATH: ${TEST_FILE_ROOT_PATH}
+      FIRST_REJECTION_WAIT_TIME_MS: ${FIRST_REJECTION_WAIT_TIME_MS}
+      SECOND_REJECTION_WAIT_TIME_MS: ${SECOND_REJECTION_WAIT_TIME_MS}
+      DEFAULT_PAGE_SIZE: ${DEFAULT_PAGE_SIZE}
+      DEFAULT_PAGE_NUMBER: ${DEFAULT_PAGE_NUMBER}
+      DEFAULT_SORT_BY: ${DEFAULT_SORT_BY}
+      DEFAULT_SORT_DIRECTION: ${DEFAULT_SORT_DIRECTION}
+    depends_on:
+      - db
+    networks:
+      - app-network
+
+  db:
+    image: postgres:13
+    container_name: postgres-db
+    environment:
+      POSTGRES_DB: ${DB_NAME}
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
+
+volumes:
+  postgres_data:

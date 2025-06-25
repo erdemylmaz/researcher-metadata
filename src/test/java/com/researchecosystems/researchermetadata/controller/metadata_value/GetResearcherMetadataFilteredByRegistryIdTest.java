@@ -1,6 +1,7 @@
 package com.researchecosystems.researchermetadata.controller.metadata_value;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
+import com.researchecosystems.researchermetadata.config.PaginationConfig;
 import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
 import com.researchecosystems.researchermetadata.entity.MetadataValue;
 import com.researchecosystems.researchermetadata.entity.User;
@@ -9,6 +10,7 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.model.response.MetadataValueResponse;
+import com.researchecosystems.researchermetadata.model.response.PageResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
@@ -18,6 +20,10 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
@@ -38,6 +44,8 @@ public class GetResearcherMetadataFilteredByRegistryIdTest extends BaseIntegrati
     private MetadataValueRepository metadataValueRepository;
     @Autowired
     private MetadataRegistryRepository metadataRegistryRepository;
+    @Autowired
+    private PaginationConfig paginationConfig;
 
     @Test
     public void given_EditorToken_when_GetResearcherMetadataFilteredByRegistryId_then_StatusCodeIs200() {
@@ -116,20 +124,29 @@ public class GetResearcherMetadataFilteredByRegistryIdTest extends BaseIntegrati
 
         String userToken = tokenService.getTokenFor(user);
 
-        List<MetadataRegistry> registries = metadataRegistryRepository
-                .findAll();
+        Sort.Direction direction = paginationConfig
+                .getDefaultSortDirection().equalsIgnoreCase("desc")
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(
+                paginationConfig.getDefaultPageNumber(),
+                paginationConfig.getDefaultPageSize(),
+                Sort.by(direction, paginationConfig.getDefaultSortBy()));
 
-        for (MetadataRegistry registry : registries) {
-            List<MetadataValue> values = metadataValueRepository
+        Page<MetadataRegistry> registries = metadataRegistryRepository.findAll(pageable);
+
+        for (MetadataRegistry registry : registries.getContent()) {
+            Page<MetadataValue> values = metadataValueRepository
                     .findAllByRegistryId(
-                            registry.getId()
+                            registry.getId(),
+                            pageable
                     );
             // When
             HttpHeaders requestHeaders = new HttpHeaders();
             requestHeaders.add("Authorization", "Bearer " + userToken);
 
             final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-            final ResponseEntity<List<MetadataValueResponse>> response = getRestTemplate().exchange(
+            final ResponseEntity<PageResponse<MetadataValueResponse>> response = getRestTemplate().exchange(
                     baseUrl + "/metadata-value/filter/registry/" + registry.getId(),
                     HttpMethod.GET,
                     request,
@@ -140,14 +157,14 @@ public class GetResearcherMetadataFilteredByRegistryIdTest extends BaseIntegrati
             // Then
             assertEquals(HttpStatus.OK, response.getStatusCode());
 
-            List<MetadataValueResponse> metadata = response.getBody();
+            PageResponse<MetadataValueResponse> metadata = response.getBody();
             assertNotNull(metadata);
 
             assertEquals(
-                    values.size(),
-                    metadata.size()
+                    values.getTotalElements(),
+                    metadata.getTotalElements()
             );
-            metadata.forEach(
+            metadata.getContent().forEach(
                     metadataValue -> assertEquals(
                             registry.getId(),
                             metadataValue.getRegistry().getId()

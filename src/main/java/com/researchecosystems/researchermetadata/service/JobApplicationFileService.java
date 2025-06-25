@@ -25,7 +25,9 @@ import com.researchecosystems.researchermetadata.service.helper.PermissionServic
 import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFileInfoMapper;
 import lombok.AllArgsConstructor;
-import org.springframework.context.annotation.Lazy;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -36,7 +38,6 @@ import java.util.stream.Collectors;
 @Service
 @AllArgsConstructor
 public class JobApplicationFileService {
-    @Lazy
     private final JobApplicationStateFactory jobApplicationStateFactory;
     private final AuthenticationService authenticationService;
     private final JobApplicationFileInfoMapper jobApplicationFileInfoMapper;
@@ -61,7 +62,7 @@ public class JobApplicationFileService {
         );
     }
 
-    public List<JobApplicationFileInfoResponse> getAll() {
+    public Page<JobApplicationFileInfoResponse> getAll(Pageable pageable) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -79,20 +80,24 @@ public class JobApplicationFileService {
         }
 
         if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
-            return jobApplicationFileInfoRepository
-                    .findAll()
+            Page<JobApplicationFileInfo> fileInfoPage = jobApplicationFileInfoRepository.findAll(pageable);
+            List<JobApplicationFileInfoResponse> fileInfoResponses = fileInfoPage
+                    .getContent()
                     .stream()
                     .map(jobApplicationFileInfoMapper::toResponse)
                     .collect(Collectors.toList());
+
+            return new PageImpl<>(fileInfoResponses, pageable, fileInfoPage.getTotalElements());
         }
 
-        return jobApplicationFileInfoRepository
-                .findAllByFileAssociation_OwnerIdOrderByFileInfoCreatedDateDesc(
-                        user.getId()
-                )
+        Page<JobApplicationFileInfo> fileInfoPage = jobApplicationFileInfoRepository.findAllByFileAssociation_OwnerIdOrderByFileInfoCreatedDateDesc(user.getId(), pageable);
+        List<JobApplicationFileInfoResponse> fileInfoResponses = fileInfoPage
+                .getContent()
                 .stream()
                 .map(jobApplicationFileInfoMapper::toResponse)
                 .collect(Collectors.toList());
+
+        return new PageImpl<>(fileInfoResponses, pageable, fileInfoPage.getTotalElements());
     }
 
     public JobApplicationFileInfoResponse getByFileId(String jobApplicationFileId) {

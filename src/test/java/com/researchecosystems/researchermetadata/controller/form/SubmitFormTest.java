@@ -59,7 +59,7 @@ public class SubmitFormTest extends BaseIntegrationTest {
     @Test
     public void given_JobApplicantToken_when_SubmitFormOnWaitFormAcceptanceState_then_StatusCodeIs422() {
         given_AuthorizedToken_when_SubmitFormOnInvalidState_then_StatusCodeIs422(
-                "job_applicant_wait_form_acceptance@researcher.com"
+                "job_applicant_wait_cv_acceptance@researcher.com"
         );
     }
 

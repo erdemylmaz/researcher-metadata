@@ -21,6 +21,9 @@ import com.researchecosystems.researchermetadata.repository.UserJobApplicationIn
 import com.researchecosystems.researchermetadata.service.helper.PermissionService;
 import com.researchecosystems.researchermetadata.service.mapper.JobApplicationFormMapper;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -50,7 +53,7 @@ public class FormService {
                 .handleSendForm(formRequest);
     }
 
-    public List<JobApplicationFormResponse> getAll() {
+    public Page<JobApplicationFormResponse> getAll(Pageable pageable) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -68,18 +71,24 @@ public class FormService {
         }
 
         if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
-            return jobApplicationFormRepository
-                    .findAll()
+            Page<JobApplicationForm> formPage = jobApplicationFormRepository.findAll(pageable);
+            List<JobApplicationFormResponse> formResponses = formPage
+                    .getContent()
                     .stream()
                     .map(jobApplicationFormMapper::toResponse)
                     .collect(Collectors.toList());
+
+            return new PageImpl<>(formResponses, pageable, formPage.getTotalElements());
         }
 
-        return jobApplicationFormRepository
-                .findAllByOwnerIdOrderByCreatedDateDesc(user.getId())
+        Page<JobApplicationForm> formPage = jobApplicationFormRepository.findAllByOwnerIdOrderByCreatedDateDesc(user.getId(), pageable);
+        List<JobApplicationFormResponse> formResponses = formPage
+                .getContent()
                 .stream()
                 .map(jobApplicationFormMapper::toResponse)
                 .collect(Collectors.toList());
+
+        return new PageImpl<>(formResponses, pageable, formPage.getTotalElements());
     }
 
     public JobApplicationFormResponse getFormById(String formId) {

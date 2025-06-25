@@ -4,6 +4,10 @@ import com.researchecosystems.researchermetadata.model.request.AddMetadataValueR
 import com.researchecosystems.researchermetadata.model.response.MetadataValueResponse;
 import com.researchecosystems.researchermetadata.service.MetadataValueService;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -35,12 +39,30 @@ public class MetadataValueController {
     }
 
     @GetMapping("/{researcherId}")
-    public List<MetadataValueResponse> getResearcherMetadata(@PathVariable String researcherId) {
-        return metadataValueService.getResearcherMetadata(researcherId);
+    public Page<MetadataValueResponse> getResearcherMetadata(
+            @PathVariable String researcherId,
+            @RequestParam(defaultValue = "${pagination.default-page-number}") int page,
+            @RequestParam(defaultValue = "${pagination.default-page-size}") int size,
+            @RequestParam(defaultValue = "${pagination.default-sort-by}") String sortBy,
+            @RequestParam(defaultValue = "${pagination.default-sort-direction}") String sortDir
+    ) {
+        Sort.Direction direction = sortDir.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+
+        return metadataValueService.getResearcherMetadata(researcherId, pageable);
     }
 
     @GetMapping("/filter/registry/{registryId}")
-    public List<MetadataValueResponse> getResearcherMetadataFilteredByRegistryId(@PathVariable String registryId) {
-        return metadataValueService.getResearcherMetadataFilteredByRegistryId(registryId);
+    public Page<MetadataValueResponse> getResearcherMetadataFilteredByRegistryId(
+            @PathVariable String registryId,
+            @RequestParam(defaultValue = "${pagination.default-page-number}") int page,
+            @RequestParam(defaultValue = "${pagination.default-page-size}") int size,
+            @RequestParam(defaultValue = "${pagination.default-sort-by}") String sortBy,
+            @RequestParam(defaultValue = "${pagination.default-sort-direction}") String sortDir
+    ) {
+        Sort.Direction direction = sortDir.equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+
+        return metadataValueService.getResearcherMetadataFilteredByRegistryId(registryId, pageable);
     }
 }

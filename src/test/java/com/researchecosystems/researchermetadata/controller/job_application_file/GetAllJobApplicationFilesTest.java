@@ -1,9 +1,12 @@
 package com.researchecosystems.researchermetadata.controller.job_application_file;
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
+import com.researchecosystems.researchermetadata.config.PaginationConfig;
+import com.researchecosystems.researchermetadata.entity.JobApplicationFileInfo;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
+import com.researchecosystems.researchermetadata.model.response.PageResponse;
 import com.researchecosystems.researchermetadata.model.response.job_application.JobApplicationFileInfoResponse;
 import com.researchecosystems.researchermetadata.repository.JobApplicationFileInfoRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
@@ -13,11 +16,13 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
-
-import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -30,6 +35,8 @@ public class GetAllJobApplicationFilesTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private JobApplicationFileInfoRepository jobApplicationFileInfoRepository;
+    @Autowired
+    private PaginationConfig paginationConfig;
 
     @Test
     public void given_HRToken_when_GetAllJobApplicationFiles_then_StatusCodeIs200() {
@@ -58,12 +65,24 @@ public class GetAllJobApplicationFilesTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
+        Sort.Direction direction = paginationConfig
+                .getDefaultSortDirection().equalsIgnoreCase("desc")
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(
+                paginationConfig.getDefaultPageNumber(),
+                paginationConfig.getDefaultPageSize(),
+                Sort.by(direction, paginationConfig.getDefaultSortBy()));
+
+        Page<JobApplicationFileInfo> fileInfoPage = jobApplicationFileInfoRepository
+                .findAllByFileAssociation_OwnerIdOrderByFileInfoCreatedDateDesc(user.getId(), pageable);
+
         // When
         HttpHeaders requestHeaders = new HttpHeaders();
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<JobApplicationFileInfoResponse>> response = getRestTemplate().exchange(
+        final ResponseEntity<PageResponse<JobApplicationFileInfoResponse>> response = getRestTemplate().exchange(
                 baseUrl + "/cv",
                 HttpMethod.GET,
                 request,
@@ -74,17 +93,13 @@ public class GetAllJobApplicationFilesTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        List<JobApplicationFileInfoResponse> files = response.getBody();
+        PageResponse<JobApplicationFileInfoResponse> files = response.getBody();
         assertNotNull(files);
 
-        assertNotEquals(0, files.size());
+        assertNotEquals(0, files.getTotalElements());
         assertEquals(
-                jobApplicationFileInfoRepository
-                        .findAllByFileAssociation_OwnerIdOrderByFileInfoCreatedDateDesc(
-                                user.getId()
-                        )
-                        .size(),
-                files.size()
+                fileInfoPage.getTotalElements(),
+                files.getTotalElements()
         );
     }
 
@@ -130,12 +145,24 @@ public class GetAllJobApplicationFilesTest extends BaseIntegrationTest {
 
         String userToken = tokenService.getTokenFor(user);
 
+        Sort.Direction direction = paginationConfig
+                .getDefaultSortDirection().equalsIgnoreCase("desc")
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(
+                paginationConfig.getDefaultPageNumber(),
+                paginationConfig.getDefaultPageSize(),
+                Sort.by(direction, paginationConfig.getDefaultSortBy()));
+
+        Page<JobApplicationFileInfo> fileInfoPage = jobApplicationFileInfoRepository
+                .findAll(pageable);
+
         // When
         HttpHeaders requestHeaders = new HttpHeaders();
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<JobApplicationFileInfoResponse>> response = getRestTemplate().exchange(
+        final ResponseEntity<PageResponse<JobApplicationFileInfoResponse>> response = getRestTemplate().exchange(
                 baseUrl + "/cv",
                 HttpMethod.GET,
                 request,
@@ -146,15 +173,13 @@ public class GetAllJobApplicationFilesTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        List<JobApplicationFileInfoResponse> files = response.getBody();
+        PageResponse<JobApplicationFileInfoResponse> files = response.getBody();
         assertNotNull(files);
 
-        assertNotEquals(0, files.size());
+        assertNotEquals(0, files.getTotalElements());
         assertEquals(
-                jobApplicationFileInfoRepository
-                        .findAll()
-                        .size(),
-                files.size()
+                fileInfoPage.getTotalElements(),
+                files.getTotalElements()
         );
     }
 

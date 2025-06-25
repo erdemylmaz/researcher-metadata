@@ -12,6 +12,9 @@ import com.researchecosystems.researchermetadata.model.response.MetadataRegistry
 import com.researchecosystems.researchermetadata.repository.MetadataRegistryRepository;
 import com.researchecosystems.researchermetadata.service.mapper.MetadataRegistryMapper;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,7 +29,7 @@ public class MetadataRegistryService {
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final MetadataValueService metadataValueService;
 
-    public List<MetadataRegistryResponse> getAll() {
+    public Page<MetadataRegistryResponse> getAll(Pageable pageable) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -43,11 +46,14 @@ public class MetadataRegistryService {
             throw BusinessExceptions.UNAUTHORIZED;
         }
 
-        return metadataRegistryRepository
-                .findAll()
+        Page<MetadataRegistry> metadataRegistryPage = metadataRegistryRepository.findAll(pageable);
+        List<MetadataRegistryResponse> metadataRegistryResponses = metadataRegistryPage
+                .getContent()
                 .stream()
                 .map(metadataRegistryMapper::toResponse)
                 .collect(Collectors.toList());
+
+        return new PageImpl<>(metadataRegistryResponses, pageable, metadataRegistryPage.getTotalElements());
     }
 
     public MetadataRegistryResponse add(AddMetadataRegistryRequest request) {

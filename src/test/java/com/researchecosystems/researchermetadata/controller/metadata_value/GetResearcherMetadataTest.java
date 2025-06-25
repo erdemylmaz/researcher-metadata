@@ -2,6 +2,7 @@ package com.researchecosystems.researchermetadata.controller.metadata_value;
 
 
 import com.researchecosystems.researchermetadata.BaseIntegrationTest;
+import com.researchecosystems.researchermetadata.config.PaginationConfig;
 import com.researchecosystems.researchermetadata.entity.MetadataValue;
 import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
@@ -12,14 +13,20 @@ import com.researchecosystems.researchermetadata.model.permission.enums.Permissi
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionResource;
 import com.researchecosystems.researchermetadata.model.permission.enums.PermissionScope;
 import com.researchecosystems.researchermetadata.model.response.MetadataValueResponse;
+import com.researchecosystems.researchermetadata.model.response.PageResponse;
 import com.researchecosystems.researchermetadata.repository.MetadataValueRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
+import com.researchecosystems.researchermetadata.service.mapper.MetadataValueMapper;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.testcontainers.shaded.com.fasterxml.jackson.databind.JsonNode;
@@ -39,6 +46,10 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private MetadataValueRepository metadataValueRepository;
+    @Autowired
+    private PaginationConfig paginationConfig;
+    @Autowired
+    private MetadataValueMapper metadataValueMapper;
 
     @Test
     public void given_EditorToken_when_GetResearcherMetadata_then_StatusCodeIs200() {
@@ -143,8 +154,18 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
                 .findAllByRole(UserRole.RESEARCHER)
                 .get(0)
                 .getId();
-        List<MetadataValue> researcherMetadataValues = metadataValueRepository
-                .findAllByOwnerId(researcherId);
+
+        Sort.Direction direction = paginationConfig
+                .getDefaultSortDirection().equalsIgnoreCase("desc")
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(
+                paginationConfig.getDefaultPageNumber(),
+                paginationConfig.getDefaultPageSize(),
+                Sort.by(direction, paginationConfig.getDefaultSortBy()));
+
+        Page<MetadataValue> researcherMetadataValues = metadataValueRepository
+                .findAllByOwnerId(researcherId, pageable);
         assertNotNull(researcherId);
         assertNotNull(researcherMetadataValues);
 
@@ -153,7 +174,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<MetadataValueResponse>> response = getRestTemplate().exchange(
+        final ResponseEntity<PageResponse<MetadataValueResponse>> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + researcherId,
                 HttpMethod.GET,
                 request,
@@ -164,11 +185,11 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        List<MetadataValueResponse> metadata = response.getBody();
+        PageResponse<MetadataValueResponse> metadata = response.getBody();
         assertNotNull(metadata);
 
-        assertEquals(researcherMetadataValues.size(), metadata.size());
-        metadata.forEach(metadataValue ->
+        assertEquals(researcherMetadataValues.getTotalElements(), metadata.getTotalElements());
+        metadata.getContent().forEach(metadataValue ->
                 assertEquals(
                         researcherId,
                         metadataValue.getOwner().getId()
@@ -197,8 +218,18 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         String researcherId = user.getId();
-        List<MetadataValue> researcherMetadataValues = metadataValueRepository
-                .findAllByOwnerId(researcherId);
+
+        Sort.Direction direction = paginationConfig
+                .getDefaultSortDirection().equalsIgnoreCase("desc")
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(
+                paginationConfig.getDefaultPageNumber(),
+                paginationConfig.getDefaultPageSize(),
+                Sort.by(direction, paginationConfig.getDefaultSortBy()));
+
+        Page<MetadataValue> researcherMetadataValues = metadataValueRepository
+                .findAllByOwnerId(researcherId, pageable);
         assertNotNull(researcherId);
         assertNotNull(researcherMetadataValues);
 
@@ -207,7 +238,7 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         requestHeaders.add("Authorization", "Bearer " + userToken);
 
         final HttpEntity<JsonNode> request = new HttpEntity<>(null, requestHeaders);
-        final ResponseEntity<List<MetadataValueResponse>> response = getRestTemplate().exchange(
+        final ResponseEntity<PageResponse<MetadataValueResponse>> response = getRestTemplate().exchange(
                 baseUrl + "/metadata-value/" + researcherId,
                 HttpMethod.GET,
                 request,
@@ -218,11 +249,11 @@ public class GetResearcherMetadataTest extends BaseIntegrationTest {
         // Then
         assertEquals(HttpStatus.OK, response.getStatusCode());
 
-        List<MetadataValueResponse> metadata = response.getBody();
+        PageResponse<MetadataValueResponse> metadata = response.getBody();
         assertNotNull(metadata);
 
-        assertEquals(researcherMetadataValues.size(), metadata.size());
-        metadata.forEach(metadataValue ->
+        assertEquals(researcherMetadataValues.getTotalElements(), metadata.getTotalElements());
+        metadata.getContent().forEach(metadataValue ->
                 assertEquals(
                         researcherId,
                         metadataValue.getOwner().getId()

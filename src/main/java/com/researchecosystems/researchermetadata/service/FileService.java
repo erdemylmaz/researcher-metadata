@@ -16,6 +16,9 @@ import com.researchecosystems.researchermetadata.service.mapper.FileMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -30,13 +33,13 @@ import java.util.stream.Collectors;
 @AllArgsConstructor
 public class FileService {
     private final AuthenticationService authenticationService;
+    private final PermissionService permissionService;
     private final FileMapper cvMapper;
     private final FileRepository fileRepository;
     private final JobApplicationFileService cvService;
     private final FileAssociationRepository fileAssociationRepository;
-    private final PermissionService permissionService;
 
-    public List<FileResponse> listAll() {
+    public Page<FileResponse> listAll(Pageable pageable) {
         User user = authenticationService
                 .getAuthenticatedUser()
                 .orElseThrow(
@@ -54,15 +57,19 @@ public class FileService {
         }
 
         if (grantedAccessScope.get().equals(PermissionScope.ALL)) {
-            return fileRepository
-                    .findAll()
+            Page<FileInfo> filePage = fileRepository.findAll(pageable);
+            List<FileResponse> fileResponses = filePage
+                    .getContent()
                     .stream()
                     .map(cvMapper::toResponse)
                     .collect(Collectors.toList());
+
+            return new PageImpl<>(fileResponses, pageable, filePage.getTotalElements());
         }
 
-        return fileAssociationRepository
-                .findAllByOwnerId(user.getId())
+        Page<FileAssociation> associationsPage = fileAssociationRepository.findAllByOwnerId(user.getId(), pageable);
+        List<FileResponse> fileResponses = associationsPage
+                .getContent()
                 .stream()
                 .map(association -> cvMapper.toResponse(
                                 fileRepository
@@ -73,6 +80,7 @@ public class FileService {
                         )
                 )
                 .collect(Collectors.toList());
+        return new PageImpl<>(fileResponses, pageable, associationsPage.getTotalElements());
     }
 
     public FileResponse getFile(String fileId) {
