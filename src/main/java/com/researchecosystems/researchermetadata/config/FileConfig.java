@@ -11,4 +11,7 @@ import org.springframework.context.annotation.Configuration;
 public class FileConfig {
     @Value("${file.upload.root-path}")
     private String root;
+
+    @Value("${file.test.root-path}")
+    private String testRoot;
 }

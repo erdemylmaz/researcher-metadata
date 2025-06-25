@@ -84,7 +84,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
     public void given_NoToken_when_UpdateMetadataValue_then_StatusCodeIs403() {
         // Given
         MetadataValue metadataValue = metadataValueRepository
-                .findAllByRegistryName("education")
+                .findAllByRegistryName("education_level")
                 .get(0);
         assertNotNull(metadataValue);
 
@@ -116,7 +116,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataValue metadataValue = metadataValueRepository
-                .findAllByRegistryName("education")
+                .findAllByRegistryName("education_level")
                 .get(0);
         assertNotNull(metadataValue);
 
@@ -159,7 +159,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataValue metadataValue = metadataValueRepository
-                .findAllByRegistryName("education")
+                .findAllByRegistryName("education_level")
                 .get(0);
         assertNotNull(metadataValue);
 
@@ -206,7 +206,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataValue metadataValue = metadataValueRepository
-                .findAllByRegistryName("education")
+                .findAllByRegistryName("education_level")
                 .get(0);
         assertNotNull(metadataValue);
 
@@ -253,7 +253,7 @@ public class UpdateMetadataValueTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         MetadataValue metadataValue = metadataValueRepository
-                .findAllByRegistryName("education")
+                .findAllByRegistryName("education_level")
                 .get(0);
         assertNotNull(metadataValue);
 

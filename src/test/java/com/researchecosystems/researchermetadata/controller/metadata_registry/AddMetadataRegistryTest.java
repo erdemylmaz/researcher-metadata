@@ -76,7 +76,7 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
         // Given
         AddMetadataRegistryRequest body = new AddMetadataRegistryRequest(
                 "demo_registry",
-                MetadataRegistryType.EDUCATION
+                MetadataRegistryType.EDUCATION_LEVEL
         );
 
         // When
@@ -104,8 +104,8 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
         String userToken = tokenService.getTokenFor(user);
 
         AddMetadataRegistryRequest body = new AddMetadataRegistryRequest(
-                "education",
-                MetadataRegistryType.EDUCATION
+                "education_level",
+                MetadataRegistryType.EDUCATION_LEVEL
         );
 
         // When
@@ -149,7 +149,7 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
 
         AddMetadataRegistryRequest body = new AddMetadataRegistryRequest(
                 "demo_registry",
-                MetadataRegistryType.EDUCATION
+                MetadataRegistryType.EDUCATION_LEVEL
         );
 
         // When
@@ -187,7 +187,7 @@ public class AddMetadataRegistryTest extends BaseIntegrationTest {
 
         AddMetadataRegistryRequest body = new AddMetadataRegistryRequest(
                 "demo_registry",
-                MetadataRegistryType.EDUCATION
+                MetadataRegistryType.EDUCATION_LEVEL
         );
 
         // When

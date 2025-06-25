@@ -1,4 +1,4 @@
-package com.researchecosystems.researchermetadata.service.helper;
+package com.researchecosystems.researchermetadata.service.mapper;
 
 import com.researchecosystems.researchermetadata.entity.MetadataRegistry;
 import com.researchecosystems.researchermetadata.entity.MetadataValue;
@@ -17,16 +17,20 @@ public class MetadataValueMapper {
         this.userMapper = userMapper;
     }
 
-    public MetadataValue toEntity(AddMetadataValueRequest request, User owner, MetadataRegistry registry) {
-        if (!registry.getType().isValidValue(request.getValue())) {
+    public MetadataValue toEntity(String value, User owner, MetadataRegistry registry) {
+        if (!registry.getType().isValidValue(value)) {
             throw BusinessExceptions.INVALID_METADATA_VALUE_FOR_REGISTRY_ERROR;
         }
 
         return new MetadataValue(
                 owner,
                 registry,
-                request.getValue()
+                value
         );
+    }
+
+    public MetadataValue toEntity(AddMetadataValueRequest request, User owner, MetadataRegistry registry) {
+        return this.toEntity(request.getValue(), owner, registry);
     }
 
     public MetadataValueResponse toResponse(MetadataValue metadataValue) {

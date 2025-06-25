@@ -27,6 +27,16 @@ public enum UserRole {
                             PermissionAction.READ,
                             PermissionResource.CV,
                             PermissionScope.SELF
+                    ),
+                    Permission.of(
+                            PermissionAction.CREATE,
+                            PermissionResource.FORM,
+                            PermissionScope.SELF
+                    ),
+                    Permission.of(
+                            PermissionAction.READ,
+                            PermissionResource.FORM,
+                            PermissionScope.SELF
                     )
             ))
     ),
@@ -45,6 +55,16 @@ public enum UserRole {
                     Permission.of(
                             PermissionAction.ALL,
                             PermissionResource.CV,
+                            PermissionScope.ALL
+                    ),
+                    Permission.of(
+                            PermissionAction.ALL,
+                            PermissionResource.FORM,
+                            PermissionScope.ALL
+                    ),
+                    Permission.of(
+                            PermissionAction.CREATE,
+                            PermissionResource.METADATA_VALUE,
                             PermissionScope.ALL
                     )
             ))

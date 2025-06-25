@@ -1,0 +1,5 @@
+file:
+  upload:
+    root-path: ${FILE_UPLOAD_ROOT_PATH}
+  test:
+    root-path: ${TEST_FILE_ROOT_PATH}

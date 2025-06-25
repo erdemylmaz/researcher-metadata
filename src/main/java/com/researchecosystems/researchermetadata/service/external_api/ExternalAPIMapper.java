@@ -13,27 +13,30 @@ import org.springframework.stereotype.Service;
 @Service
 @AllArgsConstructor
 public class ExternalAPIMapper {
+    private static final String REGISTRY_NAME = "external_api_id";
     private final MetadataRegistryRepository metadataRegistryRepository;
     private final MetadataValueRepository metadataValueRepository;
 
     public ExternalAPIRequest toRequest(User user) {
-        MetadataRegistry nameRegistry = metadataRegistryRepository
-                .findByName("name")
+        MetadataRegistry registry = metadataRegistryRepository
+                .findByName(
+                        REGISTRY_NAME
+                )
                 .orElseThrow(
                         () -> BusinessExceptions.METADATA_REGISTRY_NOT_FOUND_ERROR
                 );
 
-        MetadataValue nameValue = metadataValueRepository
+        MetadataValue value = metadataValueRepository
                 .findByOwnerIdAndRegistryId(
                         user.getId(),
-                        nameRegistry.getId()
+                        registry.getId()
                 )
                 .orElseThrow(
                         () -> BusinessExceptions.METADATA_VALUE_NOT_FOUND_ERROR
                 );
 
         return new ExternalAPIRequest(
-                nameValue.getValue()
+                value.getValue()
         );
     }
 }

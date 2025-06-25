@@ -6,6 +6,7 @@ import com.researchecosystems.researchermetadata.entity.User;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.exception.ErrorDTO;
 import com.researchecosystems.researchermetadata.model.response.FileResponse;
+import com.researchecosystems.researchermetadata.repository.FileAssociationRepository;
 import com.researchecosystems.researchermetadata.repository.FileRepository;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
 import com.researchecosystems.researchermetadata.service.helper.TokenService;
@@ -30,6 +31,8 @@ public class GetFileTest extends BaseIntegrationTest {
     private TokenService tokenService;
     @Autowired
     private FileRepository fileRepository;
+    @Autowired
+    private FileAssociationRepository fileAssociationRepository;
 
     @Test
     public void given_AdminToken_when_GetOtherUserFile_then_StatusCodeIs200() {
@@ -91,10 +94,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = fileRepository
-                .findAllByOwnerId(
-                        user.getId()
-                ).get(0);
+        FileInfo fileInfo = getFileInfoByOwnerId(user.getId());
         assertNotNull(fileInfo);
 
         // When
@@ -126,10 +126,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = fileRepository
-                .findAllByOwnerId(
-                        otherUser.getId()
-                ).get(0);
+        FileInfo fileInfo = getFileInfoByOwnerId(otherUser.getId());
         assertNotNull(fileInfo);
 
         String userToken = tokenService.getTokenFor(user);
@@ -153,10 +150,10 @@ public class GetFileTest extends BaseIntegrationTest {
         FileResponse file = response.getBody();
         assertNotNull(file);
 
-        assertEquals(fileInfo.getId(), file.getId());
+        assertEquals(fileInfo.getId(), file.getFileId());
         assertEquals(fileInfo.getSize(), file.getSize());
         assertEquals(fileInfo.getTitle(), file.getTitle());
-        assertEquals(fileInfo.getOwner().getId(), file.getOwner().getId());
+        assertEquals(otherUser.getId(), file.getOwner().getId());
     }
 
     private void given_AuthorizedEmail_when_GetOwnFile_then_StatusCodeIs200(String email) {
@@ -167,10 +164,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = fileRepository
-                .findAllByOwnerId(
-                        user.getId()
-                ).get(0);
+        FileInfo fileInfo = getFileInfoByOwnerId(user.getId());
         assertNotNull(fileInfo);
 
         String userToken = tokenService.getTokenFor(user);
@@ -194,10 +188,10 @@ public class GetFileTest extends BaseIntegrationTest {
         FileResponse file = response.getBody();
         assertNotNull(file);
 
-        assertEquals(fileInfo.getId(), file.getId());
+        assertEquals(fileInfo.getId(), file.getFileId());
         assertEquals(fileInfo.getSize(), file.getSize());
         assertEquals(fileInfo.getTitle(), file.getTitle());
-        assertEquals(fileInfo.getOwner().getId(), file.getOwner().getId());
+        assertEquals(user.getId(), file.getOwner().getId());
     }
 
     private void given_UnauthorizedEmail_when_GetOtherUserFile_then_StatusCodeIs401(String email) {
@@ -215,10 +209,7 @@ public class GetFileTest extends BaseIntegrationTest {
                         () -> new RuntimeException("Invalid Test Data Provided")
                 );
 
-        FileInfo fileInfo = fileRepository
-                .findAllByOwnerId(
-                        otherUser.getId()
-                ).get(0);
+        FileInfo fileInfo = getFileInfoByOwnerId(otherUser.getId());
         assertNotNull(fileInfo);
 
         String userToken = tokenService.getTokenFor(user);
@@ -250,5 +241,20 @@ public class GetFileTest extends BaseIntegrationTest {
                 BusinessExceptions.UNAUTHORIZED.getStatusCode(),
                 response.getStatusCode().value()
         );
+    }
+
+    private FileInfo getFileInfoByOwnerId(String ownerId) {
+        return fileRepository.findById(
+                        fileAssociationRepository
+                                .findAllByOwnerId(
+                                        ownerId
+                                )
+                                .get(0)
+                                .getFileInfo()
+                                .getId()
+                )
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
     }
 }

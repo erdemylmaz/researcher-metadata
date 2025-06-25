@@ -4,4 +4,7 @@ spring:
       db,
       jpa,
       jwt,
-      swagger
+      swagger,
+      external_api,
+      file,
+      job_application

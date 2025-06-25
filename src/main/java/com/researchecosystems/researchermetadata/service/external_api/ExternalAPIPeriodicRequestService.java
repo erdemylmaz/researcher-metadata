@@ -63,9 +63,9 @@ public class ExternalAPIPeriodicRequestService {
                 externalAPIDBService.saveMetadataValue(metadataValue);
             } else {
                 System.out.printf(
-                        "[%s] [LOG] Researcher %s does not have record for '%s' registry on external api!%n",
+                        "[%s] [LOG] ID: %s does not have record for '%s' registry on external api!%n",
                         LocalDateTime.now(),
-                        body.getResearcherName(),
+                        body.getResearcherExternalId(),
                         RESPONSE_REGISTRY_NAME
                 );
             }

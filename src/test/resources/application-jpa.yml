@@ -6,4 +6,4 @@ spring:
       mode: always
   jpa:
     hibernate:
-      ddl-auto: create  # or 'create' for testing
+      ddl-auto: create-drop  # or 'create' for testing

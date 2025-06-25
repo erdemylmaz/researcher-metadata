@@ -2,15 +2,17 @@ package com.researchecosystems.researchermetadata.service;
 
 
 import com.researchecosystems.researchermetadata.entity.User;
+import com.researchecosystems.researchermetadata.entity.UserJobApplicationInfo;
 import com.researchecosystems.researchermetadata.exception.BusinessExceptions;
 import com.researchecosystems.researchermetadata.model.enums.UserRole;
+import com.researchecosystems.researchermetadata.model.enums.job_application.JobApplicationStateName;
 import com.researchecosystems.researchermetadata.model.request.LoginRequest;
 import com.researchecosystems.researchermetadata.model.request.RegisterRequest;
 import com.researchecosystems.researchermetadata.model.response.LoginResponse;
 import com.researchecosystems.researchermetadata.model.response.RegisterResponse;
 import com.researchecosystems.researchermetadata.repository.UserRepository;
-import com.researchecosystems.researchermetadata.service.helper.LoginMapper;
-import com.researchecosystems.researchermetadata.service.helper.RegisterMapper;
+import com.researchecosystems.researchermetadata.service.mapper.LoginMapper;
+import com.researchecosystems.researchermetadata.service.mapper.RegisterMapper;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,8 +40,10 @@ public class AuthenticationService {
                 passwordEncoder.encode(registerRequest.getPassword()),
                 UserRole.JOB_APPLICANT
         );
-
         User userEntity = userRepository.save(user);
+        UserJobApplicationInfo userJobApplicationInfo = new UserJobApplicationInfo();
+        userJobApplicationInfo.setUser(userEntity);
+        userJobApplicationInfo.setJobApplicationStateName(JobApplicationStateName.READY_SEND_FORM);
 
         return registerMapper
                 .toResponse(userEntity);

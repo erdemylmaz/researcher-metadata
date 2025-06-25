@@ -9,4 +9,5 @@ spring:
       server,
       swagger,
       file,
-      external_api
+      external_api,
+      job_application

@@ -1,7 +1,6 @@
 package com.researchecosystems.researchermetadata.controller;
 
-import com.researchecosystems.researchermetadata.exception.BusinessException;
-import com.researchecosystems.researchermetadata.exception.ErrorDTO;
+import com.researchecosystems.researchermetadata.exception.*;
 import com.researchecosystems.researchermetadata.util.DateUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +37,22 @@ public class GlobalControllerAdvice extends ResponseEntityExceptionHandler {
         error.setTimestamp(DateUtil.now());
         error.setStatus(ex.getStatusCode());
         error.setMessage(ex.getMessage());
+
+        return new ResponseEntity<>(error, HttpStatus.valueOf(ex.getStatusCode()));
+    }
+
+    @ExceptionHandler(CooldownException.class)
+    public ResponseEntity<CooldownErrorDTO> customHandleCooldownException(
+            CooldownException ex,
+            WebRequest request
+    ) {
+        LOGGER.info("Cooldown Error: {}", ex.getMessage());
+
+        CooldownErrorDTO error = new CooldownErrorDTO();
+        error.setTimestamp(DateUtil.now());
+        error.setStatus(ex.getStatusCode());
+        error.setMessage(ex.getMessage());
+        error.setCooldownDuration(ex.getCooldownDuration());
 
         return new ResponseEntity<>(error, HttpStatus.valueOf(ex.getStatusCode()));
     }
