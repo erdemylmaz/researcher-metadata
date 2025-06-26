@@ -92,8 +92,51 @@ public class UploadFileTest extends BaseIntegrationTest {
 
     @Test
     public void given_JobApplicantToken_when_UploadFileOnLongTermRejectionCooldownState_then_StatusCodeIs422() {
-        given_JobApplicantToken_when_UploadFileOnCooldownState_then_StatusCodeIs422(
-                "job_applicant_long_term_rejection_cooldown@researcher.com"
+        // Given
+        String email = "job_applicant_long_term_rejection_cooldown@researcher.com";
+
+        User user = userRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new RuntimeException("Invalid Test Data Provided")
+                );
+
+        String userToken = tokenService.getTokenFor(user);
+
+        Path filePath = Paths.get(fileConfig.getTestRoot() + "/resume.txt");
+
+        // When
+        HttpHeaders requestHeaders = new HttpHeaders();
+        requestHeaders.add("Authorization", "Bearer " + userToken);
+        requestHeaders.setContentType(MediaType.MULTIPART_FORM_DATA);
+
+        MultiValueMap<String, Object> body = getMockFileBody(filePath);
+
+        HttpEntity<MultiValueMap<String, Object>> requestEntity = new HttpEntity<>(body, requestHeaders);
+
+        final ResponseEntity<ErrorDTO> response = getRestTemplate().exchange(
+                baseUrl + "/file/upload?type=" + FileType.CV,
+                HttpMethod.POST,
+                requestEntity,
+                new ParameterizedTypeReference<>() {
+                }
+        );
+
+
+        // Then
+        assertEquals(HttpStatus.UNPROCESSABLE_ENTITY, response.getStatusCode());
+
+
+        ErrorDTO errorDto = response.getBody();
+        assertNotNull(errorDto);
+
+        assertEquals(
+                BusinessExceptions.INVALID_STATE_FOR_CV_SEND.getMessage(),
+                errorDto.getMessage()
+        );
+        assertEquals(
+                BusinessExceptions.INVALID_STATE_FOR_CV_SEND.getStatusCode(),
+                response.getStatusCode().value()
         );
     }
 
