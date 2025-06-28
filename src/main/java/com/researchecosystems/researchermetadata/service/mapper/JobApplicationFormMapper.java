@@ -26,10 +26,10 @@ public class JobApplicationFormMapper {
         JobApplicationForm form = new JobApplicationForm();
 
         EducationLevel educationLevel = request.getEducationLevel() != null
-                ? form.getEducationLevel()
+                ? request.getEducationLevel()
                 : EducationLevel.NOT_DECLARED;
         String associatedSchoolName = request.getAssociatedSchoolName() != null
-                ? form.getAssociatedSchoolName()
+                ? request.getAssociatedSchoolName()
                 : "No School Given.";
 
         form.setOwner(owner);
