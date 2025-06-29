@@ -10,6 +10,7 @@ import lombok.*;
 @Getter
 @Setter
 public class JobApplicationFileInfoResponse {
+    private String id;
     private FileResponse fileResponse;
     private ReviewStatus status;
 }

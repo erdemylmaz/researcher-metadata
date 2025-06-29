@@ -4,6 +4,7 @@ import com.researchecosystems.researchermetadata.model.enums.job_application.Edu
 import lombok.*;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 
 @Data
 @AllArgsConstructor
@@ -11,12 +12,14 @@ import javax.validation.constraints.NotBlank;
 @Getter
 @Setter
 public class JobApplicationFormRequest {
-    @NotBlank(message = "Name is required!")
+    @NotBlank(message = "Name can't be empty!")
+    @NotNull(message = "Name is required!")
     private String name;
 
     private String associatedSchoolName;
 
-    @NotBlank(message = "External API ID is required!")
+    @NotBlank(message = "External API ID can't be empty!")
+    @NotNull(message = "External API ID is required!")
     private String externalApiId;
     private EducationLevel educationLevel;
 }

@@ -1,5 +1,6 @@
 package com.researchecosystems.researchermetadata.controller;
 
+import com.researchecosystems.researchermetadata.model.response.JobApplicantUserResponse;
 import com.researchecosystems.researchermetadata.model.response.UserResponse;
 import com.researchecosystems.researchermetadata.service.UserService;
 import lombok.AllArgsConstructor;
@@ -22,5 +23,10 @@ public class UserController {
     @GetMapping("/me")
     public UserResponse getCurrentUser() {
         return userService.getCurrentUser();
+    }
+
+    @GetMapping("/state")
+    public JobApplicantUserResponse getJobApplicantStateInfo() {
+        return userService.getJobApplicantStateInfo();
     }
 }

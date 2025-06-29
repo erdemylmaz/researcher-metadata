@@ -19,6 +19,7 @@ public class JobApplicationFileInfoMapper {
                         jobApplicationFileInfo.getFileInfo()
                 );
         return new JobApplicationFileInfoResponse(
+                jobApplicationFileInfo.getId(),
                 fileResponse,
                 jobApplicationFileReviewRepository
                         .findByJobApplicationFileInfoId(

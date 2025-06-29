@@ -66,9 +66,7 @@ public class JobApplicationStateFactory {
                         userJobApplicationInfo,
                         this,
                         jobApplicationConfig,
-                        userJobApplicationInfoRepository,
-                        jobApplicationFileInfoRepository,
-                        jobApplicationFileReviewRepository
+                        userJobApplicationInfoRepository
                 );
             case READY_SEND_CV_AFTER_FIRST_REJECTION:
                 return new ReadySendCVAfterFirstRejectionState(
