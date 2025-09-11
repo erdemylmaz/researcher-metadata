@@ -38,6 +38,8 @@ run_tests:
     DOCKER_HOST: tcp://docker:2375
     DOCKER_TLS_CERTDIR: ""
   stage: test
+  tags:
+    - erdeminyo-runner
   before_script:
     - mkdir -p uploads/files/test
     - echo 'resume' > uploads/files/test/resume.txt
@@ -69,6 +71,8 @@ deploy_to_remote:
     name: alpine/helm
     entrypoint: [ "/bin/sh", "-c" ]
   stage: deploy
+  tags:
+    - erdeminyo-runner
   before_script:
     - apk add --no-cache openssh-client gettext
     - eval $(ssh-agent -s)
