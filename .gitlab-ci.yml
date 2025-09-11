@@ -38,6 +38,8 @@ run_tests:
   stage: test
   tags:
     - erdeminyo-runner
+  services:
+    - docker:dind
   before_script:
     - mkdir -p uploads/files/test
     - echo 'resume' > uploads/files/test/resume.txt
