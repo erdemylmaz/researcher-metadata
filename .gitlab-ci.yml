@@ -27,6 +27,8 @@ build_image:
     - main
     - master
     - impl/ci-cd
+  tags:
+    - erdeminyo-runner
 
 run_tests:
   image: openjdk:17-jdk-slim
